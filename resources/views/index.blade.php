@@ -9,9 +9,10 @@
     <title>
         {{ __('capell-knowledge-base::generic.frontend.index_title') }}
     </title>
+    {!! $resources->headHtml !!}
 </head>
 <body>
-    <main>
+    <main class="prose mx-auto max-w-5xl px-6 py-12 dark:prose-invert">
         <h1>{{ __('capell-knowledge-base::generic.frontend.index_title') }}</h1>
 
         @forelse ($navigation as $collection)
@@ -23,5 +24,6 @@
             <p>{{ __('capell-knowledge-base::generic.frontend.no_articles') }}</p>
         @endforelse
     </main>
+    {!! $resources->bodyEndHtml !!}
 </body>
 </html>

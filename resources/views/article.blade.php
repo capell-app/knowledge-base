@@ -7,9 +7,10 @@
         content="width=device-width, initial-scale=1"
     />
     <title>{{ $article->title }}</title>
+    {!! $resources->headHtml !!}
 </head>
 <body>
-    <main>
+    <main class="prose mx-auto max-w-5xl px-6 py-12 dark:prose-invert">
         <nav
             aria-label="{{ __('capell-knowledge-base::generic.frontend.breadcrumbs') }}"
         >
@@ -95,5 +96,6 @@
             </aside>
         @endif
     </main>
+    {!! $resources->bodyEndHtml !!}
 </body>
 </html>

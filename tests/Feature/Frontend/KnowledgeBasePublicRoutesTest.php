@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use Capell\Frontend\Contracts\FrontendResourceContributor;
+use Capell\Frontend\Data\Assets\FrontendResourceContributionData;
+use Capell\Frontend\Data\Assets\FrontendResourceData;
+use Capell\Frontend\Data\Assets\PublicResourceSourceData;
+use Capell\Frontend\Data\FrontendResourceContextData;
 use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleAction;
 use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseCollectionAction;
 use Capell\KnowledgeBase\Actions\FindPublicKnowledgeBaseArticleAction;
@@ -18,6 +23,33 @@ use Illuminate\Support\Facades\Route;
 require_once dirname(__DIR__, 2) . '/KnowledgeBaseTestCase.php';
 
 uses(KnowledgeBaseTestCase::class);
+
+it('renders frontend resource contributions on both standalone public pages', function (): void {
+    app()->instance('knowledge-base-test-resources', new class implements FrontendResourceContributor
+    {
+        public function resources(FrontendResourceContextData $context): array
+        {
+            expect($context->page)->toBeNull();
+
+            return [new FrontendResourceContributionData(FrontendResourceData::style(
+                'test/knowledge-base:theme',
+                'test/knowledge-base',
+                new PublicResourceSourceData('build/knowledge-base-theme.css'),
+            ))];
+        }
+    });
+    app()->tag('knowledge-base-test-resources', FrontendResourceContributor::TAG);
+
+    Artisan::call('capell:knowledge-base-demo', ['--sites' => 'Demo Site', '--languages' => 'en']);
+
+    foreach (['/docs', '/docs/getting-started/installing-capell'] as $url) {
+        $this->get($url)->assertOk()
+            ->assertSee('rel="stylesheet"', false)
+            ->assertSee('/build/knowledge-base-theme.css', false)
+            ->assertDontSee('field_path', false)
+            ->assertDontSee('signed', false);
+    }
+});
 
 it('renders the seeded demo content through the public knowledge base routes', function (): void {
     expect(Artisan::call('capell:knowledge-base-demo', [

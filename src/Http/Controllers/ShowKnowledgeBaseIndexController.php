@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Http\Controllers;
 
+use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseFrontendResourcesAction;
 use Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseNavigationAction;
 use Capell\KnowledgeBase\Data\PublicKnowledgeBaseNavigationItemData;
 use Illuminate\Http\Response;
@@ -18,6 +19,7 @@ final class ShowKnowledgeBaseIndexController
 
         return $this->cacheable(response()->view('capell-knowledge-base::index', [
             'navigation' => $navigation,
+            'resources' => BuildKnowledgeBaseFrontendResourcesAction::run(request()),
         ]));
     }
 
