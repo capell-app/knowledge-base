@@ -37,30 +37,146 @@ Screenshot contract: `docs/screenshots.json`.
 
 ![Knowledge Base article edit and version history](docs/screenshots/knowledge-base-article-edit-version-history.png)
 
-- Knowledge Base articles admin index (admin, required).
-- Knowledge Base article edit and version history (admin, required).
-- Knowledge Base public docs index (frontend, required).
-- Knowledge Base public article (frontend, required).
+- Knowledge Base articles admin index (admin, required evidence).
+- Knowledge Base article edit and version history (admin, required evidence).
+- Knowledge Base public docs index (frontend, required evidence).
+- Knowledge Base public article (frontend, required evidence).
+- Knowledge Base articles admin index with admin sidebar menu open (admin, supplementary evidence).
 
 ## Technical Shape
 
-- Service providers: `Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider`, `Capell\KnowledgeBase\Providers\AdminServiceProvider`.
-- Config files: `packages/knowledge-base/config/capell-knowledge-base.php`.
-- Migrations: `packages/knowledge-base/database/migrations/2026_05_31_000001_create_knowledge_base_tables.php`, `packages/knowledge-base/database/migrations/2026_07_10_000001_add_feedback_deduplication_key.php`.
-- Models: `KnowledgeBaseArticle`, `KnowledgeBaseArticleFeedback`, `KnowledgeBaseArticleVersion`, `KnowledgeBaseCollection`, `KnowledgeBaseRelatedArticle`.
-- Filament classes: `KnowledgeBaseArticleResource`, `CreateKnowledgeBaseArticle`, `EditKnowledgeBaseArticle`, `ListKnowledgeBaseArticles`, `ArticleVersionsRelationManager`, `RelatedArticlesRelationManager`, `KnowledgeBaseCollectionResource`, `CreateKnowledgeBaseCollection`, `EditKnowledgeBaseCollection`, `ListKnowledgeBaseCollections`.
-- Route files: `packages/knowledge-base/routes/web.php`.
-- Policies: `AbstractKnowledgeBaseResourcePolicy`, `KnowledgeBaseArticlePolicy`, `KnowledgeBaseCollectionPolicy`.
-- Actions: `BuildAiReadableKnowledgeBaseOutputAction`, `BuildKnowledgeBaseArticleFeedbackSummaryAction`, `BuildKnowledgeBaseArticleSchemaAction`, `BuildKnowledgeBaseSearchDocumentsAction`, `BuildPublicKnowledgeBaseArticleDataAction`, `BuildPublicKnowledgeBaseNavigationAction`, `CreateKnowledgeBaseArticleAction`, `CreateKnowledgeBaseArticleVersionAction`, `CreateKnowledgeBaseCollectionAction`, `FindPublicKnowledgeBaseArticleAction`, `ForgetKnowledgeBaseArticleFeedbackSummaryAction`, `PruneKnowledgeBaseHistoryAction`, `and 6 more`.
-- Data objects: `AiReadableKnowledgeBaseArticleData`, `CreateKnowledgeBaseArticleData`, `CreateKnowledgeBaseArticleVersionData`, `CreateKnowledgeBaseCollectionData`, `KnowledgeBaseArticleFeedbackSummaryData`, `KnowledgeBaseSearchDocumentData`, `PublicKnowledgeBaseArticleData`, `PublicKnowledgeBaseNavigationItemData`, `RecordKnowledgeBaseArticleFeedbackData`, `UpdateKnowledgeBaseArticleData`, `UpdateKnowledgeBaseCollectionData`.
-- Command signatures: `capell:knowledge-base-demo`, `capell:knowledge-base:prune`.
-- Manifest action API: `buildAiReadableKnowledgeBaseOutput: Capell\KnowledgeBase\Actions\BuildAiReadableKnowledgeBaseOutputAction`, `buildKnowledgeBaseArticleSchema: Capell\KnowledgeBase\Actions\BuildKnowledgeBaseArticleSchemaAction`, `buildKnowledgeBaseSearchDocuments: Capell\KnowledgeBase\Actions\BuildKnowledgeBaseSearchDocumentsAction`, `buildPublicKnowledgeBaseArticleData: Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction`, `buildPublicKnowledgeBaseNavigation: Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseNavigationAction`, `createKnowledgeBaseArticle: Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleAction`, `createKnowledgeBaseArticleVersion: Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleVersionAction`, `pruneKnowledgeBaseHistory: Capell\KnowledgeBase\Actions\PruneKnowledgeBaseHistoryAction`, `publishKnowledgeBaseArticleVersion: Capell\KnowledgeBase\Actions\PublishKnowledgeBaseArticleVersionAction`, `recordKnowledgeBaseArticleFeedback: Capell\KnowledgeBase\Actions\RecordKnowledgeBaseArticleFeedbackAction`, `relateKnowledgeBaseArticles: Capell\KnowledgeBase\Actions\RelateKnowledgeBaseArticlesAction`.
-- Scheduled commands: `capell:knowledge-base:prune (daily)`.
-- Console command classes: `DemoCommand`, `PruneKnowledgeBaseHistoryCommand`.
-- Manifest contributions: `admin-resource: Capell\KnowledgeBase\Manifest\KnowledgeBaseArticleResourceContribution`, `admin-resource: Capell\KnowledgeBase\Manifest\KnowledgeBaseCollectionResourceContribution`, `model: Capell\KnowledgeBase\Manifest\KnowledgeBaseModelsContribution`, `route: Capell\KnowledgeBase\Manifest\KnowledgeBaseFrontendRoutesContribution`, `scheduled-job: Capell\KnowledgeBase\Manifest\KnowledgeBaseRetentionScheduleContribution`.
-- Health checks: `Capell\KnowledgeBase\Health\KnowledgeBaseHealthCheck`.
-- Blade views: `packages/knowledge-base/resources/views/article.blade.php`, `packages/knowledge-base/resources/views/index.blade.php`, `packages/knowledge-base/resources/views/partials/collection-navigation.blade.php`.
-- Cache tags: `knowledge-base`.
+### Service providers
+
+- `Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider`
+- `Capell\KnowledgeBase\Providers\AdminServiceProvider`
+
+### Config files
+
+- `packages/knowledge-base/config/capell-knowledge-base.php`
+
+### Migrations
+
+- `packages/knowledge-base/database/migrations/2026_05_31_000001_create_knowledge_base_tables.php`
+- `packages/knowledge-base/database/migrations/2026_07_10_000001_add_feedback_deduplication_key.php`
+
+### Models
+
+- `KnowledgeBaseArticle`
+- `KnowledgeBaseArticleFeedback`
+- `KnowledgeBaseArticleVersion`
+- `KnowledgeBaseCollection`
+- `KnowledgeBaseRelatedArticle`
+
+### Filament classes
+
+- `KnowledgeBaseArticleResource`
+- `CreateKnowledgeBaseArticle`
+- `EditKnowledgeBaseArticle`
+- `ListKnowledgeBaseArticles`
+- `ArticleVersionsRelationManager`
+- `RelatedArticlesRelationManager`
+- `KnowledgeBaseCollectionResource`
+- `CreateKnowledgeBaseCollection`
+- `EditKnowledgeBaseCollection`
+- `ListKnowledgeBaseCollections`
+
+### Route files
+
+- `packages/knowledge-base/routes/web.php`
+
+### Policies
+
+- `AbstractKnowledgeBaseResourcePolicy`
+- `KnowledgeBaseArticlePolicy`
+- `KnowledgeBaseCollectionPolicy`
+
+### Actions
+
+- `BuildAiReadableKnowledgeBaseOutputAction`
+- `BuildKnowledgeBaseArticleFeedbackSummaryAction`
+- `BuildKnowledgeBaseArticleSchemaAction`
+- `BuildKnowledgeBaseSearchDocumentsAction`
+- `BuildPublicKnowledgeBaseArticleDataAction`
+- `BuildPublicKnowledgeBaseNavigationAction`
+- `CreateKnowledgeBaseArticleAction`
+- `CreateKnowledgeBaseArticleVersionAction`
+- `CreateKnowledgeBaseCollectionAction`
+- `FindPublicKnowledgeBaseArticleAction`
+- `ForgetKnowledgeBaseArticleFeedbackSummaryAction`
+- `PruneKnowledgeBaseHistoryAction`
+- `PublishKnowledgeBaseArticleVersionAction`
+- `RecordKnowledgeBaseArticleFeedbackAction`
+- `RelateKnowledgeBaseArticlesAction`
+- `SanitizeKnowledgeBaseArticleHtmlAction`
+- `SeedKnowledgeBaseScreenshotFixtureAction`
+- `UpdateKnowledgeBaseArticleAction`
+- `UpdateKnowledgeBaseCollectionAction`
+
+### Data objects
+
+- `AiReadableKnowledgeBaseArticleData`
+- `CreateKnowledgeBaseArticleData`
+- `CreateKnowledgeBaseArticleVersionData`
+- `CreateKnowledgeBaseCollectionData`
+- `KnowledgeBaseArticleFeedbackSummaryData`
+- `KnowledgeBaseSearchDocumentData`
+- `PublicKnowledgeBaseArticleData`
+- `PublicKnowledgeBaseNavigationItemData`
+- `RecordKnowledgeBaseArticleFeedbackData`
+- `UpdateKnowledgeBaseArticleData`
+- `UpdateKnowledgeBaseCollectionData`
+
+### Command signatures
+
+- `capell:knowledge-base-demo`
+- `capell:knowledge-base:prune`
+
+### Manifest action API
+
+- `buildAiReadableKnowledgeBaseOutput: Capell\KnowledgeBase\Actions\BuildAiReadableKnowledgeBaseOutputAction`
+- `buildKnowledgeBaseArticleSchema: Capell\KnowledgeBase\Actions\BuildKnowledgeBaseArticleSchemaAction`
+- `buildKnowledgeBaseSearchDocuments: Capell\KnowledgeBase\Actions\BuildKnowledgeBaseSearchDocumentsAction`
+- `buildPublicKnowledgeBaseArticleData: Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction`
+- `buildPublicKnowledgeBaseNavigation: Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseNavigationAction`
+- `createKnowledgeBaseArticle: Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleAction`
+- `createKnowledgeBaseArticleVersion: Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleVersionAction`
+- `pruneKnowledgeBaseHistory: Capell\KnowledgeBase\Actions\PruneKnowledgeBaseHistoryAction`
+- `publishKnowledgeBaseArticleVersion: Capell\KnowledgeBase\Actions\PublishKnowledgeBaseArticleVersionAction`
+- `recordKnowledgeBaseArticleFeedback: Capell\KnowledgeBase\Actions\RecordKnowledgeBaseArticleFeedbackAction`
+- `relateKnowledgeBaseArticles: Capell\KnowledgeBase\Actions\RelateKnowledgeBaseArticlesAction`
+
+### Scheduled commands
+
+- `capell:knowledge-base:prune (daily; manifest declared)`
+
+### Console command classes
+
+- `DemoCommand`
+- `PruneKnowledgeBaseHistoryCommand`
+- `SeedKnowledgeBaseScreenshotFixtureCommand`
+
+### Manifest contributions
+
+- `admin-resource: Capell\KnowledgeBase\Manifest\KnowledgeBaseArticleResourceContribution`
+- `admin-resource: Capell\KnowledgeBase\Manifest\KnowledgeBaseCollectionResourceContribution`
+- `model: Capell\KnowledgeBase\Manifest\KnowledgeBaseModelsContribution`
+- `route: Capell\KnowledgeBase\Manifest\KnowledgeBaseFrontendRoutesContribution`
+- `scheduled-job: Capell\KnowledgeBase\Manifest\KnowledgeBaseRetentionScheduleContribution`
+
+### Health checks
+
+- `Capell\KnowledgeBase\Health\KnowledgeBaseHealthCheck`
+
+### Blade views
+
+- `packages/knowledge-base/resources/views/article.blade.php`
+- `packages/knowledge-base/resources/views/index.blade.php`
+- `packages/knowledge-base/resources/views/partials/collection-navigation.blade.php`
+
+### Cache tags
+
+- `knowledge-base`
+
 
 ## Data Model
 
@@ -68,29 +184,29 @@ Screenshot contract: `docs/screenshots.json`.
 - Models: `KnowledgeBaseArticle`, `KnowledgeBaseArticleFeedback`, `KnowledgeBaseArticleVersion`, `KnowledgeBaseCollection`, `KnowledgeBaseRelatedArticle`.
 - Migration files: `2026_05_31_000001_create_knowledge_base_tables.php`, `2026_07_10_000001_add_feedback_deduplication_key.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
-- Deletion/retention behaviour: migrations declare cascade-on-delete relationships and null-on-delete relationships; retention is scheduled through `capell:knowledge-base:prune` (daily).
+- Deletion/retention behaviour: migrations declare cascade-on-delete relationships and null-on-delete relationships; retention is scheduled through `capell:knowledge-base:prune` (daily; declared in the manifest).
 
 ## Install Impact
 
-- Required packages: `capell-app/admin`, `capell-app/core`, `capell-app/frontend`.
+- Required packages: `capell-app/admin`, `capell-app/core`, `capell-app/discovery-foundation`, `capell-app/frontend`.
 - Admin navigation: declares `admin-resource: KnowledgeBaseArticleResourceContribution`, `admin-resource: KnowledgeBaseCollectionResourceContribution`; each Filament page or resource controls its own navigation visibility.
 - Admin/editor extensions: none declared.
-- Permissions: none declared in `capell.json`.
+- Permissions: access also governed by package policies: `AbstractKnowledgeBaseResourcePolicy`, `KnowledgeBaseArticlePolicy`, `KnowledgeBaseCollectionPolicy`.
 - Public routes: loads `routes/web.php`; registers `KnowledgeBaseFrontendRoutesContribution`.
 - Database changes: package migrations are declared.
 - Config: `config/capell-knowledge-base.php`.
 - Settings: no package settings declared.
-- Queues or schedules: scheduled commands `capell:knowledge-base:prune (daily)`.
+- Queues or schedules: scheduled commands `capell:knowledge-base:prune (daily; manifest declared)`.
 - Cache tags: `knowledge-base`.
 - Commands: `capell:knowledge-base-demo`, `capell:knowledge-base:prune`.
 
 ## Common Pitfalls
 
-- Keep required Capell packages on compatible v4 releases: `capell-app/admin`, `capell-app/core`, `capell-app/frontend`.
+- Keep required Capell packages on compatible v4 releases: `capell-app/admin`, `capell-app/core`, `capell-app/discovery-foundation`, `capell-app/frontend`.
 - Run migrations before opening package resources or public routes.
 - Review package configuration before production-like verification: `config/capell-knowledge-base.php`.
 - Review middleware, throttling, signatures, and public-output safety in `routes/web.php` before exposing routes.
-- Register the host scheduler so these declared commands run at their documented frequencies: `capell:knowledge-base:prune (daily)`.
+- Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:knowledge-base:prune (daily; manifest declared)`.
 - Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
 - Custom write integrations must preserve invalidation for `knowledge-base` cache tags.
 
@@ -107,8 +223,8 @@ Screenshot contract: `docs/screenshots.json`.
 ## Quick Start
 
 1. Install the package: `composer require capell-app/knowledge-base`.
-2. Run the required setup: `php artisan migrate`.
-3. Open the Knowledge Base articles admin index and confirm the admin workflow loads.
+2. See it working: run `php artisan capell:knowledge-base-demo`.
+3. Open the package admin surface at `/knowledge-base/articles/knowledge-base-articles` and confirm Knowledge Base is available.
 
 ## Next Steps
 
@@ -122,7 +238,7 @@ Screenshot contract: `docs/screenshots.json`.
 - [Capell content language plan](../../docs/CONTENT_LANGUAGE_PLAN.md)
 - [Capell documentation design system](../../docs/DESIGN_SYSTEM.md)
 - [Capell and package ERD notes](../../docs/erd/capell-and-package-erds.md)
-- Related packages: [Search](../search/README.md), [Seo Suite](../seo-suite/README.md), [Site Discovery](../site-discovery/README.md).
+- Related packages: [Discovery Foundation](../discovery-foundation/README.md), [Search](../search/README.md), [Seo Suite](../seo-suite/README.md), [Site Discovery](../site-discovery/README.md).
 - Focused tests: `vendor/bin/pest packages/knowledge-base/tests --configuration=phpunit.xml`.
 
 <!-- prettier-ignore-end -->
