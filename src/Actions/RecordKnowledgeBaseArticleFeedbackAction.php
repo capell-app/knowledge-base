@@ -6,6 +6,7 @@ namespace Capell\KnowledgeBase\Actions;
 
 use Capell\KnowledgeBase\Data\RecordKnowledgeBaseArticleFeedbackData;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
+use Capell\KnowledgeBase\Support\KnowledgeBaseArticleFeedbackIdentity;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -23,13 +24,13 @@ final class RecordKnowledgeBaseArticleFeedbackAction
     public function handle(RecordKnowledgeBaseArticleFeedbackData $data): KnowledgeBaseArticleFeedback
     {
         $articleId = $this->integerModelKey($data->article->getKey());
-        $visitorHash = $this->hashNullable($data->visitorIdentifier);
+        $visitorHash = KnowledgeBaseArticleFeedbackIdentity::visitorHash($data->visitorIdentifier);
         $articleVersionId = $this->nullableIntegerModelKey(
             $data->articleVersion?->getKey() ?? $data->article->current_version_id,
         );
         $deduplicationKey = $visitorHash === null
             ? null
-            : $this->deduplicationKey($articleId, $articleVersionId, $visitorHash);
+            : KnowledgeBaseArticleFeedbackIdentity::deduplicationKey($articleId, $articleVersionId, $visitorHash);
 
         if ($deduplicationKey === null) {
             return $this->storeFeedback(new KnowledgeBaseArticleFeedback, $data, $articleId, $visitorHash, $articleVersionId, null);
@@ -44,13 +45,13 @@ final class RecordKnowledgeBaseArticleFeedbackAction
 
                 return $this->storeFeedback($feedback, $data, $articleId, $visitorHash, $articleVersionId, $deduplicationKey);
             }, attempts: 5);
-        } catch (UniqueConstraintViolationException $exception) {
+        } catch (UniqueConstraintViolationException $uniqueConstraintViolationException) {
             $feedback = KnowledgeBaseArticleFeedback::query()
                 ->where('deduplication_key', $deduplicationKey)
                 ->first();
 
             if (! $feedback instanceof KnowledgeBaseArticleFeedback) {
-                throw $exception;
+                throw $uniqueConstraintViolationException;
             }
 
             return DB::transaction(
@@ -84,7 +85,7 @@ final class RecordKnowledgeBaseArticleFeedbackAction
             'helpful' => $data->helpful,
             'comment' => $data->comment === null ? null : trim($data->comment),
             'visitor_hash' => $visitorHash,
-            'user_agent_hash' => $this->hashNullable($data->userAgent),
+            'user_agent_hash' => KnowledgeBaseArticleFeedbackIdentity::nullableHash($data->userAgent),
             'submitted_at' => now(),
             'deduplication_key' => $deduplicationKey,
         ]);
@@ -92,15 +93,6 @@ final class RecordKnowledgeBaseArticleFeedbackAction
         $feedback->save();
 
         return $feedback;
-    }
-
-    private function deduplicationKey(int $articleId, ?int $articleVersionId, string $visitorHash): string
-    {
-        return hash('sha256', implode(':', [
-            (string) $articleId,
-            $articleVersionId === null ? 'none' : (string) $articleVersionId,
-            $visitorHash,
-        ]));
     }
 
     private function integerModelKey(mixed $key): int
@@ -115,14 +107,5 @@ final class RecordKnowledgeBaseArticleFeedbackAction
     private function nullableIntegerModelKey(mixed $key): ?int
     {
         return $key === null ? null : $this->integerModelKey($key);
-    }
-
-    private function hashNullable(?string $value): ?string
-    {
-        if ($value === null || trim($value) === '') {
-            return null;
-        }
-
-        return hash('sha256', trim($value) . '|' . config('capell-knowledge-base.feedback.hash_salt'));
     }
 }

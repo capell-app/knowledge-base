@@ -10,12 +10,37 @@ use Capell\KnowledgeBase\Data\CreateKnowledgeBaseCollectionData;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
+use Illuminate\Console\Command;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 require_once dirname(__DIR__, 2) . '/KnowledgeBaseTestCase.php';
 
 uses(KnowledgeBaseTestCase::class);
+
+it('renders the seeded demo content through the public knowledge base routes', function (): void {
+    expect(Artisan::call('capell:knowledge-base-demo', [
+        '--sites' => 'Demo Site',
+        '--languages' => 'en',
+    ]))->toBe(Command::SUCCESS);
+
+    $this->get('/docs')
+        ->assertOk()
+        ->assertSee('Getting Started')
+        ->assertSee('Installing Capell');
+
+    $this->get('/docs/getting-started/installing-capell')
+        ->assertOk()
+        ->assertSee('Installing Capell')
+        ->assertSee('Run the installer, create the first admin account, and open the admin dashboard.', false);
+
+    $this->get('/docs/llms.txt')
+        ->assertOk()
+        ->assertSee('## Installing Capell', false)
+        ->assertSee('- URL: /docs/getting-started/installing-capell', false)
+        ->assertSee('Run the installer, create the first admin account, and open the admin dashboard.', false);
+});
 
 it('registers public knowledge base routes', function (): void {
     expect(Route::has('capell-knowledge-base.index'))->toBeTrue()

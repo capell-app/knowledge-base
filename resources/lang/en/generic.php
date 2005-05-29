@@ -4,6 +4,17 @@ declare(strict_types=1);
 
 return [
     'retention_pruned' => 'Pruned :count expired Knowledge Base history record(s).',
+    'demo' => [
+        'all_languages' => 'all languages',
+        'all_sites' => 'all sites',
+        'compatibility_context' => 'Compatibility context: :sites; :languages. Site and language options are compatibility no-ops.',
+        'force_mode' => 'with force',
+        'languages' => 'languages: :codes',
+        'ready' => 'Knowledge Base demo content is ready.',
+        'seeding' => 'Seeding global Knowledge Base demo content (:mode).',
+        'sites' => 'sites: :names',
+        'standard_mode' => 'standard run',
+    ],
     'admin' => [
         'actions' => [
             'create_article' => 'Create article',

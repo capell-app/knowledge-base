@@ -82,6 +82,7 @@
         "install": null,
         "setup": null,
         "demo": "capell:knowledge-base-demo",
+        "demoParams": ["sites", "languages", "force"],
         "doctor": null,
         "prune": "capell:knowledge-base:prune"
     },
@@ -97,7 +98,8 @@
         "publishKnowledgeBaseArticleVersion": "Capell\\KnowledgeBase\\Actions\\PublishKnowledgeBaseArticleVersionAction",
         "pruneKnowledgeBaseHistory": "Capell\\KnowledgeBase\\Actions\\PruneKnowledgeBaseHistoryAction",
         "recordKnowledgeBaseArticleFeedback": "Capell\\KnowledgeBase\\Actions\\RecordKnowledgeBaseArticleFeedbackAction",
-        "relateKnowledgeBaseArticles": "Capell\\KnowledgeBase\\Actions\\RelateKnowledgeBaseArticlesAction"
+        "relateKnowledgeBaseArticles": "Capell\\KnowledgeBase\\Actions\\RelateKnowledgeBaseArticlesAction",
+        "seedKnowledgeBaseDemo": "Capell\\KnowledgeBase\\Actions\\SeedKnowledgeBaseDemoAction"
     },
     "permissions": [],
     "capabilities": [

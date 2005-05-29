@@ -44,6 +44,10 @@ The package exposes its index at `/docs`, articles below `/docs/{collection}/{ar
 
 The package ships a basic public view, but it does not add links to the site's main navigation. Configure theme navigation and any wider search presentation separately.
 
+## Seed the demo
+
+The demo command accepts **Sites** and **Languages** options for compatibility with portable Capell demo runners. Knowledge Base content is portfolio-wide and its records are not site- or language-scoped, so those options are deliberate no-ops: they do not filter or duplicate the seeded collections, articles, relations, or feedback. Use **Force** when a repeat run should restore the shipped semantic content; repeat runs keep the existing records and counts stable.
+
 ## Feedback, privacy, and retention
 
 - The public feedback endpoint accepts helpful/not-helpful votes and an optional comment of up to 2,000 characters. It is CSRF-exempt and rate-limited to 30 requests per minute by default, with no moderation queue.

@@ -3,6 +3,7 @@
     "composerName": "capell-app/knowledge-base",
     "generatedFor": "deployment-screenshot-runner",
     "requiresInstalledPackage": true,
+    "demoParams": ["sites", "languages", "force"],
     "outputDirectory": "packages/knowledge-base/docs/screenshots",
     "entries": [
         {

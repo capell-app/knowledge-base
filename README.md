@@ -108,6 +108,7 @@ Screenshot contract: `docs/screenshots.json`.
 - `RecordKnowledgeBaseArticleFeedbackAction`
 - `RelateKnowledgeBaseArticlesAction`
 - `SanitizeKnowledgeBaseArticleHtmlAction`
+- `SeedKnowledgeBaseDemoAction`
 - `SeedKnowledgeBaseScreenshotFixtureAction`
 - `UpdateKnowledgeBaseArticleAction`
 - `UpdateKnowledgeBaseCollectionAction`
@@ -123,6 +124,7 @@ Screenshot contract: `docs/screenshots.json`.
 - `PublicKnowledgeBaseArticleData`
 - `PublicKnowledgeBaseNavigationItemData`
 - `RecordKnowledgeBaseArticleFeedbackData`
+- `SeedKnowledgeBaseDemoData`
 - `UpdateKnowledgeBaseArticleData`
 - `UpdateKnowledgeBaseCollectionData`
 
@@ -144,6 +146,7 @@ Screenshot contract: `docs/screenshots.json`.
 - `publishKnowledgeBaseArticleVersion: Capell\KnowledgeBase\Actions\PublishKnowledgeBaseArticleVersionAction`
 - `recordKnowledgeBaseArticleFeedback: Capell\KnowledgeBase\Actions\RecordKnowledgeBaseArticleFeedbackAction`
 - `relateKnowledgeBaseArticles: Capell\KnowledgeBase\Actions\RelateKnowledgeBaseArticlesAction`
+- `seedKnowledgeBaseDemo: Capell\KnowledgeBase\Actions\SeedKnowledgeBaseDemoAction`
 
 ### Scheduled commands
 

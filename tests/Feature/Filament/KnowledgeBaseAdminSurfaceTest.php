@@ -7,6 +7,7 @@ use Capell\KnowledgeBase\Actions\BuildAiReadableKnowledgeBaseOutputAction;
 use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseArticleSchemaAction;
 use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseSearchDocumentsAction;
 use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleAction;
+use Capell\KnowledgeBase\Actions\SeedKnowledgeBaseDemoAction;
 use Capell\KnowledgeBase\Data\CreateKnowledgeBaseArticleData;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Enums\ResourceEnum;
@@ -163,7 +164,10 @@ it('declares admin providers, resources, and owned tables in the manifest', func
         ->toBe(BuildAiReadableKnowledgeBaseOutputAction::class)
         ->and($actions['buildKnowledgeBaseArticleSchema'] ?? null)
         ->toBe(BuildKnowledgeBaseArticleSchemaAction::class)
+        ->and($actions['seedKnowledgeBaseDemo'] ?? null)
+        ->toBe(SeedKnowledgeBaseDemoAction::class)
         ->and($commands['demo'] ?? null)->toBe('capell:knowledge-base-demo')
+        ->and($commands['demoParams'] ?? null)->toBe(['sites', 'languages', 'force'])
         ->and($publicSurface['routeNames'] ?? null)->toBe([
             'capell-knowledge-base.ai-output',
             'capell-knowledge-base.article',
