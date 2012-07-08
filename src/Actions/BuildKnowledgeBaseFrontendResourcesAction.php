@@ -18,10 +18,12 @@ use Capell\Frontend\Enums\RenderingStrategyEnum;
 use Capell\Frontend\Support\Loader\SiteLoader;
 use Capell\Frontend\Support\Loader\SiteResolver;
 use Illuminate\Http\Request;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 final class BuildKnowledgeBaseFrontendResourcesAction
 {
+    use AsFake;
     use AsObject;
 
     public function __construct(private readonly FrontendResourcePlanRenderer $renderer) {}

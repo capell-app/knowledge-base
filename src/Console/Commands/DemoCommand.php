@@ -21,9 +21,9 @@ final class DemoCommand extends Command
         $force = (bool) $this->option('force');
 
         $this->line(__('capell-knowledge-base::generic.demo.seeding', [
-            'mode' => __($force
-                ? 'capell-knowledge-base::generic.demo.force_mode'
-                : 'capell-knowledge-base::generic.demo.standard_mode'),
+            'mode' => $force
+                ? __('capell-knowledge-base::generic.demo.force_mode')
+                : __('capell-knowledge-base::generic.demo.standard_mode'),
         ]));
         $this->line(__('capell-knowledge-base::generic.demo.compatibility_context', [
             'sites' => $siteNames === []

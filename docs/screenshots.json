@@ -5,6 +5,7 @@
     "requiresInstalledPackage": true,
     "demoParams": ["sites", "languages", "force"],
     "outputDirectory": "packages/knowledge-base/docs/screenshots",
+    "fixtureCommands": ["capell:knowledge-base-screenshot-fixture"],
     "entries": [
         {
             "id": "knowledge-base-articles-index",

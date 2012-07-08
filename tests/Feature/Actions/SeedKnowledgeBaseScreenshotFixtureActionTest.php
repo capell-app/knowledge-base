@@ -30,7 +30,8 @@ it('seeds one published article with deterministic version history for the dispo
         $second = SeedKnowledgeBaseScreenshotFixtureAction::run();
 
         expect($second->getKey())->toBe($first->getKey())
-            ->and(KnowledgeBaseArticle::query()->count())->toBe(1)
+            ->and(KnowledgeBaseArticle::query()->count())->toBe(5)
+            ->and(KnowledgeBaseArticle::query()->orderBy('id')->value('id'))->toBe($first->getKey())
             ->and($second->status)->toBe(KnowledgeBaseArticleStatus::Published)
             ->and($second->versions()->count())->toBe(2)
             ->and($second->currentVersion?->version)->toBe('v2');

@@ -71,8 +71,52 @@ final class SeedKnowledgeBaseScreenshotFixtureAction
 
             $article->forceFill(['current_version_id' => $currentVersion->getKey()])->save();
 
+            self::seedSupportingArticles(self::integerKey($collection->getKey()));
+
             return $article->refresh()->load('currentVersion');
         });
+    }
+
+    /**
+     * The versioned article above stays the first record (the edit capture opens
+     * it); these extra articles keep the admin index from rendering near-empty.
+     */
+    private static function seedSupportingArticles(int $collectionId): void
+    {
+        $articles = [
+            ['inviting-editors-to-a-site', 'Inviting editors to a site', 'Give teammates the right access in a few steps.', KnowledgeBaseArticleStatus::Published, 70],
+            ['scheduling-a-content-release', 'Scheduling a content release', 'Plan publishing windows and review them before go-live.', KnowledgeBaseArticleStatus::Published, 60],
+            ['restoring-an-earlier-revision', 'Restoring an earlier revision', 'Roll a page back safely when an update needs undoing.', KnowledgeBaseArticleStatus::Draft, 50],
+            ['legacy-media-import', 'Importing media from the legacy library', 'Superseded guidance kept for reference.', KnowledgeBaseArticleStatus::Archived, 10],
+        ];
+
+        foreach ($articles as $index => [$slug, $title, $summary, $status, $weight]) {
+            $article = KnowledgeBaseArticle::query()->updateOrCreate(
+                ['collection_id' => $collectionId, 'slug' => $slug],
+                [
+                    'title' => $title,
+                    'summary' => $summary,
+                    'status' => $status,
+                    'search_weight' => $weight,
+                    'is_ai_readable' => $status === KnowledgeBaseArticleStatus::Published,
+                    'published_at' => $status === KnowledgeBaseArticleStatus::Draft ? null : now()->subDays($index + 3),
+                ],
+            );
+
+            $version = KnowledgeBaseArticleVersion::query()->updateOrCreate(
+                ['article_id' => $article->getKey(), 'version' => 'v1'],
+                [
+                    'title' => $title,
+                    'summary' => $summary,
+                    'body' => '<p>' . $summary . '</p>',
+                    'author_type' => null,
+                    'author_id' => null,
+                    'published_at' => $status === KnowledgeBaseArticleStatus::Draft ? null : now()->subDays($index + 3),
+                ],
+            );
+
+            $article->forceFill(['current_version_id' => $version->getKey()])->save();
+        }
     }
 
     private static function assertDisposableScreenshotEnvironment(): void
@@ -97,5 +141,18 @@ final class SeedKnowledgeBaseScreenshotFixtureAction
         $environment = app()->bound('config') ? config('app.env') : getenv('APP_ENV');
 
         return in_array($environment, ['local', 'testing'], true);
+    }
+
+    private static function integerKey(mixed $key): int
+    {
+        if (is_int($key)) {
+            return $key;
+        }
+
+        if (is_string($key) && ctype_digit($key)) {
+            return (int) $key;
+        }
+
+        throw new RuntimeException('Knowledge Base screenshot fixtures require integer model keys.');
     }
 }
