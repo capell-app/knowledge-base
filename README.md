@@ -2,7 +2,7 @@
 
 <!-- prettier-ignore-start -->
 
-## What This Plugin Adds
+## What This Extension Adds
 
 Knowledge Base is an **Available**, **Schema-owning** Capell package in the **Capell Content** product group. It ships as `capell-app/knowledge-base` and extends these surfaces: frontend, admin.
 
