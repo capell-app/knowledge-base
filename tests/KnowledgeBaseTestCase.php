@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Tests;
 
+use Aimeos\Nestedset\NestedSetServiceProvider;
 use BezhanSalleh\FilamentShield\FilamentShieldServiceProvider;
 use Capell\Core\Facades\CapellCore;
+use Capell\Core\Macros\BlueprintMacros;
 use Capell\Core\Support\CapellCoreManager;
 use Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
@@ -28,6 +31,7 @@ abstract class KnowledgeBaseTestCase extends TestCase
     protected function getPackageProviders(mixed $app): array
     {
         return [
+            NestedSetServiceProvider::class,
             ActionServiceProvider::class,
             FilamentShieldServiceProvider::class,
             LaravelDataServiceProvider::class,
@@ -46,15 +50,20 @@ abstract class KnowledgeBaseTestCase extends TestCase
     #[Override]
     protected function getEnvironmentSetUp(mixed $app): void
     {
+        /** @var array<string, mixed> $permissionConfig */
+        $permissionConfig = require dirname(__DIR__, 3) . '/vendor/spatie/laravel-permission/config/permission.php';
+
         $app->singleton(CapellCoreManager::class);
 
         Config::set('app.key', 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
         Config::set('database.default', 'sqlite');
         Config::set('database.connections.sqlite.database', ':memory:');
         Config::set('database.connections.sqlite.url');
+        Config::set('permission', $permissionConfig);
         Config::set('capell-knowledge-base.public_path_prefix', 'docs');
         Config::set('capell-knowledge-base.default_search_weight', 50);
         Config::set('capell-knowledge-base.feedback.hash_salt', 'knowledge-base-test');
+        Blueprint::mixin(new BlueprintMacros);
         CapellCore::forcePackageInstalled(KnowledgeBaseServiceProvider::$packageName);
     }
 }
