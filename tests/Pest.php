@@ -6,4 +6,4 @@ use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
 
 require_once __DIR__ . '/KnowledgeBaseTestCase.php';
 
-pest()->extend(KnowledgeBaseTestCase::class)->group('knowledge-base')->in(__DIR__);
+pest()->extend(KnowledgeBaseTestCase::class)->group('knowledge-base')->in('.');
