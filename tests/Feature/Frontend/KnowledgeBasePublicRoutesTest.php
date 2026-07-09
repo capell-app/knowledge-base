@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleAction;
 use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseCollectionAction;
+use Capell\KnowledgeBase\Actions\FindPublicKnowledgeBaseArticleAction;
 use Capell\KnowledgeBase\Data\CreateKnowledgeBaseArticleData;
 use Capell\KnowledgeBase\Data\CreateKnowledgeBaseCollectionData;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
@@ -200,4 +201,41 @@ it('does not render private collections or draft articles through public routes'
         ->assertOk()
         ->assertDontSee('Private Article')
         ->assertDontSee('Draft Article');
+});
+
+it('finds only public knowledge base articles for frontend rendering', function (): void {
+    $privateCollection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Private Docs',
+        isPublic: false,
+    ));
+    $publicCollection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Public Docs',
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $privateCollection,
+        title: 'Private Article',
+        body: '<p>Private body.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $publicCollection,
+        title: 'Draft Article',
+        body: '<p>Draft body.</p>',
+        status: KnowledgeBaseArticleStatus::Draft,
+    ));
+    $publishedArticle = CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $publicCollection,
+        title: 'Published Article',
+        body: '<p>Published body.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    $foundArticle = FindPublicKnowledgeBaseArticleAction::run('public-docs', 'published-article');
+
+    expect($foundArticle?->is($publishedArticle))->toBeTrue()
+        ->and($foundArticle?->relationLoaded('collection'))->toBeTrue()
+        ->and($foundArticle?->relationLoaded('currentVersion'))->toBeTrue()
+        ->and(FindPublicKnowledgeBaseArticleAction::run('private-docs', 'private-article'))->toBeNull()
+        ->and(FindPublicKnowledgeBaseArticleAction::run('public-docs', 'draft-article'))->toBeNull();
 });

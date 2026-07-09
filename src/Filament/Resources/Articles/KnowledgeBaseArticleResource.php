@@ -18,6 +18,7 @@ use Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -80,14 +81,9 @@ final class KnowledgeBaseArticleResource extends Resource
                         ->minValue(0)
                         ->maxValue(1000)
                         ->default(50),
-                    Select::make('is_ai_readable')
+                    Toggle::make('is_ai_readable')
                         ->label(__('capell-knowledge-base::generic.admin.fields.ai_readable'))
-                        ->options([
-                            '1' => __('capell-knowledge-base::generic.admin.visibility.yes'),
-                            '0' => __('capell-knowledge-base::generic.admin.visibility.no'),
-                        ])
-                        ->default('1')
-                        ->required(),
+                        ->default(true),
                 ])
                 ->columns(2),
         ]);
