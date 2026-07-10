@@ -27,6 +27,8 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Assert;
 
@@ -58,7 +60,12 @@ it('creates collections, versioned articles, and public-safe article data', func
     expect($currentVersion->author_type)->toBeNull()
         ->and($currentVersion->author_id)->toBeNull();
 
-    $publicArticle = BuildPublicKnowledgeBaseArticleDataAction::run($article);
+    $publicArticle = BuildPublicKnowledgeBaseArticleDataAction::run($article->load([
+        'collection',
+        'currentVersion',
+        'relatedArticleLinks.relatedArticle.collection',
+        'relatedArticleLinks.relatedArticle.currentVersion',
+    ]));
     $publicPayload = json_encode($publicArticle?->toArray(), JSON_THROW_ON_ERROR);
 
     expect($publicArticle?->publicPath)->toBe('/docs/getting-started/install-capell')
@@ -197,7 +204,12 @@ it('builds article schema data for public knowledge base articles', function ():
         status: KnowledgeBaseArticleStatus::Published,
     ));
 
-    $schema = BuildKnowledgeBaseArticleSchemaAction::run($article, 'https://example.test/docs/getting-started/install-capell');
+    $schema = BuildKnowledgeBaseArticleSchemaAction::run($article->load([
+        'collection',
+        'currentVersion',
+        'relatedArticleLinks.relatedArticle.collection',
+        'relatedArticleLinks.relatedArticle.currentVersion',
+    ]), 'https://example.test/docs/getting-started/install-capell');
 
     expect($schema)->toMatchArray([
         '@context' => 'https://schema.org',
@@ -362,7 +374,12 @@ it('records redacted feedback and related article links', function (): void {
         userAgent: 'Example Browser',
     ));
 
-    $publicArticle = BuildPublicKnowledgeBaseArticleDataAction::run($article->refresh());
+    $publicArticle = BuildPublicKnowledgeBaseArticleDataAction::run($article->refresh()->load([
+        'collection',
+        'currentVersion',
+        'relatedArticleLinks.relatedArticle.collection',
+        'relatedArticleLinks.relatedArticle.currentVersion',
+    ]));
 
     expect($feedback)->toBeInstanceOf(KnowledgeBaseArticleFeedback::class)
         ->and($feedback->visitor_hash)->not->toBe('192.0.2.10')
@@ -408,4 +425,45 @@ it('deduplicates repeat feedback from the same visitor for the same article vers
         ->and(KnowledgeBaseArticleFeedback::query()->count())->toBe(1)
         ->and($secondFeedback->helpful)->toBeTrue()
         ->and($secondFeedback->comment)->toBe('The update helped.');
+});
+
+it('caches public feedback aggregates and invalidates them when feedback changes', function (): void {
+    Cache::flush();
+
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Troubleshooting',
+    ));
+    $article = CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Fix Cache',
+        body: '<p>Clear cache safely.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ))->load([
+        'collection',
+        'currentVersion',
+        'relatedArticleLinks.relatedArticle.collection',
+        'relatedArticleLinks.relatedArticle.currentVersion',
+    ]);
+
+    BuildPublicKnowledgeBaseArticleDataAction::run($article);
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $cachedArticle = BuildPublicKnowledgeBaseArticleDataAction::run($article);
+    $cachedQueryCount = count(DB::getQueryLog());
+    DB::disableQueryLog();
+
+    RecordKnowledgeBaseArticleFeedbackAction::run(new RecordKnowledgeBaseArticleFeedbackData(
+        article: $article,
+        helpful: true,
+        visitorIdentifier: '192.0.2.10',
+    ));
+
+    $updatedArticle = BuildPublicKnowledgeBaseArticleDataAction::run($article);
+
+    expect($cachedArticle?->feedbackCount)->toBe(0)
+        ->and($cachedQueryCount)->toBe(0)
+        ->and($updatedArticle?->feedbackCount)->toBe(1)
+        ->and($updatedArticle?->helpfulFeedbackCount)->toBe(1)
+        ->and($updatedArticle?->helpfulFeedbackPercentage)->toBe(100);
 });
