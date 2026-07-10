@@ -35,6 +35,11 @@
             "Capell\\KnowledgeBase\\Database\\Factories\\": "database/factories/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Capell\\KnowledgeBase\\Tests\\": "tests/"
+        }
+    },
     "extra": {
         "laravel": {
             "providers": [
