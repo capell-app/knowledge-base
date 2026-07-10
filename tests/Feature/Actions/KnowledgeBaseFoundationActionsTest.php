@@ -26,6 +26,7 @@ use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -466,4 +467,35 @@ it('caches public feedback aggregates and invalidates them when feedback changes
         ->and($updatedArticle?->feedbackCount)->toBe(1)
         ->and($updatedArticle?->helpfulFeedbackCount)->toBe(1)
         ->and($updatedArticle?->helpfulFeedbackPercentage)->toBe(100);
+});
+
+it('enforces feedback deduplication in the database for identified visitors', function (): void {
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Database feedback safety',
+    ));
+    $article = CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Feedback locking',
+        body: '<p>Database constraints make retries safe.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    $feedback = RecordKnowledgeBaseArticleFeedbackAction::run(new RecordKnowledgeBaseArticleFeedbackData(
+        article: $article,
+        helpful: true,
+        visitorIdentifier: '198.51.100.17',
+    ));
+
+    expect($feedback->deduplication_key)->not->toBeNull();
+
+    expect(fn (): bool => DB::table('knowledge_base_article_feedback')->insert([
+        'article_id' => $article->getKey(),
+        'article_version_id' => $article->current_version_id,
+        'helpful' => false,
+        'visitor_hash' => $feedback->visitor_hash,
+        'deduplication_key' => $feedback->deduplication_key,
+        'submitted_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]))->toThrow(QueryException::class);
 });

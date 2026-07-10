@@ -18,6 +18,7 @@ use Override;
  * @property bool $helpful
  * @property string|null $comment
  * @property string|null $visitor_hash
+ * @property string|null $deduplication_key
  * @property string|null $user_agent_hash
  * @property CarbonImmutable $submitted_at
  *
@@ -38,6 +39,7 @@ final class KnowledgeBaseArticleFeedback extends Model
         'article_version_id',
         'helpful',
         'comment',
+        'deduplication_key',
         'visitor_hash',
         'user_agent_hash',
         'submitted_at',
