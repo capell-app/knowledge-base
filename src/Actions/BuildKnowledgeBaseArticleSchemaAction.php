@@ -34,7 +34,7 @@ final class BuildKnowledgeBaseArticleSchemaAction
             'url' => $url,
             'headline' => $articleData->title,
             'description' => $articleData->summary,
-            'articleBody' => $this->plainText($articleData->body),
+            'articleBody' => $this->plainText($articleData->body->toHtml()),
             'dateModified' => $articleData->lastModified?->toDateString(),
             'datePublished' => $article->published_at?->toDateString(),
             'isPartOf' => [

@@ -21,7 +21,7 @@ final class ShowKnowledgeBaseArticleController
         abort_if($articleData === null, 404);
 
         return $this->cacheable(response()->view('capell-knowledge-base::article', [
-            'article' => $articleData->toArray(),
+            'article' => $articleData,
         ]));
     }
 
