@@ -26,6 +26,7 @@ Go to **Knowledge Base** in the admin. Use **Create article** and **Create colle
 
 ## Good to know
 
+- Knowledge Base is a shared, portfolio-wide documentation corpus. Global administrators maintain it, while every site serves the same published `/docs` content safely from cache.
 - Create help articles your visitors can search.
 - Group articles into **collections** so they are easy to browse.
 - An article is only visible to visitors once it is **Public** and published.

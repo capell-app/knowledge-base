@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\KnowledgeBase\Filament\Resources\Articles;
 
 use BackedEnum;
+use Capell\Admin\Support\SiteScope;
 use Capell\Core\Facades\CapellCore;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\CreateKnowledgeBaseArticle;
@@ -27,6 +28,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
 
@@ -37,6 +39,26 @@ final class KnowledgeBaseArticleResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    /**
+     * Knowledge Base is one portfolio-wide documentation corpus. Do not expose
+     * its records through a site-scoped admin session just because the backing
+     * tables do not carry a site_id.
+     *
+     * @return Builder<KnowledgeBaseArticle>
+     */
+    #[Override]
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $actor = auth()->user();
+
+        if (! $actor instanceof Authenticatable || ! SiteScope::isGlobalActor($actor)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query;
+    }
 
     #[Override]
     public static function form(Schema $schema): Schema

@@ -184,6 +184,7 @@ it('declares admin providers, resources, and owned tables in the manifest', func
             KnowledgeBaseArticleVersion::class,
         ])
         ->and($manifest['capabilities'])->toContain(
+            'knowledge-base-global-corpus',
             'knowledge-base-related-articles',
             'knowledge-base-versioned-articles',
             'knowledge-base-public-navigation',

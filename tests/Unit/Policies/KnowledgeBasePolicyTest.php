@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use BezhanSalleh\FilamentShield\Facades\FilamentShield;
-use BezhanSalleh\FilamentShield\Support\Utils;
+use Capell\KnowledgeBase\Filament\Resources\Articles\KnowledgeBaseArticleResource;
+use Capell\KnowledgeBase\Filament\Resources\Collections\KnowledgeBaseCollectionResource;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Policies\KnowledgeBaseArticlePolicy;
@@ -30,7 +30,7 @@ it('denies knowledge base resources to users without shield permissions', functi
     'articles' => [new KnowledgeBaseArticlePolicy, new KnowledgeBaseArticle],
 ]);
 
-it('allows knowledge base resources through shield permissions', function (object $policy, Model $record, string $subject): void {
+it('denies site-scoped actors even when they hold every historical knowledge base permission', function (object $policy, Model $record, string $subject): void {
     $user = new KnowledgeBasePolicyTestUser(permissions: [
         knowledgeBasePolicyPermission('view_any', $subject),
         knowledgeBasePolicyPermission('create', $subject),
@@ -39,41 +39,12 @@ it('allows knowledge base resources through shield permissions', function (objec
         knowledgeBasePolicyPermission('delete_any', $subject),
     ]);
 
-    expect(knowledgeBasePolicyCall($policy, 'viewAny', $user))->toBeTrue()
-        ->and(knowledgeBasePolicyCall($policy, 'create', $user))->toBeTrue()
-        ->and(knowledgeBasePolicyCall($policy, 'deleteAny', $user))->toBeTrue()
-        ->and(knowledgeBasePolicyCall($policy, 'view', $user, $record))->toBeTrue()
-        ->and(knowledgeBasePolicyCall($policy, 'update', $user, $record))->toBeTrue()
-        ->and(knowledgeBasePolicyCall($policy, 'delete', $user, $record))->toBeTrue();
-})->with([
-    'collections' => [new KnowledgeBaseCollectionPolicy, new KnowledgeBaseCollection, 'KnowledgeBaseCollection'],
-    'articles' => [new KnowledgeBaseArticlePolicy, new KnowledgeBaseArticle, 'KnowledgeBaseArticle'],
-]);
-
-it('falls back from view any to view permission for knowledge base navigation', function (object $policy, string $subject): void {
-    $user = new KnowledgeBasePolicyTestUser(permissions: [
-        knowledgeBasePolicyPermission('view', $subject),
-    ]);
-
-    expect(knowledgeBasePolicyCall($policy, 'viewAny', $user))->toBeTrue();
-})->with([
-    'collections' => [new KnowledgeBaseCollectionPolicy, 'KnowledgeBaseCollection'],
-    'articles' => [new KnowledgeBaseArticlePolicy, 'KnowledgeBaseArticle'],
-]);
-
-it('honours record site scope when a knowledge base record has a site id', function (object $policy, Model $record, string $subject): void {
-    $record->forceFill(['site_id' => 10]);
-    $assignedUser = new KnowledgeBasePolicyTestUser(
-        assignedSiteIds: [10],
-        permissions: [knowledgeBasePolicyPermission('update', $subject)],
-    );
-    $wrongSiteUser = new KnowledgeBasePolicyTestUser(
-        assignedSiteIds: [99],
-        permissions: [knowledgeBasePolicyPermission('update', $subject)],
-    );
-
-    expect(knowledgeBasePolicyCall($policy, 'update', $assignedUser, $record))->toBeTrue()
-        ->and(knowledgeBasePolicyCall($policy, 'update', $wrongSiteUser, $record))->toBeFalse();
+    expect(knowledgeBasePolicyCall($policy, 'viewAny', $user))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'create', $user))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'deleteAny', $user))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'view', $user, $record))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'update', $user, $record))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'delete', $user, $record))->toBeFalse();
 })->with([
     'collections' => [new KnowledgeBaseCollectionPolicy, new KnowledgeBaseCollection, 'KnowledgeBaseCollection'],
     'articles' => [new KnowledgeBaseArticlePolicy, new KnowledgeBaseArticle, 'KnowledgeBaseArticle'],
@@ -93,6 +64,13 @@ it('allows global admins to use knowledge base resource policies', function (obj
     'articles' => [new KnowledgeBaseArticlePolicy, new KnowledgeBaseArticle],
 ]);
 
+it('scopes both knowledge base resource queries away from site-scoped actors', function (): void {
+    auth()->setUser(new KnowledgeBasePolicyTestUser(assignedSiteIds: [10]));
+
+    expect(KnowledgeBaseArticleResource::getEloquentQuery()->toSql())->toContain('1 = 0')
+        ->and(KnowledgeBaseCollectionResource::getEloquentQuery()->toSql())->toContain('1 = 0');
+});
+
 function knowledgeBasePolicyCall(object $policy, string $method, mixed ...$arguments): bool
 {
     $result = (new ReflectionMethod($policy, $method))->invoke($policy, ...$arguments);
@@ -105,12 +83,5 @@ function knowledgeBasePolicyCall(object $policy, string $method, mixed ...$argum
 
 function knowledgeBasePolicyPermission(string $ability, string $subject): string
 {
-    $permissions = Utils::getConfig()->permissions;
-
-    return FilamentShield::defaultPermissionKeyBuilder(
-        affix: $ability,
-        separator: $permissions->separator,
-        subject: $subject,
-        case: $permissions->case,
-    );
+    return $ability . ':' . $subject;
 }
