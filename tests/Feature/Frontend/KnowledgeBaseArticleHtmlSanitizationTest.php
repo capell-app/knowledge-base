@@ -37,7 +37,12 @@ it('strips dangerous markup from the public article body while preserving safe r
         . '<iframe src="https://evil.example"></iframe>',
     );
 
-    $articleData = BuildPublicKnowledgeBaseArticleDataAction::run($article);
+    $articleData = BuildPublicKnowledgeBaseArticleDataAction::run($article->load([
+        'collection',
+        'currentVersion',
+        'relatedArticleLinks.relatedArticle.collection',
+        'relatedArticleLinks.relatedArticle.currentVersion',
+    ]));
 
     expect($articleData)->not->toBeNull();
     throw_unless($articleData !== null, RuntimeException::class, 'Expected public knowledge base article data.');
