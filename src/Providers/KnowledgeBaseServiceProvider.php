@@ -38,6 +38,7 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
             ->hasCommand(DemoCommand::class)
             ->hasMigrations([
                 '2026_05_31_000001_create_knowledge_base_tables',
+                '2026_07_10_000001_add_feedback_deduplication_key',
             ]);
     }
 
