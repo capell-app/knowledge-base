@@ -7,6 +7,7 @@ namespace Capell\KnowledgeBase\Filament\Resources\Collections;
 use BackedEnum;
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Facades\CapellCore;
+use Capell\KnowledgeBase\Enums\KnowledgeBaseCollectionVisibility;
 use Capell\KnowledgeBase\Filament\Resources\Collections\Pages\CreateKnowledgeBaseCollection;
 use Capell\KnowledgeBase\Filament\Resources\Collections\Pages\EditKnowledgeBaseCollection;
 use Capell\KnowledgeBase\Filament\Resources\Collections\Pages\ListKnowledgeBaseCollections;
@@ -86,10 +87,7 @@ final class KnowledgeBaseCollectionResource extends Resource
                         ->minValue(0),
                     Select::make('is_public')
                         ->label(__('capell-knowledge-base::generic.admin.fields.visibility'))
-                        ->options([
-                            '1' => __('capell-knowledge-base::generic.admin.visibility.public'),
-                            '0' => __('capell-knowledge-base::generic.admin.visibility.private'),
-                        ])
+                        ->options(KnowledgeBaseCollectionVisibility::class)
                         ->default('1')
                         ->required(),
                 ])
