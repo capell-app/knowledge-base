@@ -93,6 +93,7 @@
     "permissions": [],
     "capabilities": [
         "knowledge-base",
+        "knowledge-base-global-corpus",
         "knowledge-base-articles",
         "knowledge-base-admin-authoring",
         "knowledge-base-feedback",
