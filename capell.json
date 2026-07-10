@@ -58,6 +58,12 @@
         {
             "type": "route",
             "class": "Capell\\KnowledgeBase\\Manifest\\KnowledgeBaseFrontendRoutesContribution"
+        },
+        {
+            "type": "scheduled-job",
+            "class": "Capell\\KnowledgeBase\\Manifest\\KnowledgeBaseRetentionScheduleContribution",
+            "command": "capell:knowledge-base:prune",
+            "frequency": "daily"
         }
     ],
     "database": {
@@ -75,7 +81,8 @@
         "install": null,
         "setup": null,
         "demo": "capell:knowledge-base-demo",
-        "doctor": null
+        "doctor": null,
+        "prune": "capell:knowledge-base:prune"
     },
     "settings": [],
     "actions": {
@@ -87,6 +94,7 @@
         "createKnowledgeBaseArticle": "Capell\\KnowledgeBase\\Actions\\CreateKnowledgeBaseArticleAction",
         "createKnowledgeBaseArticleVersion": "Capell\\KnowledgeBase\\Actions\\CreateKnowledgeBaseArticleVersionAction",
         "publishKnowledgeBaseArticleVersion": "Capell\\KnowledgeBase\\Actions\\PublishKnowledgeBaseArticleVersionAction",
+        "pruneKnowledgeBaseHistory": "Capell\\KnowledgeBase\\Actions\\PruneKnowledgeBaseHistoryAction",
         "recordKnowledgeBaseArticleFeedback": "Capell\\KnowledgeBase\\Actions\\RecordKnowledgeBaseArticleFeedbackAction",
         "relateKnowledgeBaseArticles": "Capell\\KnowledgeBase\\Actions\\RelateKnowledgeBaseArticlesAction"
     },

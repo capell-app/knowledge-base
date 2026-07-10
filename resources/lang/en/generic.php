@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'retention_pruned' => 'Pruned :count expired Knowledge Base history record(s).',
     'admin' => [
         'actions' => [
             'create_article' => 'Create article',
