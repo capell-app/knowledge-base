@@ -17,6 +17,11 @@ final class BuildKnowledgeBaseArticleFeedbackSummaryAction
 {
     use AsObject;
 
+    public static function cacheKey(int $articleId): string
+    {
+        return 'knowledge-base:article-feedback-summary:' . $articleId;
+    }
+
     public function handle(KnowledgeBaseArticle $article): KnowledgeBaseArticleFeedbackSummaryData
     {
         return Cache::remember(
@@ -32,10 +37,5 @@ final class BuildKnowledgeBaseArticleFeedbackSummaryAction
                     ->count(),
             ),
         );
-    }
-
-    public static function cacheKey(int $articleId): string
-    {
-        return 'knowledge-base:article-feedback-summary:' . $articleId;
     }
 }

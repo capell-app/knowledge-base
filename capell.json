@@ -124,7 +124,7 @@
                 "capell-knowledge-base.index"
             ],
             "auth": "public",
-            "csrfExemptRoutes": [],
+            "csrfExemptRoutes": ["capell-knowledge-base.article.feedback"],
             "signedRoutes": [],
             "tokenizedRoutes": [],
             "webhookRoutes": [],
