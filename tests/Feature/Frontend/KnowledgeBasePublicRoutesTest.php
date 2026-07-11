@@ -10,6 +10,7 @@ use Capell\KnowledgeBase\Data\CreateKnowledgeBaseCollectionData;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 require_once dirname(__DIR__, 2) . '/KnowledgeBaseTestCase.php';
@@ -26,7 +27,8 @@ it('registers public knowledge base routes', function (): void {
 it('throttles the public article feedback route', function (): void {
     $route = Route::getRoutes()->getByName('capell-knowledge-base.article.feedback');
 
-    expect($route?->gatherMiddleware())->toContain('throttle:30,1');
+    expect($route?->gatherMiddleware())->toContain('throttle:30,1')
+        ->and($route?->excludedMiddleware())->toContain(VerifyCsrfToken::class);
 });
 
 it('can use the Capell frontend route middleware stack when frontend is available', function (): void {
@@ -136,6 +138,27 @@ it('records public article feedback without exposing raw visitor identifiers', f
         ->and($feedback->comment)->toBe('Needs more detail.')
         ->and($feedback->visitor_hash)->not->toBeNull()
         ->and($feedback->visitor_hash)->not->toBe('127.0.0.1');
+});
+
+it('accepts cache-safe feedback forms without a CSRF token', function (): void {
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Getting Started',
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Install Capell',
+        body: '<p>Run the installer.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    $this
+        ->withMiddleware()
+        ->from('/docs/getting-started/install-capell')
+        ->post('/docs/getting-started/install-capell/feedback', [
+            'helpful' => '1',
+        ])
+        ->assertRedirect('/docs/getting-started/install-capell');
 });
 
 it('updates repeat public article feedback instead of stuffing duplicate votes', function (): void {

@@ -107,5 +107,4 @@ final class BuildPublicKnowledgeBaseArticleDataAction
     {
         return $model->relationLoaded($relation) ? $model->getRelation($relation) : null;
     }
-
 }
