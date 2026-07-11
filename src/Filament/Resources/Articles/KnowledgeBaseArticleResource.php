@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\KnowledgeBase\Filament\Resources\Articles;
 
 use BackedEnum;
+use Capell\Admin\Support\SiteScope;
 use Capell\Core\Facades\CapellCore;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\CreateKnowledgeBaseArticle;
@@ -18,6 +19,7 @@ use Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -26,6 +28,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
 
@@ -36,6 +39,26 @@ final class KnowledgeBaseArticleResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    /**
+     * Knowledge Base is one portfolio-wide documentation corpus. Do not expose
+     * its records through a site-scoped admin session just because the backing
+     * tables do not carry a site_id.
+     *
+     * @return Builder<KnowledgeBaseArticle>
+     */
+    #[Override]
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $actor = auth()->user();
+
+        if (! $actor instanceof Authenticatable || ! SiteScope::isGlobalActor($actor)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query;
+    }
 
     #[Override]
     public static function form(Schema $schema): Schema
@@ -80,14 +103,9 @@ final class KnowledgeBaseArticleResource extends Resource
                         ->minValue(0)
                         ->maxValue(1000)
                         ->default(50),
-                    Select::make('is_ai_readable')
+                    Toggle::make('is_ai_readable')
                         ->label(__('capell-knowledge-base::generic.admin.fields.ai_readable'))
-                        ->options([
-                            '1' => __('capell-knowledge-base::generic.admin.visibility.yes'),
-                            '0' => __('capell-knowledge-base::generic.admin.visibility.no'),
-                        ])
-                        ->default('1')
-                        ->required(),
+                        ->default(true),
                 ])
                 ->columns(2),
         ]);

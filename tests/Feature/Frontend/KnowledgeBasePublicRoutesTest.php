@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleAction;
 use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseCollectionAction;
+use Capell\KnowledgeBase\Actions\FindPublicKnowledgeBaseArticleAction;
 use Capell\KnowledgeBase\Data\CreateKnowledgeBaseArticleData;
 use Capell\KnowledgeBase\Data\CreateKnowledgeBaseCollectionData;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 require_once dirname(__DIR__, 2) . '/KnowledgeBaseTestCase.php';
@@ -25,7 +27,8 @@ it('registers public knowledge base routes', function (): void {
 it('throttles the public article feedback route', function (): void {
     $route = Route::getRoutes()->getByName('capell-knowledge-base.article.feedback');
 
-    expect($route?->gatherMiddleware())->toContain('throttle:30,1');
+    expect($route?->gatherMiddleware())->toContain('throttle:30,1')
+        ->and($route?->excludedMiddleware())->toContain(VerifyCsrfToken::class);
 });
 
 it('can use the Capell frontend route middleware stack when frontend is available', function (): void {
@@ -137,6 +140,27 @@ it('records public article feedback without exposing raw visitor identifiers', f
         ->and($feedback->visitor_hash)->not->toBe('127.0.0.1');
 });
 
+it('accepts cache-safe feedback forms without a CSRF token', function (): void {
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Getting Started',
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Install Capell',
+        body: '<p>Run the installer.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    $this
+        ->withMiddleware()
+        ->from('/docs/getting-started/install-capell')
+        ->post('/docs/getting-started/install-capell/feedback', [
+            'helpful' => '1',
+        ])
+        ->assertRedirect('/docs/getting-started/install-capell');
+});
+
 it('updates repeat public article feedback instead of stuffing duplicate votes', function (): void {
     $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
         title: 'Getting Started',
@@ -200,4 +224,41 @@ it('does not render private collections or draft articles through public routes'
         ->assertOk()
         ->assertDontSee('Private Article')
         ->assertDontSee('Draft Article');
+});
+
+it('finds only public knowledge base articles for frontend rendering', function (): void {
+    $privateCollection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Private Docs',
+        isPublic: false,
+    ));
+    $publicCollection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Public Docs',
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $privateCollection,
+        title: 'Private Article',
+        body: '<p>Private body.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $publicCollection,
+        title: 'Draft Article',
+        body: '<p>Draft body.</p>',
+        status: KnowledgeBaseArticleStatus::Draft,
+    ));
+    $publishedArticle = CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $publicCollection,
+        title: 'Published Article',
+        body: '<p>Published body.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    $foundArticle = FindPublicKnowledgeBaseArticleAction::run('public-docs', 'published-article');
+
+    expect($foundArticle?->is($publishedArticle))->toBeTrue()
+        ->and($foundArticle?->relationLoaded('collection'))->toBeTrue()
+        ->and($foundArticle?->relationLoaded('currentVersion'))->toBeTrue()
+        ->and(FindPublicKnowledgeBaseArticleAction::run('private-docs', 'private-article'))->toBeNull()
+        ->and(FindPublicKnowledgeBaseArticleAction::run('public-docs', 'draft-article'))->toBeNull();
 });

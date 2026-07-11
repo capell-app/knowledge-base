@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Capell\KnowledgeBase\Http\Controllers;
 
 use Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction;
+use Capell\KnowledgeBase\Actions\FindPublicKnowledgeBaseArticleAction;
 use Capell\KnowledgeBase\Actions\RecordKnowledgeBaseArticleFeedbackAction;
 use Capell\KnowledgeBase\Data\RecordKnowledgeBaseArticleFeedbackData;
-use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -17,14 +16,7 @@ final class StoreKnowledgeBaseArticleFeedbackController
 {
     public function __invoke(Request $request, string $collectionSlug, string $articleSlug): RedirectResponse
     {
-        /** @var KnowledgeBaseArticle|null $article */
-        $article = KnowledgeBaseArticle::query()
-            ->where('slug', $articleSlug)
-            ->whereHas('collection', static function (Builder $query) use ($collectionSlug): void {
-                $query->where('slug', $collectionSlug);
-            })
-            ->with(['collection', 'currentVersion'])
-            ->first();
+        $article = FindPublicKnowledgeBaseArticleAction::run($collectionSlug, $articleSlug);
 
         abort_if($article === null, 404);
         abort_if(BuildPublicKnowledgeBaseArticleDataAction::run($article) === null, 404);

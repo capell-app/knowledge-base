@@ -6,7 +6,7 @@
         name="viewport"
         content="width=device-width, initial-scale=1"
     />
-    <title>{{ $article['title'] }}</title>
+    <title>{{ $article->title }}</title>
 </head>
 <body>
     <main>
@@ -17,16 +17,16 @@
                 {{ __('capell-knowledge-base::generic.frontend.index_title') }}
             </a>
             <span aria-hidden="true">/</span>
-            <span>{{ $article['collectionTitle'] }}</span>
+            <span>{{ $article->collectionTitle }}</span>
         </nav>
 
         <article>
-            <h1>{{ $article['title'] }}</h1>
-            @if ($article['summary'] !== null)
-                <p>{{ $article['summary'] }}</p>
+            <h1>{{ $article->title }}</h1>
+            @if ($article->summary !== null)
+                <p>{{ $article->summary }}</p>
             @endif
 
-            <div>{!! $article['body'] !!}</div>
+            <div>{{ $article->body }}</div>
         </article>
 
         <section>
@@ -38,12 +38,12 @@
                 <p>{{ session('knowledge_base_feedback_status') }}</p>
             @endif
 
-            @if ($article['feedbackCount'] > 0 && $article['helpfulFeedbackPercentage'] !== null)
+            @if ($article->feedbackCount > 0 && $article->helpfulFeedbackPercentage !== null)
                 <p>
                     {{
                             __('capell-knowledge-base::generic.frontend.feedback_summary', [
-                                'percentage' => $article['helpfulFeedbackPercentage'],
-                                'count' => $article['feedbackCount'],
+                                'percentage' => $article->helpfulFeedbackPercentage,
+                                'count' => $article->feedbackCount,
                             ])
                         }}
                 </p>
@@ -51,7 +51,7 @@
 
             <form
                 method="POST"
-                action="{{ route('capell-knowledge-base.article.feedback', ['collectionSlug' => $article['collectionSlug'], 'articleSlug' => $article['slug']]) }}"
+                action="{{ route('capell-knowledge-base.article.feedback', ['collectionSlug' => $article->collectionSlug, 'articleSlug' => $article->slug]) }}"
             >
                 @csrf
                 <label>
@@ -78,16 +78,16 @@
             </form>
         </section>
 
-        @if ($article['relatedArticles'] !== [])
+        @if ($article->relatedArticles !== [])
             <aside>
                 <h2>
                     {{ __('capell-knowledge-base::generic.frontend.related_articles') }}
                 </h2>
                 <ul>
-                    @foreach ($article['relatedArticles'] as $relatedArticle)
+                    @foreach ($article->relatedArticles as $relatedArticle)
                         <li>
-                            <a href="{{ $relatedArticle['publicPath'] }}">
-                                {{ $relatedArticle['title'] }}
+                            <a href="{{ $relatedArticle->publicPath }}">
+                                {{ $relatedArticle->title }}
                             </a>
                         </li>
                     @endforeach

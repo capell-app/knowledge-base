@@ -11,6 +11,8 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Models\KnowledgeBaseRelatedArticle;
 use Capell\KnowledgeBase\Support\KnowledgeBasePublicPath;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
@@ -22,15 +24,8 @@ final class BuildPublicKnowledgeBaseArticleDataAction
 
     public function handle(KnowledgeBaseArticle $article): ?PublicKnowledgeBaseArticleData
     {
-        $article->loadMissing([
-            'collection',
-            'currentVersion',
-            'relatedArticleLinks.relatedArticle.collection',
-            'relatedArticleLinks.relatedArticle.currentVersion',
-        ]);
-
-        $collection = $article->collection;
-        $currentVersion = $article->currentVersion;
+        $collection = $this->loadedRelation($article, 'collection');
+        $currentVersion = $this->loadedRelation($article, 'currentVersion');
 
         if (! $collection instanceof KnowledgeBaseCollection || ! $currentVersion instanceof KnowledgeBaseArticleVersion) {
             return null;
@@ -40,8 +35,7 @@ final class BuildPublicKnowledgeBaseArticleDataAction
             return null;
         }
 
-        $feedbackCount = $this->feedbackCount($article);
-        $helpfulFeedbackCount = $this->helpfulFeedbackCount($article);
+        $feedbackSummary = BuildKnowledgeBaseArticleFeedbackSummaryAction::run($article);
 
         return new PublicKnowledgeBaseArticleData(
             title: $currentVersion->title,
@@ -53,9 +47,9 @@ final class BuildPublicKnowledgeBaseArticleDataAction
             body: SanitizeKnowledgeBaseArticleHtmlAction::run($currentVersion->body),
             version: $currentVersion->version,
             lastModified: $currentVersion->published_at ?? $article->published_at,
-            feedbackCount: $feedbackCount,
-            helpfulFeedbackCount: $helpfulFeedbackCount,
-            helpfulFeedbackPercentage: $this->helpfulFeedbackPercentage($feedbackCount, $helpfulFeedbackCount),
+            feedbackCount: $feedbackSummary->feedbackCount,
+            helpfulFeedbackCount: $feedbackSummary->helpfulFeedbackCount,
+            helpfulFeedbackPercentage: $feedbackSummary->helpfulFeedbackPercentage(),
             relatedArticles: $this->relatedArticles($article),
         );
     }
@@ -65,17 +59,23 @@ final class BuildPublicKnowledgeBaseArticleDataAction
      */
     private function relatedArticles(KnowledgeBaseArticle $article): array
     {
-        return array_values($article->relatedArticleLinks
+        $relatedArticleLinks = $this->loadedRelation($article, 'relatedArticleLinks');
+
+        if (! $relatedArticleLinks instanceof Collection) {
+            return [];
+        }
+
+        return array_values($relatedArticleLinks
             ->sortBy('sort_order')
             ->map(function (KnowledgeBaseRelatedArticle $relatedArticleLink): ?PublicKnowledgeBaseArticleData {
-                $relatedArticle = $relatedArticleLink->relatedArticle;
+                $relatedArticle = $this->loadedRelation($relatedArticleLink, 'relatedArticle');
 
                 if (! $relatedArticle instanceof KnowledgeBaseArticle) {
                     return null;
                 }
 
-                $collection = $relatedArticle->collection;
-                $currentVersion = $relatedArticle->currentVersion;
+                $collection = $this->loadedRelation($relatedArticle, 'collection');
+                $currentVersion = $this->loadedRelation($relatedArticle, 'currentVersion');
 
                 if ($relatedArticle->status !== KnowledgeBaseArticleStatus::Published || ! $currentVersion instanceof KnowledgeBaseArticleVersion) {
                     return null;
@@ -103,22 +103,8 @@ final class BuildPublicKnowledgeBaseArticleDataAction
             ->all());
     }
 
-    private function feedbackCount(KnowledgeBaseArticle $article): int
+    private function loadedRelation(Model $model, string $relation): mixed
     {
-        return $article->feedback()->count();
-    }
-
-    private function helpfulFeedbackCount(KnowledgeBaseArticle $article): int
-    {
-        return $article->feedback()->where('helpful', true)->count();
-    }
-
-    private function helpfulFeedbackPercentage(int $feedbackCount, int $helpfulFeedbackCount): ?int
-    {
-        if ($feedbackCount === 0) {
-            return null;
-        }
-
-        return (int) round(($helpfulFeedbackCount / $feedbackCount) * 100);
+        return $model->relationLoaded($relation) ? $model->getRelation($relation) : null;
     }
 }

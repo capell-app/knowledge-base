@@ -37,18 +37,23 @@ it('strips dangerous markup from the public article body while preserving safe r
         . '<iframe src="https://evil.example"></iframe>',
     );
 
-    $articleData = BuildPublicKnowledgeBaseArticleDataAction::run($article);
+    $articleData = BuildPublicKnowledgeBaseArticleDataAction::run($article->load([
+        'collection',
+        'currentVersion',
+        'relatedArticleLinks.relatedArticle.collection',
+        'relatedArticleLinks.relatedArticle.currentVersion',
+    ]));
 
     expect($articleData)->not->toBeNull();
     throw_unless($articleData !== null, RuntimeException::class, 'Expected public knowledge base article data.');
 
-    expect($articleData->body)->toContain('<h2>Install</h2>')
-        ->and($articleData->body)->toContain('Run the')
-        ->and($articleData->body)->toContain('installer')
-        ->and($articleData->body)->not->toContain('<script>')
-        ->and($articleData->body)->not->toContain('document.cookie')
-        ->and($articleData->body)->not->toContain('onclick')
-        ->and($articleData->body)->not->toContain('<iframe');
+    expect($articleData->body->toHtml())->toContain('<h2>Install</h2>')
+        ->and($articleData->body->toHtml())->toContain('Run the')
+        ->and($articleData->body->toHtml())->toContain('installer')
+        ->and($articleData->body->toHtml())->not->toContain('<script>')
+        ->and($articleData->body->toHtml())->not->toContain('document.cookie')
+        ->and($articleData->body->toHtml())->not->toContain('onclick')
+        ->and($articleData->body->toHtml())->not->toContain('<iframe');
 });
 
 it('does not render injected scripts on the public article page', function (): void {

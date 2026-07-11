@@ -7,7 +7,9 @@ namespace Capell\KnowledgeBase\Providers;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
 use Capell\Frontend\Support\Cache\CacheInvalidationRegistry;
+use Capell\KnowledgeBase\Actions\ForgetKnowledgeBaseArticleFeedbackSummaryAction;
 use Capell\KnowledgeBase\Console\Commands\DemoCommand;
+use Capell\KnowledgeBase\Console\Commands\PruneKnowledgeBaseHistoryCommand;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
@@ -35,9 +37,10 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
             ->hasTranslations()
             ->hasViews()
             ->hasRoute('web')
-            ->hasCommand(DemoCommand::class)
+            ->hasCommands([DemoCommand::class, PruneKnowledgeBaseHistoryCommand::class])
             ->hasMigrations([
                 '2026_05_31_000001_create_knowledge_base_tables',
+                '2026_07_10_000001_add_feedback_deduplication_key',
             ]);
     }
 
@@ -75,6 +78,13 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
             KnowledgeBaseArticleFeedback::class,
             KnowledgeBaseRelatedArticle::class,
         ]);
+
+        KnowledgeBaseArticleFeedback::saved(static function (KnowledgeBaseArticleFeedback $feedback): void {
+            ForgetKnowledgeBaseArticleFeedbackSummaryAction::run((int) $feedback->article_id);
+        });
+        KnowledgeBaseArticleFeedback::deleted(static function (KnowledgeBaseArticleFeedback $feedback): void {
+            ForgetKnowledgeBaseArticleFeedbackSummaryAction::run((int) $feedback->article_id);
+        });
 
         return $this;
     }
@@ -118,6 +128,7 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
         $registry->registerDependency(KnowledgeBaseArticle::class, 'knowledge-base-*');
         $registry->registerDependency(KnowledgeBaseArticleVersion::class, 'knowledge-base-*');
         $registry->registerDependency(KnowledgeBaseCollection::class, 'knowledge-base-*');
+        $registry->registerDependency(KnowledgeBaseArticleFeedback::class, 'knowledge-base-*');
 
         return $this;
     }

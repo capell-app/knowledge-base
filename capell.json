@@ -4,8 +4,8 @@
     "slug": "knowledge-base",
     "displayName": "Knowledge Base",
     "kind": "package",
-    "capellApiVersion": "^4.0",
-    "version": "4.x-dev",
+    "capellApiVersion": "^1.0",
+    "version": "1.x-dev",
     "description": "Knowledge Base turns your Capell install into a structured help centre. Authors group articles into public collections, and readers browse a fast, cacheable /docs site and tell you whether each article helped. Public navigation, article, and AI-readable payloads are emitted as typed data objects, so any theme can render them and assistants can consume them without leaking authoring internals. Article HTML is sanitised at the public render boundary, and reader feedback is captured with hashed visitor identifiers.",
     "product": {
         "group": "Capell Content",
@@ -58,6 +58,12 @@
         {
             "type": "route",
             "class": "Capell\\KnowledgeBase\\Manifest\\KnowledgeBaseFrontendRoutesContribution"
+        },
+        {
+            "type": "scheduled-job",
+            "class": "Capell\\KnowledgeBase\\Manifest\\KnowledgeBaseRetentionScheduleContribution",
+            "command": "capell:knowledge-base:prune",
+            "frequency": "daily"
         }
     ],
     "database": {
@@ -75,7 +81,8 @@
         "install": null,
         "setup": null,
         "demo": "capell:knowledge-base-demo",
-        "doctor": null
+        "doctor": null,
+        "prune": "capell:knowledge-base:prune"
     },
     "settings": [],
     "actions": {
@@ -87,12 +94,14 @@
         "createKnowledgeBaseArticle": "Capell\\KnowledgeBase\\Actions\\CreateKnowledgeBaseArticleAction",
         "createKnowledgeBaseArticleVersion": "Capell\\KnowledgeBase\\Actions\\CreateKnowledgeBaseArticleVersionAction",
         "publishKnowledgeBaseArticleVersion": "Capell\\KnowledgeBase\\Actions\\PublishKnowledgeBaseArticleVersionAction",
+        "pruneKnowledgeBaseHistory": "Capell\\KnowledgeBase\\Actions\\PruneKnowledgeBaseHistoryAction",
         "recordKnowledgeBaseArticleFeedback": "Capell\\KnowledgeBase\\Actions\\RecordKnowledgeBaseArticleFeedbackAction",
         "relateKnowledgeBaseArticles": "Capell\\KnowledgeBase\\Actions\\RelateKnowledgeBaseArticlesAction"
     },
     "permissions": [],
     "capabilities": [
         "knowledge-base",
+        "knowledge-base-global-corpus",
         "knowledge-base-articles",
         "knowledge-base-admin-authoring",
         "knowledge-base-feedback",
@@ -115,7 +124,7 @@
                 "capell-knowledge-base.index"
             ],
             "auth": "public",
-            "csrfExemptRoutes": [],
+            "csrfExemptRoutes": ["capell-knowledge-base.article.feedback"],
             "signedRoutes": [],
             "tokenizedRoutes": [],
             "webhookRoutes": [],

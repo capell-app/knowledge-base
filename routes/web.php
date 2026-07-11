@@ -7,6 +7,7 @@ use Capell\KnowledgeBase\Http\Controllers\ShowKnowledgeBaseAiOutputController;
 use Capell\KnowledgeBase\Http\Controllers\ShowKnowledgeBaseArticleController;
 use Capell\KnowledgeBase\Http\Controllers\ShowKnowledgeBaseIndexController;
 use Capell\KnowledgeBase\Http\Controllers\StoreKnowledgeBaseArticleFeedbackController;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 if (config('capell-knowledge-base.public_routes_enabled', true) === true) {
@@ -31,6 +32,7 @@ if (config('capell-knowledge-base.public_routes_enabled', true) === true) {
                 ->name('article');
             Route::post('/{collectionSlug}/{articleSlug}/feedback', StoreKnowledgeBaseArticleFeedbackController::class)
                 ->middleware('throttle:' . config('capell-knowledge-base.feedback.throttle', '30,1'))
+                ->withoutMiddleware([VerifyCsrfToken::class])
                 ->where([
                     'collectionSlug' => '[A-Za-z0-9\\-]+',
                     'articleSlug' => '[A-Za-z0-9\\-]+',

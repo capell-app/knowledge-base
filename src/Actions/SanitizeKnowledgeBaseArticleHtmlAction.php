@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Actions;
 
+use Capell\Frontend\Support\SafeHtml;
 use Lorisleiva\Actions\Concerns\AsObject;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
@@ -23,9 +24,12 @@ final class SanitizeKnowledgeBaseArticleHtmlAction
 
     private static ?HtmlSanitizer $sanitizer = null;
 
-    public function handle(string $html): string
+    public function handle(string $html): SafeHtml
     {
-        return $this->sanitizer()->sanitize($html);
+        return SafeHtml::sanitize(
+            $html,
+            fn (string $value): string => $this->sanitizer()->sanitize($value),
+        );
     }
 
     private function sanitizer(): HtmlSanitizer

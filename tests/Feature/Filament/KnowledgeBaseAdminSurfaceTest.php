@@ -34,6 +34,7 @@ use Filament\Actions\CreateAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
@@ -183,6 +184,7 @@ it('declares admin providers, resources, and owned tables in the manifest', func
             KnowledgeBaseArticleVersion::class,
         ])
         ->and($manifest['capabilities'])->toContain(
+            'knowledge-base-global-corpus',
             'knowledge-base-related-articles',
             'knowledge-base-versioned-articles',
             'knowledge-base-public-navigation',
@@ -217,7 +219,7 @@ it('builds knowledge base resource forms and tables with configured controls', f
             Textarea::class,
             TextInput::class,
             TextInput::class,
-            Select::class,
+            Toggle::class,
         ])
         ->and(array_keys(KnowledgeBaseCollectionResource::table(AdminSurfaceAssertions::table())->getColumns()))->toBe([
             'title',
