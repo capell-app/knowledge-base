@@ -124,7 +124,7 @@ it('records public article feedback without exposing raw visitor identifiers', f
     ));
 
     $this
-        ->from('/docs/getting-started/install-capell')
+        ->from('https://attacker.example/collect')
         ->post('/docs/getting-started/install-capell/feedback', [
             'helpful' => '0',
             'comment' => 'Needs more detail.',

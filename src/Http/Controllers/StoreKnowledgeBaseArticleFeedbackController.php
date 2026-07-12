@@ -36,7 +36,10 @@ final class StoreKnowledgeBaseArticleFeedbackController
         ));
 
         return redirect()
-            ->to($request->headers->get('referer') ?: url()->previous())
+            ->route('capell-knowledge-base.article', [
+                'collectionSlug' => $collectionSlug,
+                'articleSlug' => $articleSlug,
+            ])
             ->with('knowledge_base_feedback_status', __('capell-knowledge-base::generic.frontend.feedback_submitted'));
     }
 }
