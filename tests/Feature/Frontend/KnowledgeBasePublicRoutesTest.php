@@ -1,0 +1,264 @@
+<?php
+
+declare(strict_types=1);
+
+use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleAction;
+use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseCollectionAction;
+use Capell\KnowledgeBase\Actions\FindPublicKnowledgeBaseArticleAction;
+use Capell\KnowledgeBase\Data\CreateKnowledgeBaseArticleData;
+use Capell\KnowledgeBase\Data\CreateKnowledgeBaseCollectionData;
+use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
+use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
+use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Support\Facades\Route;
+
+require_once dirname(__DIR__, 2) . '/KnowledgeBaseTestCase.php';
+
+uses(KnowledgeBaseTestCase::class);
+
+it('registers public knowledge base routes', function (): void {
+    expect(Route::has('capell-knowledge-base.index'))->toBeTrue()
+        ->and(Route::has('capell-knowledge-base.ai-output'))->toBeTrue()
+        ->and(Route::has('capell-knowledge-base.article'))->toBeTrue()
+        ->and(Route::has('capell-knowledge-base.article.feedback'))->toBeTrue();
+});
+
+it('throttles the public article feedback route', function (): void {
+    $route = Route::getRoutes()->getByName('capell-knowledge-base.article.feedback');
+
+    expect($route?->gatherMiddleware())->toContain('throttle:30,1')
+        ->and($route?->excludedMiddleware())->toContain(VerifyCsrfToken::class);
+});
+
+it('can use the Capell frontend route middleware stack when frontend is available', function (): void {
+    $route = Route::getRoutes()->getByName('capell-knowledge-base.index');
+    $middleware = $route?->gatherMiddleware() ?? [];
+
+    expect($middleware)->toContain('web');
+});
+
+it('renders public navigation and articles without authoring internals', function (): void {
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Getting Started',
+        description: 'Install and configure the product.',
+    ));
+    $childCollection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Operations',
+        parent: $collection,
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Install Capell',
+        body: '<h2>Install</h2><p>Run the installer.</p>',
+        summary: 'Install safely.',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $childCollection,
+        title: 'Cache Checklist',
+        body: '<p>Review cache tags.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Draft Article',
+        body: '<p>Draft content.</p>',
+        status: KnowledgeBaseArticleStatus::Draft,
+    ));
+
+    $indexResponse = $this->get('/docs');
+    $articleResponse = $this->get('/docs/getting-started/install-capell');
+    $aiOutputResponse = $this->get('/docs/llms.txt');
+
+    $indexResponse
+        ->assertOk()
+        ->assertHeader('Cache-Control', 'max-age=300, public, stale-while-revalidate=300')
+        ->assertSee('Knowledge base')
+        ->assertSee('Getting Started')
+        ->assertSee('Install Capell')
+        ->assertSee('Operations')
+        ->assertSee('Cache Checklist')
+        ->assertDontSee('Draft Article');
+
+    $articleResponse
+        ->assertOk()
+        ->assertHeader('Cache-Control', 'max-age=300, public, stale-while-revalidate=300')
+        ->assertSee('Install Capell')
+        ->assertSee('Run the installer.', false)
+        ->assertDontSee('readers found this helpful')
+        ->assertDontSee('Draft Article')
+        ->assertDontSee('author_type', false)
+        ->assertDontSee('author_id', false)
+        ->assertDontSee('model_id', false)
+        ->assertDontSee('field_path', false)
+        ->assertDontSee('capell-app/knowledge-base', false)
+        ->assertDontSee('Filament', false)
+        ->assertDontSee('signed', false);
+
+    $aiOutputResponse
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+        ->assertSee('# Knowledge base', false)
+        ->assertSee('## Install Capell', false)
+        ->assertSee('- URL: /docs/getting-started/install-capell', false)
+        ->assertSee('Run the installer.', false)
+        ->assertDontSee('Draft Article')
+        ->assertDontSee('author_type', false)
+        ->assertDontSee('field_path', false)
+        ->assertDontSee('Filament', false);
+});
+
+it('records public article feedback without exposing raw visitor identifiers', function (): void {
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Getting Started',
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Install Capell',
+        body: '<p>Run the installer.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    $this
+        ->from('/docs/getting-started/install-capell')
+        ->post('/docs/getting-started/install-capell/feedback', [
+            'helpful' => '0',
+            'comment' => 'Needs more detail.',
+        ])
+        ->assertRedirect('/docs/getting-started/install-capell')
+        ->assertSessionHas('knowledge_base_feedback_status');
+
+    $feedback = KnowledgeBaseArticleFeedback::query()->firstOrFail();
+
+    expect($feedback->helpful)->toBeFalse()
+        ->and($feedback->comment)->toBe('Needs more detail.')
+        ->and($feedback->visitor_hash)->not->toBeNull()
+        ->and($feedback->visitor_hash)->not->toBe('127.0.0.1');
+});
+
+it('accepts cache-safe feedback forms without a CSRF token', function (): void {
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Getting Started',
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Install Capell',
+        body: '<p>Run the installer.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    $this
+        ->withMiddleware()
+        ->from('/docs/getting-started/install-capell')
+        ->post('/docs/getting-started/install-capell/feedback', [
+            'helpful' => '1',
+        ])
+        ->assertRedirect('/docs/getting-started/install-capell');
+});
+
+it('updates repeat public article feedback instead of stuffing duplicate votes', function (): void {
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Getting Started',
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Install Capell',
+        body: '<p>Run the installer.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    $this
+        ->from('/docs/getting-started/install-capell')
+        ->post('/docs/getting-started/install-capell/feedback', [
+            'helpful' => '0',
+            'comment' => 'Needs more detail.',
+        ])
+        ->assertRedirect('/docs/getting-started/install-capell');
+
+    $this
+        ->from('/docs/getting-started/install-capell')
+        ->post('/docs/getting-started/install-capell/feedback', [
+            'helpful' => '1',
+            'comment' => 'The update helped.',
+        ])
+        ->assertRedirect('/docs/getting-started/install-capell');
+
+    $feedback = KnowledgeBaseArticleFeedback::query()->firstOrFail();
+
+    expect(KnowledgeBaseArticleFeedback::query()->count())->toBe(1)
+        ->and($feedback->helpful)->toBeTrue()
+        ->and($feedback->comment)->toBe('The update helped.');
+});
+
+it('does not render private collections or draft articles through public routes', function (): void {
+    $privateCollection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Private Docs',
+        isPublic: false,
+    ));
+    $publicCollection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Public Docs',
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $privateCollection,
+        title: 'Private Article',
+        body: '<p>Private body.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $publicCollection,
+        title: 'Draft Article',
+        body: '<p>Draft body.</p>',
+        status: KnowledgeBaseArticleStatus::Draft,
+    ));
+
+    $this->get('/docs/private-docs/private-article')->assertNotFound();
+    $this->get('/docs/public-docs/draft-article')->assertNotFound();
+    $this->get('/docs')
+        ->assertOk()
+        ->assertDontSee('Private Article')
+        ->assertDontSee('Draft Article');
+});
+
+it('finds only public knowledge base articles for frontend rendering', function (): void {
+    $privateCollection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Private Docs',
+        isPublic: false,
+    ));
+    $publicCollection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Public Docs',
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $privateCollection,
+        title: 'Private Article',
+        body: '<p>Private body.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $publicCollection,
+        title: 'Draft Article',
+        body: '<p>Draft body.</p>',
+        status: KnowledgeBaseArticleStatus::Draft,
+    ));
+    $publishedArticle = CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $publicCollection,
+        title: 'Published Article',
+        body: '<p>Published body.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    $foundArticle = FindPublicKnowledgeBaseArticleAction::run('public-docs', 'published-article');
+
+    expect($foundArticle?->is($publishedArticle))->toBeTrue()
+        ->and($foundArticle?->relationLoaded('collection'))->toBeTrue()
+        ->and($foundArticle?->relationLoaded('currentVersion'))->toBeTrue()
+        ->and(FindPublicKnowledgeBaseArticleAction::run('private-docs', 'private-article'))->toBeNull()
+        ->and(FindPublicKnowledgeBaseArticleAction::run('public-docs', 'draft-article'))->toBeNull();
+});
