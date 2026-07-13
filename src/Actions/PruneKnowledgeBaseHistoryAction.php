@@ -19,7 +19,7 @@ final class PruneKnowledgeBaseHistoryAction
         $retentionDays ??= $this->configuredInt('retention.days', 365);
         $versionsPerArticle ??= $this->configuredInt('retention.versions_per_article', 20);
         $cutoff = now()->subDays(max(1, $retentionDays));
-        $deleted = KnowledgeBaseArticleFeedback::query()
+        $deletedFeedback = KnowledgeBaseArticleFeedback::query()
             ->where('submitted_at', '<', $cutoff)
             ->delete();
         $currentVersionIds = KnowledgeBaseArticle::query()
@@ -35,18 +35,21 @@ final class PruneKnowledgeBaseHistoryAction
             $versionIds = KnowledgeBaseArticleVersion::query()
                 ->where('article_id', $articleId)
                 ->latest('id')
-                ->pluck('id')
-                ->slice(max(1, $versionsPerArticle))
-                ->take(500);
+                ->offset(max(1, $versionsPerArticle))
+                ->limit(500)
+                ->pluck('id');
 
-            $deleted += KnowledgeBaseArticleVersion::query()
+            $deletedVersions = KnowledgeBaseArticleVersion::query()
                 ->whereKey($versionIds)
                 ->where('created_at', '<', $cutoff)
                 ->when($currentVersionIds !== [], fn (Builder $query): Builder => $query->whereNotIn('id', $currentVersionIds))
                 ->delete();
+
+            $deletedFeedback = (is_int($deletedFeedback) ? $deletedFeedback : 0)
+                + (is_int($deletedVersions) ? $deletedVersions : 0);
         }
 
-        return $deleted;
+        return is_int($deletedFeedback) ? $deletedFeedback : 0;
     }
 
     private function configuredInt(string $key, int $default): int

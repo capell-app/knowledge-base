@@ -50,7 +50,7 @@ final class KnowledgeBaseArticleResource extends Resource
     #[Override]
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery();
+        $query = KnowledgeBaseArticle::query();
         $actor = auth()->user();
 
         if (! $actor instanceof Authenticatable || ! SiteScope::isGlobalActor($actor)) {

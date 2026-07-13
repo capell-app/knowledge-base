@@ -392,7 +392,7 @@ it('records redacted feedback and related article links', function (): void {
         ->and($publicArticle?->helpfulFeedbackPercentage)->toBe(0)
         ->and($publicArticle?->relatedArticles)->toHaveCount(1)
         ->and($publicArticle?->relatedArticles[0]->title)->toBe('Check Logs')
-        ->and($publicArticle?->relatedArticles[0]->body)->toBe('');
+        ->and($publicArticle?->relatedArticles[0]->body->isEmpty())->toBeTrue();
 });
 
 it('deduplicates repeat feedback from the same visitor for the same article version', function (): void {

@@ -9,6 +9,7 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Illuminate\Support\Facades\Cache;
 use Lorisleiva\Actions\Concerns\AsObject;
+use UnexpectedValueException;
 
 /**
  * @method static KnowledgeBaseArticleFeedbackSummaryData run(KnowledgeBaseArticle $article)
@@ -24,8 +25,13 @@ final class BuildKnowledgeBaseArticleFeedbackSummaryAction
 
     public function handle(KnowledgeBaseArticle $article): KnowledgeBaseArticleFeedbackSummaryData
     {
+        $articleKey = $article->getKey();
+        if (! is_numeric($articleKey)) {
+            throw new UnexpectedValueException('Knowledge base article keys must be numeric.');
+        }
+
         return Cache::remember(
-            self::cacheKey((int) $article->getKey()),
+            self::cacheKey((int) $articleKey),
             now()->addMinutes(5),
             fn (): KnowledgeBaseArticleFeedbackSummaryData => new KnowledgeBaseArticleFeedbackSummaryData(
                 feedbackCount: KnowledgeBaseArticleFeedback::query()

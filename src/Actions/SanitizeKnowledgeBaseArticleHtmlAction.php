@@ -17,6 +17,8 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
  * execute for every visitor (stored XSS). This action strips dangerous markup
  * while preserving the safe rich-text elements that legitimate documentation
  * relies on (headings, paragraphs, lists, links, images, tables, code, etc.).
+ *
+ * @method static SafeHtml run(string $html)
  */
 final class SanitizeKnowledgeBaseArticleHtmlAction
 {

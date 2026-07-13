@@ -67,7 +67,10 @@ final class BuildPublicKnowledgeBaseArticleDataAction
 
         return array_values($relatedArticleLinks
             ->sortBy('sort_order')
-            ->map(function (KnowledgeBaseRelatedArticle $relatedArticleLink): ?PublicKnowledgeBaseArticleData {
+            ->map(function (mixed $relatedArticleLink): ?PublicKnowledgeBaseArticleData {
+                if (! $relatedArticleLink instanceof KnowledgeBaseRelatedArticle) {
+                    return null;
+                }
                 $relatedArticle = $this->loadedRelation($relatedArticleLink, 'relatedArticle');
 
                 if (! $relatedArticle instanceof KnowledgeBaseArticle) {
@@ -92,7 +95,7 @@ final class BuildPublicKnowledgeBaseArticleDataAction
                     collectionSlug: $collection->slug,
                     publicPath: KnowledgeBasePublicPath::forArticle($relatedArticle),
                     summary: $currentVersion->summary,
-                    body: '',
+                    body: SanitizeKnowledgeBaseArticleHtmlAction::run(''),
                     version: $currentVersion->version,
                     lastModified: $currentVersion->published_at ?? $relatedArticle->published_at,
                     relatedArticles: [],

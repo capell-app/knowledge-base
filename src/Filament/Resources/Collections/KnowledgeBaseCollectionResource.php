@@ -44,7 +44,7 @@ final class KnowledgeBaseCollectionResource extends Resource
     #[Override]
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery();
+        $query = KnowledgeBaseCollection::query();
         $actor = auth()->user();
 
         if (! $actor instanceof Authenticatable || ! SiteScope::isGlobalActor($actor)) {
