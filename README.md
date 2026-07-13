@@ -4,7 +4,7 @@
 
 ## What This Plugin Adds
 
-Knowledge Base is an **Available**, **Schema-owning** Capell package in the **Capell Content** product group. It ships as `capell-app/knowledge-base` and extends these surfaces: frontend, admin.
+Knowledge Base is an **Available**, **Schema-owning** Capell package in the **Capell Engagement & CRM** product group. It ships as `capell-app/knowledge-base` and extends these surfaces: frontend, admin.
 
 Knowledge Base turns your Capell install into a structured help centre. Authors group articles into public collections, and readers browse a fast, cacheable /docs site and tell you whether each article helped. Public navigation, article, and AI-readable payloads are emitted as typed data objects, so any theme can render them and assistants can consume them without leaking authoring internals. Article HTML is sanitised at the public render boundary, and reader feedback is captured with hashed visitor identifiers.
 
@@ -14,7 +14,7 @@ Status details:
 
 - Status: Available
 - Tier: premium
-- Bundle: content-product
+- Bundle: engagement-crm
 - Composer package: `capell-app/knowledge-base`
 - Namespace: `Capell\KnowledgeBase`
 - Theme key: not applicable
