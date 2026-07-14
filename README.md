@@ -6,9 +6,11 @@
 
 Knowledge Base is an **Available**, **Schema-owning** Capell package in the **Capell Engagement & CRM** product group. It ships as `capell-app/knowledge-base` and extends these surfaces: frontend, admin.
 
-Knowledge Base turns your Capell install into a structured help centre. Authors group articles into public collections, and readers browse a fast, cacheable /docs site and tell you whether each article helped. Public navigation, article, and AI-readable payloads are emitted as typed data objects, so any theme can render them and assistants can consume them without leaking authoring internals. Article HTML is sanitised at the public render boundary, and reader feedback is captured with hashed visitor identifiers.
+Knowledge Base adds help collections, versioned articles, related content, reader feedback, and public documentation routes.
 
-After install, admins get package-owned management surfaces and public users may see package-owned frontend output or routes.
+Editors manage collections and articles in admin, while visitors browse and search published help content under the public knowledge-base path.
+
+Evidence: [`src/Actions/CreateKnowledgeBaseCollectionAction.php`](src/Actions/CreateKnowledgeBaseCollectionAction.php), [`src/Actions/CreateKnowledgeBaseArticleAction.php`](src/Actions/CreateKnowledgeBaseArticleAction.php), [`src/Actions/PublishKnowledgeBaseArticleVersionAction.php`](src/Actions/PublishKnowledgeBaseArticleVersionAction.php), [`routes/web.php`](routes/web.php), [`tests/Feature/Filament/KnowledgeBaseAdminSurfaceTest.php`](tests/Feature/Filament/KnowledgeBaseAdminSurfaceTest.php), [`src/Actions/BuildPublicKnowledgeBaseNavigationAction.php`](src/Actions/BuildPublicKnowledgeBaseNavigationAction.php), [`tests/Feature/Frontend/KnowledgeBasePublicRoutesTest.php`](tests/Feature/Frontend/KnowledgeBasePublicRoutesTest.php).
 
 Status details:
 
@@ -21,9 +23,11 @@ Status details:
 
 ## Why It Matters
 
-**For developers:** The package gives developers package-owned service providers, Actions, Data objects, models, Laravel routes, Filament classes, and Blade views instead of pushing this behaviour into core or application code.
+**For developers:** Actions build sanitized public article data, navigation, search documents, and AI-readable output from the same article records.
 
-**For teams:** A self-hosted help centre for Capell: organise docs into public collections, capture reader feedback, and serve a fast, theme-agnostic /docs site backed by typed public and AI-readable payloads.
+**For teams:** Support teams can publish and revise a self-service help centre, then use article feedback to identify content that needs attention.
+
+Evidence: [`src/Actions/BuildPublicKnowledgeBaseArticleDataAction.php`](src/Actions/BuildPublicKnowledgeBaseArticleDataAction.php), [`src/Actions/BuildKnowledgeBaseSearchDocumentsAction.php`](src/Actions/BuildKnowledgeBaseSearchDocumentsAction.php), [`src/Actions/BuildAiReadableKnowledgeBaseOutputAction.php`](src/Actions/BuildAiReadableKnowledgeBaseOutputAction.php), [`tests/Feature/Frontend/KnowledgeBaseArticleHtmlSanitizationTest.php`](tests/Feature/Frontend/KnowledgeBaseArticleHtmlSanitizationTest.php), [`docs/overview.admin.md`](docs/overview.admin.md), [`src/Actions/RecordKnowledgeBaseArticleFeedbackAction.php`](src/Actions/RecordKnowledgeBaseArticleFeedbackAction.php), [`src/Actions/BuildKnowledgeBaseArticleFeedbackSummaryAction.php`](src/Actions/BuildKnowledgeBaseArticleFeedbackSummaryAction.php).
 
 ## Screens And Workflow
 
@@ -50,6 +54,8 @@ Screenshot contract: `docs/screenshots.json`.
 - Actions: `BuildAiReadableKnowledgeBaseOutputAction`, `BuildKnowledgeBaseArticleFeedbackSummaryAction`, `BuildKnowledgeBaseArticleSchemaAction`, `BuildKnowledgeBaseSearchDocumentsAction`, `BuildPublicKnowledgeBaseArticleDataAction`, `BuildPublicKnowledgeBaseNavigationAction`, `CreateKnowledgeBaseArticleAction`, `CreateKnowledgeBaseArticleVersionAction`, `CreateKnowledgeBaseCollectionAction`, `FindPublicKnowledgeBaseArticleAction`, `ForgetKnowledgeBaseArticleFeedbackSummaryAction`, `PruneKnowledgeBaseHistoryAction`, `and 6 more`.
 - Data objects: `AiReadableKnowledgeBaseArticleData`, `CreateKnowledgeBaseArticleData`, `CreateKnowledgeBaseArticleVersionData`, `CreateKnowledgeBaseCollectionData`, `KnowledgeBaseArticleFeedbackSummaryData`, `KnowledgeBaseSearchDocumentData`, `PublicKnowledgeBaseArticleData`, `PublicKnowledgeBaseNavigationItemData`, `RecordKnowledgeBaseArticleFeedbackData`, `UpdateKnowledgeBaseArticleData`, `UpdateKnowledgeBaseCollectionData`.
 - Command signatures: `capell:knowledge-base-demo`, `capell:knowledge-base:prune`.
+- Manifest action API: `buildAiReadableKnowledgeBaseOutput: Capell\KnowledgeBase\Actions\BuildAiReadableKnowledgeBaseOutputAction`, `buildKnowledgeBaseArticleSchema: Capell\KnowledgeBase\Actions\BuildKnowledgeBaseArticleSchemaAction`, `buildKnowledgeBaseSearchDocuments: Capell\KnowledgeBase\Actions\BuildKnowledgeBaseSearchDocumentsAction`, `buildPublicKnowledgeBaseArticleData: Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction`, `buildPublicKnowledgeBaseNavigation: Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseNavigationAction`, `createKnowledgeBaseArticle: Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleAction`, `createKnowledgeBaseArticleVersion: Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleVersionAction`, `pruneKnowledgeBaseHistory: Capell\KnowledgeBase\Actions\PruneKnowledgeBaseHistoryAction`, `publishKnowledgeBaseArticleVersion: Capell\KnowledgeBase\Actions\PublishKnowledgeBaseArticleVersionAction`, `recordKnowledgeBaseArticleFeedback: Capell\KnowledgeBase\Actions\RecordKnowledgeBaseArticleFeedbackAction`, `relateKnowledgeBaseArticles: Capell\KnowledgeBase\Actions\RelateKnowledgeBaseArticlesAction`.
+- Scheduled commands: `capell:knowledge-base:prune (daily)`.
 - Console command classes: `DemoCommand`, `PruneKnowledgeBaseHistoryCommand`.
 - Manifest contributions: `admin-resource: Capell\KnowledgeBase\Manifest\KnowledgeBaseArticleResourceContribution`, `admin-resource: Capell\KnowledgeBase\Manifest\KnowledgeBaseCollectionResourceContribution`, `model: Capell\KnowledgeBase\Manifest\KnowledgeBaseModelsContribution`, `route: Capell\KnowledgeBase\Manifest\KnowledgeBaseFrontendRoutesContribution`, `scheduled-job: Capell\KnowledgeBase\Manifest\KnowledgeBaseRetentionScheduleContribution`.
 - Health checks: `Capell\KnowledgeBase\Health\KnowledgeBaseHealthCheck`.
@@ -62,25 +68,31 @@ Screenshot contract: `docs/screenshots.json`.
 - Models: `KnowledgeBaseArticle`, `KnowledgeBaseArticleFeedback`, `KnowledgeBaseArticleVersion`, `KnowledgeBaseCollection`, `KnowledgeBaseRelatedArticle`.
 - Migration files: `2026_05_31_000001_create_knowledge_base_tables.php`, `2026_07_10_000001_add_feedback_deduplication_key.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
-- Deletion/retention behaviour: Docs gap unless the package has an explicit pruning command, retention setting, or tested cascade path.
+- Deletion/retention behaviour: migrations declare cascade-on-delete relationships and null-on-delete relationships; retention is scheduled through `capell:knowledge-base:prune` (daily).
 
 ## Install Impact
 
-- Admin navigation: adds package-owned Filament classes when registered.
+- Required packages: `capell-app/admin`, `capell-app/core`, `capell-app/frontend`.
+- Admin navigation: declares `admin-resource: KnowledgeBaseArticleResourceContribution`, `admin-resource: KnowledgeBaseCollectionResourceContribution`; each Filament page or resource controls its own navigation visibility.
+- Admin/editor extensions: none declared.
 - Permissions: none declared in `capell.json`.
-- Public routes: route files exist and must be reviewed before public enablement.
+- Public routes: loads `routes/web.php`; registers `KnowledgeBaseFrontendRoutesContribution`.
 - Database changes: package migrations are declared.
+- Config: `config/capell-knowledge-base.php`.
 - Settings: no package settings declared.
-- Queues or schedules: none detected in standard package paths.
+- Queues or schedules: scheduled commands `capell:knowledge-base:prune (daily)`.
 - Cache tags: `knowledge-base`.
 - Commands: `capell:knowledge-base-demo`, `capell:knowledge-base:prune`.
 
 ## Common Pitfalls
 
+- Keep required Capell packages on compatible v4 releases: `capell-app/admin`, `capell-app/core`, `capell-app/frontend`.
 - Run migrations before opening package resources or public routes.
-- Review route middleware, throttling, signed URLs, and public-output safety before exposing routes.
+- Review package configuration before production-like verification: `config/capell-knowledge-base.php`.
+- Review middleware, throttling, signatures, and public-output safety in `routes/web.php` before exposing routes.
+- Register the host scheduler so these declared commands run at their documented frequencies: `capell:knowledge-base:prune (daily)`.
 - Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
-- Keep `composer.json`, `composer.local.json`, `capell.json`, docs, screenshots, and tests aligned when the package surface changes.
+- Custom write integrations must preserve invalidation for `knowledge-base` cache tags.
 
 ## Troubleshooting
 
@@ -89,19 +101,22 @@ Screenshot contract: `docs/screenshots.json`.
 | Package surface is missing after install | Provider or manifest is not loaded | Confirm `capell.json`, package `composer.json`, and provider registration | Reinstall the package, refresh Composer autoload, and clear host caches |
 | Admin screen or command fails on missing table | Package migrations have not run | Check the tables listed in `Data Model` | Run host migrations and rerun the focused package test |
 | Route returns unexpected output | Route cache, middleware, or signed URL setup does not match the package route file | Check the route files listed in `Technical Shape` | Clear route cache and verify middleware before exposing public routes |
-| Background work does not run | Queue worker or scheduled command is not active | Check package jobs, commands, and host scheduler configuration | Start the queue or scheduler, then run the focused command or package test |
+| Background work does not run | Queue worker or declared schedule is not active | Check the jobs and scheduled commands listed in `Technical Shape` | Start the queue worker or host scheduler, then run the focused command or package test |
 | Public output leaks unexpected state | Render data, cache variation, or authoring boundary has regressed | Check public Blade, cache tags, and public-output safety tests | Move data loading out of Blade and rerun the package public-output tests |
 
 ## Quick Start
 
 1. Install the package: `composer require capell-app/knowledge-base`.
-2. Run the required setup: `php artisan capell:knowledge-base-demo`.
-3. Open the related Capell admin surface and verify Knowledge Base appears.
+2. Run the required setup: `php artisan migrate`.
+3. Open the Knowledge Base articles admin index and confirm the admin workflow loads.
 
 ## Next Steps
 
 - [Package docs](docs/README.md)
 - [Overview](docs/overview.md)
+- [Admin guide](docs/admin-guide.md)
+- Configuration files: [`config/capell-knowledge-base.php`](config/capell-knowledge-base.php).
+- [Troubleshooting](#troubleshooting)
 - [Screenshot contract](docs/screenshots.json)
 - [Marketplace assets](docs/assets/marketplace/)
 - [Capell content language plan](../../docs/CONTENT_LANGUAGE_PLAN.md)

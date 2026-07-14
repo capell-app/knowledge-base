@@ -1,0 +1,38 @@
+{
+    "whatThisPluginAdds": {
+        "text": "Knowledge Base adds help collections, versioned articles, related content, reader feedback, and public documentation routes.",
+        "evidence": [
+            "src/Actions/CreateKnowledgeBaseCollectionAction.php",
+            "src/Actions/CreateKnowledgeBaseArticleAction.php",
+            "src/Actions/PublishKnowledgeBaseArticleVersionAction.php",
+            "routes/web.php"
+        ]
+    },
+    "surfaceOutcome": {
+        "text": "Editors manage collections and articles in admin, while visitors browse and search published help content under the public knowledge-base path.",
+        "evidence": [
+            "tests/Feature/Filament/KnowledgeBaseAdminSurfaceTest.php",
+            "src/Actions/BuildPublicKnowledgeBaseNavigationAction.php",
+            "tests/Feature/Frontend/KnowledgeBasePublicRoutesTest.php"
+        ]
+    },
+    "whyItMatters": {
+        "developers": {
+            "text": "Actions build sanitized public article data, navigation, search documents, and AI-readable output from the same article records.",
+            "evidence": [
+                "src/Actions/BuildPublicKnowledgeBaseArticleDataAction.php",
+                "src/Actions/BuildKnowledgeBaseSearchDocumentsAction.php",
+                "src/Actions/BuildAiReadableKnowledgeBaseOutputAction.php",
+                "tests/Feature/Frontend/KnowledgeBaseArticleHtmlSanitizationTest.php"
+            ]
+        },
+        "teams": {
+            "text": "Support teams can publish and revise a self-service help centre, then use article feedback to identify content that needs attention.",
+            "evidence": [
+                "docs/overview.admin.md",
+                "src/Actions/RecordKnowledgeBaseArticleFeedbackAction.php",
+                "src/Actions/BuildKnowledgeBaseArticleFeedbackSummaryAction.php"
+            ]
+        }
+    }
+}
