@@ -11,6 +11,7 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
@@ -18,6 +19,7 @@ use Lorisleiva\Actions\Concerns\AsObject;
  */
 final class UpdateKnowledgeBaseArticleAction
 {
+    use AsFake;
     use AsObject;
 
     public function handle(KnowledgeBaseArticle $article, UpdateKnowledgeBaseArticleData $data): KnowledgeBaseArticle
@@ -65,7 +67,7 @@ final class UpdateKnowledgeBaseArticleAction
                 'published_at' => $data->status === KnowledgeBaseArticleStatus::Published ? $article->published_at : null,
             ])->save();
 
-            $newVersion = (new CreateKnowledgeBaseArticleVersionAction)->handle(new CreateKnowledgeBaseArticleVersionData(
+            $newVersion = CreateKnowledgeBaseArticleVersionAction::run(new CreateKnowledgeBaseArticleVersionData(
                 article: $article,
                 version: $version,
                 title: $title,
@@ -75,7 +77,7 @@ final class UpdateKnowledgeBaseArticleAction
             ));
 
             if ($data->status === KnowledgeBaseArticleStatus::Published) {
-                return (new PublishKnowledgeBaseArticleVersionAction)->handle($newVersion);
+                return PublishKnowledgeBaseArticleVersionAction::run($newVersion);
             }
 
             $article->forceFill([

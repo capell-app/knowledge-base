@@ -13,6 +13,7 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseRelatedArticle;
 use Capell\KnowledgeBase\Support\KnowledgeBasePublicPath;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
@@ -20,6 +21,7 @@ use Lorisleiva\Actions\Concerns\AsObject;
  */
 final class BuildPublicKnowledgeBaseArticleDataAction
 {
+    use AsFake;
     use AsObject;
 
     public function handle(KnowledgeBaseArticle $article): ?PublicKnowledgeBaseArticleData

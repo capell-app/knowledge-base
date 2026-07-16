@@ -11,6 +11,7 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
@@ -18,6 +19,7 @@ use Lorisleiva\Actions\Concerns\AsObject;
  */
 final class CreateKnowledgeBaseArticleAction
 {
+    use AsFake;
     use AsObject;
 
     public function handle(CreateKnowledgeBaseArticleData $data): KnowledgeBaseArticle

@@ -55,7 +55,7 @@ final class EditKnowledgeBaseArticle extends EditRecord
         /** @var KnowledgeBaseCollection $collection */
         $collection = KnowledgeBaseCollection::query()->findOrFail($collectionId);
 
-        return (new UpdateKnowledgeBaseArticleAction)->handle($record, new UpdateKnowledgeBaseArticleData(
+        return UpdateKnowledgeBaseArticleAction::run($record, new UpdateKnowledgeBaseArticleData(
             collection: $collection,
             title: $this->stringFromForm($data['title'] ?? null) ?? '',
             body: $this->stringFromForm($data['body'] ?? null) ?? '',

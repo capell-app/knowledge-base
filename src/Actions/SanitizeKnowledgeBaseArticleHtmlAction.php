@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\KnowledgeBase\Actions;
 
 use Capell\Frontend\Support\SafeHtml;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
@@ -22,6 +23,7 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
  */
 final class SanitizeKnowledgeBaseArticleHtmlAction
 {
+    use AsFake;
     use AsObject;
 
     private static ?HtmlSanitizer $sanitizer = null;

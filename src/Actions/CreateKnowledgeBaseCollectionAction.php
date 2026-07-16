@@ -8,6 +8,7 @@ use Capell\KnowledgeBase\Data\CreateKnowledgeBaseCollectionData;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
@@ -15,6 +16,7 @@ use Lorisleiva\Actions\Concerns\AsObject;
  */
 final class CreateKnowledgeBaseCollectionAction
 {
+    use AsFake;
     use AsObject;
 
     public function handle(CreateKnowledgeBaseCollectionData $data): KnowledgeBaseCollection

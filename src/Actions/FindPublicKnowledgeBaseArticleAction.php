@@ -7,6 +7,7 @@ namespace Capell\KnowledgeBase\Actions;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Illuminate\Database\Eloquent\Builder;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
@@ -14,6 +15,7 @@ use Lorisleiva\Actions\Concerns\AsObject;
  */
 final class FindPublicKnowledgeBaseArticleAction
 {
+    use AsFake;
     use AsObject;
 
     public function handle(string $collectionSlug, string $articleSlug): ?KnowledgeBaseArticle

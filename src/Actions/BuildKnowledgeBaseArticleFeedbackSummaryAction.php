@@ -8,6 +8,7 @@ use Capell\KnowledgeBase\Data\KnowledgeBaseArticleFeedbackSummaryData;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Illuminate\Support\Facades\Cache;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 use UnexpectedValueException;
 
@@ -16,6 +17,7 @@ use UnexpectedValueException;
  */
 final class BuildKnowledgeBaseArticleFeedbackSummaryAction
 {
+    use AsFake;
     use AsObject;
 
     public static function cacheKey(int $articleId): string

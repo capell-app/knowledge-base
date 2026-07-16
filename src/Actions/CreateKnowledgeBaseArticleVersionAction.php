@@ -7,6 +7,7 @@ namespace Capell\KnowledgeBase\Actions;
 use Capell\KnowledgeBase\Data\CreateKnowledgeBaseArticleVersionData;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
 use Illuminate\Validation\ValidationException;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
@@ -14,6 +15,7 @@ use Lorisleiva\Actions\Concerns\AsObject;
  */
 final class CreateKnowledgeBaseArticleVersionAction
 {
+    use AsFake;
     use AsObject;
 
     public function handle(CreateKnowledgeBaseArticleVersionData $data): KnowledgeBaseArticleVersion

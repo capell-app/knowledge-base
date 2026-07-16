@@ -9,6 +9,7 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
@@ -16,6 +17,7 @@ use Lorisleiva\Actions\Concerns\AsObject;
  */
 final class RecordKnowledgeBaseArticleFeedbackAction
 {
+    use AsFake;
     use AsObject;
 
     public function handle(RecordKnowledgeBaseArticleFeedbackData $data): KnowledgeBaseArticleFeedback

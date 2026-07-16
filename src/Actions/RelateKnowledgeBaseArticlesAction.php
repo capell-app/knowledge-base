@@ -8,6 +8,7 @@ use Capell\KnowledgeBase\Enums\KnowledgeBaseRelatedArticleType;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseRelatedArticle;
 use Illuminate\Validation\ValidationException;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
@@ -15,6 +16,7 @@ use Lorisleiva\Actions\Concerns\AsObject;
  */
 final class RelateKnowledgeBaseArticlesAction
 {
+    use AsFake;
     use AsObject;
 
     public function handle(

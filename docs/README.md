@@ -4,6 +4,11 @@ Knowledge Base includes collections, versioned articles, public documentation ro
 
 The package owns the content models, admin resources, public docs routes, feedback workflow, search document DTOs, and AI-readable output. Theme packages can render these public payloads without Knowledge Base storing theme-specific markup.
 
+## Guides
+
+- [Admin Guide](admin-guide.md): create collections, write and publish articles, organize the public knowledge base, and troubleshoot common editor issues.
+- [Overview](overview.md): package boundary, runtime surfaces, and implementation notes.
+
 ## Demo
 
 `capell:knowledge-base-demo` seeds a compact help-centre fixture:

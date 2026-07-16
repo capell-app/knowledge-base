@@ -12,6 +12,7 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Support\KnowledgeBasePublicPath;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 use RuntimeException;
 
@@ -20,6 +21,7 @@ use RuntimeException;
  */
 final class BuildAiReadableKnowledgeBaseOutputAction
 {
+    use AsFake;
     use AsObject;
 
     /**

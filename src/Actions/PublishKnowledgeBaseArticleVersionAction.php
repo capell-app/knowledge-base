@@ -8,6 +8,7 @@ use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
 use Illuminate\Support\Facades\DB;
+use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
@@ -15,6 +16,7 @@ use Lorisleiva\Actions\Concerns\AsObject;
  */
 final class PublishKnowledgeBaseArticleVersionAction
 {
+    use AsFake;
     use AsObject;
 
     public function handle(KnowledgeBaseArticleVersion $version): KnowledgeBaseArticle
