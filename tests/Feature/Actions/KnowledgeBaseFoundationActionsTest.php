@@ -27,7 +27,6 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -128,9 +127,7 @@ it('publishes new versions and keeps navigation, search, and ai output public on
     PublishKnowledgeBaseArticleVersionAction::run($version);
 
     $navigation = BuildPublicKnowledgeBaseNavigationAction::run();
-    /** @var Collection<int, mixed> $searchDocuments */
     $searchDocuments = BuildKnowledgeBaseSearchDocumentsAction::run();
-    /** @var Collection<int, mixed> $aiOutput */
     $aiOutput = BuildAiReadableKnowledgeBaseOutputAction::run();
 
     $rootNavigationItem = $navigation->first();

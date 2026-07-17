@@ -17,7 +17,7 @@ final class PruneKnowledgeBaseHistoryCommand extends Command
     {
         $count = PruneKnowledgeBaseHistoryAction::run();
         $this->components->info((string) __('capell-knowledge-base::generic.retention_pruned', [
-            'count' => is_int($count) ? $count : 0,
+            'count' => $count,
         ]));
 
         return self::SUCCESS;
