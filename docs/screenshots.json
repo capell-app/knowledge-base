@@ -7,6 +7,7 @@
     "entries": [
         {
             "id": "knowledge-base-articles-index",
+            "colorSchemes": ["light"],
             "title": "Knowledge Base articles admin index.",
             "package": "knowledge-base",
             "surface": "admin",
@@ -21,6 +22,7 @@
         },
         {
             "id": "knowledge-base-article-edit-version-history",
+            "colorSchemes": ["light"],
             "title": "Knowledge Base article edit and version history.",
             "package": "knowledge-base",
             "surface": "admin",
@@ -49,6 +51,7 @@
         },
         {
             "id": "knowledge-base-public-article",
+            "colorSchemes": ["light"],
             "title": "Knowledge Base public article.",
             "package": "knowledge-base",
             "surface": "frontend",
