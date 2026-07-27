@@ -10,6 +10,7 @@ use Capell\Core\Facades\CapellCore;
 use Capell\Core\Macros\BlueprintMacros;
 use Capell\Core\Support\CapellCoreManager;
 use Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider;
+use Filament\FilamentServiceProvider;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,6 +35,7 @@ abstract class KnowledgeBaseTestCase extends TestCase
             NestedSetServiceProvider::class,
             ActionServiceProvider::class,
             FilamentShieldServiceProvider::class,
+            FilamentServiceProvider::class,
             LaravelDataServiceProvider::class,
             KnowledgeBaseServiceProvider::class,
         ];
