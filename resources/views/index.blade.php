@@ -15,14 +15,12 @@
         <h1>{{ __('capell-knowledge-base::generic.frontend.index_title') }}</h1>
 
         @forelse ($navigation as $collection)
-            @include ('capell-knowledge-base::partials.collection-navigation', [
-                    'collection' => $collection,
-                    'headingLevel' => 2,
-                ])
+            @include('capell-knowledge-base::partials.collection-navigation', [
+                'collection' => $collection,
+                'headingLevel' => 2,
+            ])
         @empty
-            <p>
-                {{ __('capell-knowledge-base::generic.frontend.no_articles') }}
-            </p>
+            <p>{{ __('capell-knowledge-base::generic.frontend.no_articles') }}</p>
         @endforelse
     </main>
 </body>
