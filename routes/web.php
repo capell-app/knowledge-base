@@ -19,6 +19,7 @@ if (config('capell-knowledge-base.public_routes_enabled', true) === true) {
     }
 
     Route::middleware($middleware)
+        ->withoutMiddleware(['frontend.resolve'])
         ->prefix($prefix)
         ->as('capell-knowledge-base.')
         ->group(function (): void {

@@ -35,7 +35,9 @@ it('can use the Capell frontend route middleware stack when frontend is availabl
     $route = Route::getRoutes()->getByName('capell-knowledge-base.index');
     $middleware = $route?->gatherMiddleware() ?? [];
 
-    expect($middleware)->toContain('web');
+    expect($middleware)
+        ->toContain('web', 'frontend.maintenance', 'frontend.anonymous_cacheable_render')
+        ->and($route?->excludedMiddleware())->toContain('frontend.resolve');
 });
 
 it('renders public navigation and articles without authoring internals', function (): void {

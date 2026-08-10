@@ -8,7 +8,10 @@ use Aimeos\Nestedset\NestedSetServiceProvider;
 use BezhanSalleh\FilamentShield\FilamentShieldServiceProvider;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Macros\BlueprintMacros;
+use Capell\Core\Providers\CapellServiceProvider;
 use Capell\Core\Support\CapellCoreManager;
+use Capell\DiscoveryFoundation\Providers\DiscoveryFoundationServiceProvider;
+use Capell\Frontend\Providers\FrontendServiceProvider;
 use Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider;
 use Filament\FilamentServiceProvider;
 use Illuminate\Database\Schema\Blueprint;
@@ -32,6 +35,9 @@ abstract class KnowledgeBaseTestCase extends TestCase
     protected function getPackageProviders(mixed $app): array
     {
         return [
+            CapellServiceProvider::class,
+            FrontendServiceProvider::class,
+            DiscoveryFoundationServiceProvider::class,
             NestedSetServiceProvider::class,
             ActionServiceProvider::class,
             FilamentShieldServiceProvider::class,
@@ -66,6 +72,7 @@ abstract class KnowledgeBaseTestCase extends TestCase
         Config::set('capell-knowledge-base.default_search_weight', 50);
         Config::set('capell-knowledge-base.feedback.hash_salt', 'knowledge-base-test');
         Blueprint::mixin(new BlueprintMacros);
+        CapellCore::forcePackageInstalled(DiscoveryFoundationServiceProvider::$packageName);
         CapellCore::forcePackageInstalled(KnowledgeBaseServiceProvider::$packageName);
     }
 }

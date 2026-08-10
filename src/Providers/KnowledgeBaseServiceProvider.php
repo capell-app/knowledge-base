@@ -6,6 +6,7 @@ namespace Capell\KnowledgeBase\Providers;
 
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
+use Capell\DiscoveryFoundation\Contracts\PublicUrlContributor;
 use Capell\Frontend\Support\Cache\CacheInvalidationRegistry;
 use Capell\KnowledgeBase\Actions\ForgetKnowledgeBaseArticleFeedbackSummaryAction;
 use Capell\KnowledgeBase\Console\Commands\DemoCommand;
@@ -18,7 +19,6 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseRelatedArticle;
 use Capell\KnowledgeBase\Support\PublicUrls\KnowledgeBasePublicUrlContributor;
 use Capell\Search\Data\SearchableSourceData;
 use Capell\Search\Support\SearchableSourceRegistry;
-use Capell\SiteDiscovery\Contracts\PublicUrlContributor;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Override;
 use Spatie\LaravelPackageTools\Package;
