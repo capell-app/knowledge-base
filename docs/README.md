@@ -22,7 +22,7 @@ The fixture uses semantic article HTML only and does not write presentation wrap
 
 ## Review Plan
 
-Track completed review slices and follow-up roadmap items in [Improvement Plan](improvement-plan.md).
+Track completed review slices and follow-up roadmap items in the internal Capell ledger.
 
 ## Screenshots
 
