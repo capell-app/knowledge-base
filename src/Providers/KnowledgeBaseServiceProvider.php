@@ -11,6 +11,7 @@ use Capell\Frontend\Support\Cache\CacheInvalidationRegistry;
 use Capell\KnowledgeBase\Actions\ForgetKnowledgeBaseArticleFeedbackSummaryAction;
 use Capell\KnowledgeBase\Console\Commands\DemoCommand;
 use Capell\KnowledgeBase\Console\Commands\PruneKnowledgeBaseHistoryCommand;
+use Capell\KnowledgeBase\Console\Commands\SeedKnowledgeBaseScreenshotFixtureCommand;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
@@ -37,7 +38,11 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
             ->hasTranslations()
             ->hasViews()
             ->hasRoute('web')
-            ->hasCommands([DemoCommand::class, PruneKnowledgeBaseHistoryCommand::class])
+            ->hasCommands([
+                DemoCommand::class,
+                PruneKnowledgeBaseHistoryCommand::class,
+                SeedKnowledgeBaseScreenshotFixtureCommand::class,
+            ])
             ->hasMigrations([
                 '2026_05_31_000001_create_knowledge_base_tables',
                 '2026_07_10_000001_add_feedback_deduplication_key',
