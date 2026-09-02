@@ -6,7 +6,6 @@ use Capell\KnowledgeBase\Actions\SeedKnowledgeBaseScreenshotFixtureAction;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
-use RuntimeException;
 
 uses(KnowledgeBaseTestCase::class);
 
