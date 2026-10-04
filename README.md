@@ -10,8 +10,6 @@ Knowledge Base adds help collections, versioned articles, related content, reade
 
 Editors manage collections and articles in admin, while visitors browse and search published help content under the public knowledge-base path.
 
-Evidence: [`src/Actions/CreateKnowledgeBaseCollectionAction.php`](src/Actions/CreateKnowledgeBaseCollectionAction.php), [`src/Actions/CreateKnowledgeBaseArticleAction.php`](src/Actions/CreateKnowledgeBaseArticleAction.php), [`src/Actions/PublishKnowledgeBaseArticleVersionAction.php`](src/Actions/PublishKnowledgeBaseArticleVersionAction.php), [`routes/web.php`](routes/web.php), [`tests/Feature/Filament/KnowledgeBaseAdminSurfaceTest.php`](tests/Feature/Filament/KnowledgeBaseAdminSurfaceTest.php), [`src/Actions/BuildPublicKnowledgeBaseNavigationAction.php`](src/Actions/BuildPublicKnowledgeBaseNavigationAction.php), [`tests/Feature/Frontend/KnowledgeBasePublicRoutesTest.php`](tests/Feature/Frontend/KnowledgeBasePublicRoutesTest.php).
-
 Status details:
 
 - Status: Available
@@ -26,8 +24,6 @@ Status details:
 **For developers:** Actions build sanitized public article data, navigation, search documents, and AI-readable output from the same article records.
 
 **For teams:** Support teams can publish and revise a self-service help centre, then use article feedback to identify content that needs attention.
-
-Evidence: [`src/Actions/BuildPublicKnowledgeBaseArticleDataAction.php`](src/Actions/BuildPublicKnowledgeBaseArticleDataAction.php), [`src/Actions/BuildKnowledgeBaseSearchDocumentsAction.php`](src/Actions/BuildKnowledgeBaseSearchDocumentsAction.php), [`src/Actions/BuildAiReadableKnowledgeBaseOutputAction.php`](src/Actions/BuildAiReadableKnowledgeBaseOutputAction.php), [`tests/Feature/Frontend/KnowledgeBaseArticleHtmlSanitizationTest.php`](tests/Feature/Frontend/KnowledgeBaseArticleHtmlSanitizationTest.php), [`docs/overview.admin.md`](docs/overview.admin.md), [`src/Actions/RecordKnowledgeBaseArticleFeedbackAction.php`](src/Actions/RecordKnowledgeBaseArticleFeedbackAction.php), [`src/Actions/BuildKnowledgeBaseArticleFeedbackSummaryAction.php`](src/Actions/BuildKnowledgeBaseArticleFeedbackSummaryAction.php).
 
 ## Screens And Workflow
 
@@ -95,6 +91,7 @@ Screenshot contract: `docs/screenshots.json`.
 - `BuildAiReadableKnowledgeBaseOutputAction`
 - `BuildKnowledgeBaseArticleFeedbackSummaryAction`
 - `BuildKnowledgeBaseArticleSchemaAction`
+- `BuildKnowledgeBaseFrontendResourcesAction`
 - `BuildKnowledgeBaseSearchDocumentsAction`
 - `BuildPublicKnowledgeBaseArticleDataAction`
 - `BuildPublicKnowledgeBaseNavigationAction`
@@ -227,12 +224,13 @@ Screenshot contract: `docs/screenshots.json`.
 
 1. Install the package: `composer require capell-app/knowledge-base`.
 2. See it working: run `php artisan capell:knowledge-base-demo`.
-3. Open the package admin surface at `/knowledge-base/articles/knowledge-base-articles` and confirm Knowledge Base is available.
+3. Open the package admin surface at `/admin/knowledge-base/articles/knowledge-base-articles` and confirm Knowledge Base is available.
 
 ## Next Steps
 
 - [Package docs](docs/README.md)
 - [Overview](docs/overview.md)
+- [Worked extension examples](docs/extension-contracts.md)
 - [Admin guide](docs/admin-guide.md)
 - Configuration files: [`config/capell-knowledge-base.php`](config/capell-knowledge-base.php).
 - [Troubleshooting](#troubleshooting)
@@ -242,6 +240,5 @@ Screenshot contract: `docs/screenshots.json`.
 - [Capell documentation design system](../../docs/DESIGN_SYSTEM.md)
 - [Capell and package ERD notes](../../docs/erd/capell-and-package-erds.md)
 - Related packages: [Discovery Foundation](../discovery-foundation/README.md), [Search](../search/README.md), [Seo Suite](../seo-suite/README.md), [Site Discovery](../site-discovery/README.md).
-- Focused tests: `vendor/bin/pest packages/knowledge-base/tests --configuration=phpunit.xml`.
 
 <!-- prettier-ignore-end -->
