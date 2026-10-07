@@ -27,7 +27,7 @@ final class SeedKnowledgeBaseScreenshotFixtureAction
                     'parent_id' => null,
                     'title' => 'Product guides',
                     'slug' => 'product-guides',
-                    'description' => 'Deterministic record state for the screenshot queue.',
+                    'description' => __('capell-knowledge-base::generic.demo.collection_description'),
                     'sort_order' => 0,
                     'is_public' => true,
                 ],
@@ -62,7 +62,7 @@ final class SeedKnowledgeBaseScreenshotFixtureAction
                 [
                     'title' => 'Editing a published page',
                     'summary' => 'Review the current version before publishing a revision.',
-                    'body' => '<h2>Review before you publish</h2><p>Use the version history to compare approved changes before publishing.</p>',
+                    'body' => __('capell-knowledge-base::generic.demo.published_page_body'),
                     'author_type' => null,
                     'author_id' => null,
                     'published_at' => now()->subDay(),
@@ -78,8 +78,8 @@ final class SeedKnowledgeBaseScreenshotFixtureAction
     }
 
     /**
-     * The versioned article above stays the first record (the edit capture opens
-     * it); these extra articles keep the admin index from rendering near-empty.
+     * Supporting articles demonstrate publication states alongside the versioned
+     * guide; capture selection uses its title rather than the table sort order.
      */
     private static function seedSupportingArticles(int $collectionId): void
     {

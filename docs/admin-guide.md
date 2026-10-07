@@ -14,7 +14,7 @@ This guide is for editors who write help content and owners deciding how to stru
 ### How to write and publish an article
 
 1. Click **Create article**.
-2. Add a **Title** and write the **Body**.
+2. Add a **Title** and write the **Body** as HTML. The plain text field preserves existing HTML exactly when you save an unrelated change; each version stores its own body.
 3. Put it in a **Collection** so visitors can find it.
 4. Set it to **Public** and publish it when it is ready for customers.
 

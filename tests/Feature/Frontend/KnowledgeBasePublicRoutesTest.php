@@ -321,3 +321,28 @@ it('finds only public knowledge base articles for frontend rendering', function 
         ->and(FindPublicKnowledgeBaseArticleAction::run('private-docs', 'private-article'))->toBeNull()
         ->and(FindPublicKnowledgeBaseArticleAction::run('public-docs', 'draft-article'))->toBeNull();
 });
+
+it('styles public headings and rich article lists without a typography plugin', function (): void {
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(title: 'Guides'));
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Publishing checklist',
+        body: '<h2>Before publishing</h2><p>Review the changes.</p><ul><li>Check links</li></ul><ol><li>Publish</li></ol>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    foreach (['/docs', '/docs/guides/publishing-checklist'] as $path) {
+        $response = $this->get($path)->assertOk();
+        $html = (string) $response->getContent();
+        expect($html)->not->toContain('prose')
+            ->toContain('text-3xl', 'font-semibold', 'dark:text-slate-50');
+    }
+
+    $this->get('/docs')->assertSee('list-disc', false)->assertSee('text-2xl', false);
+    $this->get('/docs/guides/publishing-checklist')
+        ->assertSee('[&_h2]:text-2xl', false)
+        ->assertSee('[&_ul]:list-disc', false)
+        ->assertSee('[&_ol]:list-decimal', false)
+        ->assertSee('<h2>Before publishing</h2>', false)
+        ->assertDontSee('wire:snapshot', false);
+});

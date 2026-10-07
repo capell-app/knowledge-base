@@ -1,0 +1,94 @@
+{
+    "version": 3,
+    "package": "knowledge-base",
+    "scenarios": {
+        "default": {
+            "source": {
+                "ref": "origin/main",
+                "commit": "646068b2d21e233ea517c342d62bc0eca1762192",
+                "providers": {
+                    "Providers/AdminServiceProvider.php": "470f3759bd19cf4bd91413e7854ccf959677fc3b41e1f8f9cfb439ca329c5017",
+                    "Providers/ConsoleServiceProvider.php": "a543585f3c940d66a6be9b37f0e7d627e6aa524e970b8ff8b25ee10b0e4b4824",
+                    "Providers/KnowledgeBaseServiceProvider.php": "ccd04a3388f676ce7720b24ce65b243554f463f16b4acfb654c2848d7f5cde60"
+                }
+            },
+            "disabledContributions": ["capell:knowledge-base:prune"],
+            "surfaces": {
+                "routes": [
+                    "capell-knowledge-base.ai-output",
+                    "capell-knowledge-base.article",
+                    "capell-knowledge-base.article.feedback",
+                    "capell-knowledge-base.index"
+                ],
+                "livewire": [],
+                "filament": [
+                    "resource:Capell\\KnowledgeBase\\Filament\\Resources\\Articles\\KnowledgeBaseArticleResource",
+                    "resource:Capell\\KnowledgeBase\\Filament\\Resources\\Collections\\KnowledgeBaseCollectionResource"
+                ],
+                "listeners": [
+                    "eloquent.deleted: Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleFeedback|static Capell\\KnowledgeBase\\Providers\\KnowledgeBaseServiceProvider(Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleFeedback $feedback):void",
+                    "eloquent.saved: Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleFeedback|static Capell\\KnowledgeBase\\Providers\\KnowledgeBaseServiceProvider(Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleFeedback $feedback):void"
+                ],
+                "gates": [],
+                "policies": [
+                    "Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle=Capell\\KnowledgeBase\\Policies\\KnowledgeBaseArticlePolicy",
+                    "Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection=Capell\\KnowledgeBase\\Policies\\KnowledgeBaseCollectionPolicy"
+                ],
+                "commands": [
+                    "capell:knowledge-base-demo",
+                    "capell:knowledge-base-screenshot-fixture",
+                    "capell:knowledge-base:prune"
+                ],
+                "view-namespaces": ["capell-knowledge-base"],
+                "config-keys": [
+                    "capell-knowledge-base",
+                    "capell-knowledge-base.default_search_weight",
+                    "capell-knowledge-base.feedback",
+                    "capell-knowledge-base.feedback.hash_salt",
+                    "capell-knowledge-base.feedback.throttle",
+                    "capell-knowledge-base.public_path_prefix",
+                    "capell-knowledge-base.public_routes_enabled",
+                    "capell-knowledge-base.retention",
+                    "capell-knowledge-base.retention.days",
+                    "capell-knowledge-base.retention.versions_per_article"
+                ],
+                "migrations": [
+                    "2026_05_31_000001_create_knowledge_base_tables",
+                    "2026_07_10_000001_add_feedback_deduplication_key",
+                    "2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base"
+                ]
+            },
+            "uninstalledSurfaces": {
+                "routes": [],
+                "livewire": [],
+                "filament": [],
+                "listeners": [],
+                "gates": [],
+                "policies": [],
+                "commands": [
+                    "capell:knowledge-base-demo",
+                    "capell:knowledge-base-screenshot-fixture",
+                    "capell:knowledge-base:prune"
+                ],
+                "view-namespaces": ["capell-knowledge-base"],
+                "config-keys": [
+                    "capell-knowledge-base",
+                    "capell-knowledge-base.default_search_weight",
+                    "capell-knowledge-base.feedback",
+                    "capell-knowledge-base.feedback.hash_salt",
+                    "capell-knowledge-base.feedback.throttle",
+                    "capell-knowledge-base.public_path_prefix",
+                    "capell-knowledge-base.public_routes_enabled",
+                    "capell-knowledge-base.retention",
+                    "capell-knowledge-base.retention.days",
+                    "capell-knowledge-base.retention.versions_per_article"
+                ],
+                "migrations": [
+                    "2026_05_31_000001_create_knowledge_base_tables",
+                    "2026_07_10_000001_add_feedback_deduplication_key",
+                    "2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base"
+                ]
+            }
+        }
+    }
+}

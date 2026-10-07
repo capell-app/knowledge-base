@@ -30,10 +30,36 @@
             "surface": "admin",
             "targetType": "admin-resource-record",
             "target": "KnowledgeBaseArticleResource/EditKnowledgeBaseArticle",
-            "url": "/knowledge-base/articles/knowledge-base-articles/{first-record}/edit",
-            "waitFor": "form",
+            "url": "/knowledge-base/articles/knowledge-base-articles",
+            "beforeWait": [
+                {
+                    "type": "click",
+                    "selector": "a:has-text(\"Editing a published page\")"
+                },
+                {
+                    "type": "click",
+                    "selector": "[role=\"tab\"]:has-text(\"Version history\")"
+                },
+                {
+                    "type": "scrollIntoView",
+                    "selector": "[wire\\:key$=\"ArticleVersionsRelationManager\"]"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": "[wire\\:key$=\"ArticleVersionsRelationManager\"] .fi-ta-row:has-text(\"v1\")"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": "[wire\\:key$=\"ArticleVersionsRelationManager\"] .fi-ta-row:has-text(\"v2\")"
+                },
+                {
+                    "type": "scrollIntoView",
+                    "selector": "[wire\\:key$=\"ArticleVersionsRelationManager\"] table:has(.fi-ta-row:has-text(\"v1\")):has(.fi-ta-row:has-text(\"v2\"))"
+                }
+            ],
+            "waitFor": "[wire\\:key$=\"ArticleVersionsRelationManager\"] table:has(.fi-ta-row:has-text(\"v1\")):has(.fi-ta-row:has-text(\"v2\"))",
             "required": true,
-            "notes": "Captured from the seeded in-repo Testbench workbench with the shipped article edit form, current body, and next version field.",
+            "notes": "Open the published guide by title, select Version history, activate the relation manager, wait for both published revision rows, and bring their table into the viewport.",
             "useCase": "An author edits an article and reviews prior versions before publishing the next revision.",
             "screenshotPath": "packages/knowledge-base/docs/screenshots/knowledge-base-article-edit-version-history.png"
         },
@@ -58,8 +84,8 @@
             "package": "knowledge-base",
             "surface": "frontend",
             "targetType": "frontend-route",
-            "target": "/docs/getting-started/installing-capell",
-            "url": "/docs/getting-started/installing-capell",
+            "target": "/docs/product-guides/editing-a-published-page",
+            "url": "/docs/product-guides/editing-a-published-page",
             "waitFor": "article",
             "required": true,
             "notes": "Captured from the seeded workbench public article route as route evidence. This plain frontend view is not promoted to marketplace media because it is not a Capell admin screenshot.",

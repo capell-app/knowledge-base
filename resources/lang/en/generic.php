@@ -5,6 +5,9 @@ declare(strict_types=1);
 return [
     'retention_pruned' => 'Pruned :count expired Knowledge Base history record(s).',
     'demo' => [
+        'collection_description' => 'Practical guidance for editing, publishing and managing your site.',
+        'published_page_body' => '<h2>Review before you publish</h2><p>Use the version history to compare approved changes before publishing.</p><h3>Prepare your revision</h3><ol><li>Open the published page and review its current version.</li><li>Update the copy and preview the result at desktop and mobile sizes.</li><li>Ask a colleague to check the changes before publishing.</li></ol><h3>Check the essentials</h3><ul><li>Use clear headings that help readers find an answer.</li><li>Check links and image descriptions.</li><li>Keep a short note explaining what changed.</li></ul><h3>Describe the change</h3><p>A concise revision note makes later reviews easier:</p><pre><code>Update: clarified the opening hours and contact details.
+Review: checked links and mobile layout.</code></pre><p>Find more publishing advice in the <a href="/docs">product guides</a>.</p>',
         'all_languages' => 'all languages',
         'all_sites' => 'all sites',
         'compatibility_context' => 'Compatibility context: :sites; :languages. Site and language options are compatibility no-ops.',

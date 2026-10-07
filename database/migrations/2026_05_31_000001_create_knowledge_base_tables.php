@@ -70,7 +70,7 @@ return new class extends Migration
                 $table->text('comment')->nullable();
                 $table->string('visitor_hash', 64)->nullable()->index();
                 $table->string('user_agent_hash', 64)->nullable();
-                $table->timestamp('submitted_at')->index();
+                $table->dateTime('submitted_at')->index();
                 $table->timestamps();
 
                 $table->index(['article_id', 'helpful'], 'knowledge_base_article_feedback_summary_index');

@@ -44,6 +44,7 @@ Screenshot contract: `docs/screenshots.json`.
 ### Service providers
 
 - `Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider`
+- `Capell\KnowledgeBase\Providers\ConsoleServiceProvider`
 - `Capell\KnowledgeBase\Providers\AdminServiceProvider`
 
 ### Config files
@@ -54,6 +55,7 @@ Screenshot contract: `docs/screenshots.json`.
 
 - `packages/knowledge-base/database/migrations/2026_05_31_000001_create_knowledge_base_tables.php`
 - `packages/knowledge-base/database/migrations/2026_07_10_000001_add_feedback_deduplication_key.php`
+- `packages/knowledge-base/database/migrations/2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base.php`
 
 ### Models
 
@@ -159,6 +161,7 @@ Screenshot contract: `docs/screenshots.json`.
 
 - `admin-resource: Capell\KnowledgeBase\Manifest\KnowledgeBaseArticleResourceContribution`
 - `admin-resource: Capell\KnowledgeBase\Manifest\KnowledgeBaseCollectionResourceContribution`
+- `migration: Capell\KnowledgeBase\Manifest\KnowledgeBaseMigrationsContribution`
 - `model: Capell\KnowledgeBase\Manifest\KnowledgeBaseModelsContribution`
 - `route: Capell\KnowledgeBase\Manifest\KnowledgeBaseFrontendRoutesContribution`
 - `scheduled-job: Capell\KnowledgeBase\Manifest\KnowledgeBaseRetentionScheduleContribution`
@@ -182,7 +185,7 @@ Screenshot contract: `docs/screenshots.json`.
 
 - Required tables: `knowledge_base_collections`, `knowledge_base_articles`, `knowledge_base_article_versions`, `knowledge_base_article_feedback`, `knowledge_base_related_articles`.
 - Models: `KnowledgeBaseArticle`, `KnowledgeBaseArticleFeedback`, `KnowledgeBaseArticleVersion`, `KnowledgeBaseCollection`, `KnowledgeBaseRelatedArticle`.
-- Migration files: `2026_05_31_000001_create_knowledge_base_tables.php`, `2026_07_10_000001_add_feedback_deduplication_key.php`.
+- Migration files: `2026_05_31_000001_create_knowledge_base_tables.php`, `2026_07_10_000001_add_feedback_deduplication_key.php`, `2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
 - Deletion/retention behaviour: migrations declare cascade-on-delete relationships and null-on-delete relationships; retention is scheduled through `capell:knowledge-base:prune` (daily; declared in the manifest).
 

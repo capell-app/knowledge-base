@@ -7,7 +7,7 @@ namespace Capell\KnowledgeBase\Providers;
 use Capell\Admin\Data\AdminSurfaceContributionData;
 use Capell\Admin\Facades\CapellAdmin;
 use Capell\Admin\Support\CapellAdminManager;
-use Capell\Core\Facades\CapellCore;
+use Capell\Core\Support\Packages\RegistersInstalledRuntime;
 use Capell\KnowledgeBase\Enums\ResourceEnum;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
@@ -19,18 +19,23 @@ use Override;
 
 final class AdminServiceProvider extends ServiceProvider
 {
+    use RegistersInstalledRuntime;
+
     #[Override]
     public function register(): void
     {
-        $this->app->booted(function (): void {
-            if (! CapellCore::isPackageInstalled(KnowledgeBaseServiceProvider::$packageName) || ! $this->app->bound(CapellAdminManager::class)) {
-                return;
-            }
+        $this->registerInstalledRuntime(KnowledgeBaseServiceProvider::$packageName, 'admin');
+    }
 
-            $this
-                ->registerPolicies()
-                ->registerResources();
-        });
+    protected function bootInstalledRuntime(): void
+    {
+        if (! $this->app->bound(CapellAdminManager::class)) {
+            return;
+        }
+
+        $this
+            ->registerPolicies()
+            ->registerResources();
     }
 
     private function registerPolicies(): self

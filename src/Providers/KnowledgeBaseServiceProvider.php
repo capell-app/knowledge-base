@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Providers;
 
+use Capell\Core\Data\VendorAssetData;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
 use Capell\DiscoveryFoundation\Contracts\PublicUrlContributor;
@@ -21,7 +22,9 @@ use Capell\KnowledgeBase\Support\PublicUrls\KnowledgeBasePublicUrlContributor;
 use Capell\Search\Data\SearchableSourceData;
 use Capell\Search\Support\SearchableSourceRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Routing\Router;
 use Override;
+use ReflectionProperty;
 use Spatie\LaravelPackageTools\Package;
 
 final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
@@ -30,6 +33,11 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
 
     public static string $packageName = 'capell-app/knowledge-base';
 
+    private bool $installedRuntimeActivated = false;
+
+    private bool $tailwindSourcesRegistered = false;
+
+    #[Override]
     public function configurePackage(Package $package): void
     {
         $package
@@ -46,32 +54,92 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
             ->hasMigrations([
                 '2026_05_31_000001_create_knowledge_base_tables',
                 '2026_07_10_000001_add_feedback_deduplication_key',
+                '2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base',
             ]);
     }
 
-    public function packageRegistered(): void
+    #[Override]
+    public function registeringPackage(): void
     {
-        $this->app->register(AdminServiceProvider::class);
+        parent::registeringPackage();
 
-        $this->app->booted(function (): void {
-            if (! $this->isPackageInstalled()) {
+        $this->booted(function (): void {
+            if (
+                $this->installedRuntimeActivated
+                || ! CapellCore::isPackageInstalled(self::$packageName)
+            ) {
                 return;
             }
 
-            $this
-                ->registerModels()
-                ->registerMorphMap()
-                ->registerCacheInvalidationDependencies()
-                ->registerSearchableSource()
-                ->registerPublicUrlContributors()
-                ->registerProtectedTables();
+            $this->bootInstalledRuntime();
         });
     }
 
     #[Override]
-    protected function isPackageInstalled(): bool
+    public function packageRegistered(): void
     {
-        return CapellCore::isPackageInstalled(self::$packageName);
+        $this->app->register(ConsoleServiceProvider::class);
+
+        $this->app->register(AdminServiceProvider::class);
+    }
+
+    #[Override]
+    public function packageBooted(): void
+    {
+        if (CapellCore::isPackageInstalled(self::$packageName)) {
+            $this->registerTailwindSources();
+        }
+    }
+
+    #[Override]
+    protected function bootPackageRoutes(): self
+    {
+        return $this;
+    }
+
+    #[Override]
+    protected function bootInstalledRuntime(): void
+    {
+        if ($this->installedRuntimeActivated) {
+            return;
+        }
+
+        $router = $this->app->make(Router::class);
+        $groups = new ReflectionProperty(Router::class, 'groupStack');
+        $previous = $groups->getValue($router);
+        $groups->setValue($router, []);
+
+        try {
+            $this->loadRoutesFrom(__DIR__ . '/../../routes/web.php');
+        } finally {
+            $groups->setValue($router, $previous);
+        }
+
+        $this
+            ->registerTailwindSources()
+            ->registerModels()
+            ->registerMorphMap()
+            ->registerCacheInvalidationDependencies()
+            ->registerSearchableSource()
+            ->registerPublicUrlContributors()
+            ->registerProtectedTables();
+
+        $this->installedRuntimeActivated = true;
+    }
+
+    private function registerTailwindSources(): self
+    {
+        if ($this->tailwindSourcesRegistered) {
+            return $this;
+        }
+
+        CapellCore::registerVendorAsset(
+            VendorAssetData::tailwindSource('resources/views/**/*.blade.php', self::$packageName),
+        );
+
+        $this->tailwindSourcesRegistered = true;
+
+        return $this;
     }
 
     private function registerModels(): self

@@ -3,21 +3,21 @@
     $headingTag = 'h' . $headingLevel;
 @endphp
 
-<section>
-    <{{ $headingTag }}>{{ $collection['title'] }}</{{ $headingTag }}>
+<section class="space-y-4">
+    <{{ $headingTag }} class="text-2xl font-semibold text-slate-950 dark:text-slate-50">{{ $collection['title'] }}</{{ $headingTag }}>
     @if ($collection['description'] !== null)
-        <p>{{ $collection['description'] }}</p>
+        <p class="leading-7 text-slate-600 dark:text-slate-400">{{ $collection['description'] }}</p>
     @endif
 
     @if ($collection['articles'] !== [])
-        <ul>
+        <ul class="list-disc space-y-3 ps-6">
             @foreach ($collection['articles'] as $article)
                 <li>
-                    <a href="{{ $article['publicPath'] }}">
+                    <a class="font-medium text-primary underline underline-offset-4 hover:no-underline" href="{{ $article['publicPath'] }}">
                         {{ $article['title'] }}
                     </a>
                     @if ($article['summary'] !== null)
-                        <p>{{ $article['summary'] }}</p>
+                        <p class="leading-7 text-slate-600 dark:text-slate-400">{{ $article['summary'] }}</p>
                     @endif
                 </li>
             @endforeach
