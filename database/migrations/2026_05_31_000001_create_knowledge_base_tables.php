@@ -104,7 +104,8 @@ return new class extends Migration
     {
         if (Schema::hasTable('knowledge_base_articles')) {
             Schema::table('knowledge_base_articles', function (Blueprint $table): void {
-                $table->dropForeign('knowledge_base_articles_current_version_foreign');
+                // SQLite needs the columns; MySQL still needs the original custom constraint name.
+                $table->dropForeign(['current_version_id'])->offsetSet('index', 'knowledge_base_articles_current_version_foreign');
             });
         }
 

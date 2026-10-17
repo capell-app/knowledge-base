@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-use Capell\Core\Facades\CapellCore;
 use Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction;
 use Capell\KnowledgeBase\Actions\SeedKnowledgeBaseScreenshotFixtureAction;
 use Capell\KnowledgeBase\Filament\Resources\Articles\KnowledgeBaseArticleResource;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\EditKnowledgeBaseArticle;
 use Capell\KnowledgeBase\Filament\Resources\Articles\RelationManagers\ArticleVersionsRelationManager;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
-use Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider;
+use Capell\KnowledgeBase\Tests\Support\KnowledgeBaseArticleEditorTestCase;
 use Capell\Tests\Fixtures\Models\User;
 use Capell\Tests\Packages\PackagesTestCase;
 use Filament\Facades\Filament;
@@ -108,21 +107,4 @@ function knowledgeBaseEditorPublicBody(KnowledgeBaseArticle $article): string
     }
 
     return $public->body->toHtml();
-}
-
-abstract class KnowledgeBaseArticleEditorTestCase extends PackagesTestCase
-{
-    /** @return list<class-string> */
-    #[Override]
-    protected function getPackageProviders(mixed $app): array
-    {
-        return array_values([...parent::getPackageProviders($app), KnowledgeBaseServiceProvider::class]);
-    }
-
-    #[Override]
-    protected function getEnvironmentSetUp(mixed $app): void
-    {
-        parent::getEnvironmentSetUp($app);
-        CapellCore::forcePackageInstalled(KnowledgeBaseServiceProvider::$packageName);
-    }
 }

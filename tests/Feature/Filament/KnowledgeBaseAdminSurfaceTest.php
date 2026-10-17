@@ -36,6 +36,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Panel;
+use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
@@ -43,6 +45,8 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
+use Livewire\LivewireServiceProvider;
 
 require_once dirname(__DIR__, 2) . '/KnowledgeBaseTestCase.php';
 
@@ -327,7 +331,7 @@ it('saves article edits as published versions through the edit page adapter', fu
         status: KnowledgeBaseArticleStatus::Published,
     ));
 
-    $updated = knowledgeBaseInvokeEditRecordUpdate(new EditKnowledgeBaseArticle, $article, [
+    $updated = knowledgeBaseSaveArticle(new EditKnowledgeBaseArticle, $article, [
         'collection_id' => $collection->getKey(),
         'status' => KnowledgeBaseArticleStatus::Published->value,
         'title' => 'Install Capell Updated',
@@ -403,24 +407,29 @@ function knowledgeBaseAdminChildComponents(object $component): array
 /**
  * @param  array<string, mixed>  $data
  */
-function knowledgeBaseInvokeEditRecordUpdate(object $page, KnowledgeBaseArticle $article, array $data): Model
+function knowledgeBaseSaveArticle(EditKnowledgeBaseArticle $page, KnowledgeBaseArticle $article, array $data): Model
 {
-    $reflectionMethod = new ReflectionMethod($page, 'handleRecordUpdate');
+    app()->register(LivewireServiceProvider::class);
+    Filament\Facades\Filament::setCurrentPanel(Panel::make()->id('knowledge-base-test')->authGuard('web'));
+    Gate::before(static fn (mixed $user, string $ability): bool => true);
+    $page->record = $article;
+    $page->getSchema('form')?->fill($data);
+    $page->save(shouldRedirect: false, shouldSendSavedNotification: false);
 
-    $updated = $reflectionMethod->invoke($page, $article, $data);
-
-    expect($updated)->toBeInstanceOf(Model::class);
-    throw_unless($updated instanceof Model, RuntimeException::class, 'Expected edit record update to return a model.');
-
-    return $updated;
+    return $article->refresh();
 }
 
 /**
  * @return array<int, CreateAction>
  */
-function knowledgeBaseAdminListPageHeaderActions(object $page): array
+function knowledgeBaseAdminListPageHeaderActions(ListRecords $page): array
 {
-    $reflectionMethod = new ReflectionMethod($page, 'getHeaderActions');
+    $page->cacheInteractsWithHeaderActions();
 
-    return $reflectionMethod->invoke($page);
+    $actions = $page->getCachedHeaderActions();
+    foreach ($actions as $action) {
+        throw_unless($action instanceof CreateAction, RuntimeException::class);
+    }
+
+    return array_values($actions);
 }

@@ -7,6 +7,7 @@ namespace Capell\KnowledgeBase\Providers;
 use Capell\Core\Data\VendorAssetData;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
+use Capell\Core\Support\Packages\RouteGroupIsolation;
 use Capell\DiscoveryFoundation\Contracts\PublicUrlContributor;
 use Capell\Frontend\Support\Cache\CacheInvalidationRegistry;
 use Capell\KnowledgeBase\Actions\ForgetKnowledgeBaseArticleFeedbackSummaryAction;
@@ -24,7 +25,6 @@ use Capell\Search\Support\SearchableSourceRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Routing\Router;
 use Override;
-use ReflectionProperty;
 use Spatie\LaravelPackageTools\Package;
 
 final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
@@ -32,10 +32,6 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
     public static string $name = 'capell-knowledge-base';
 
     public static string $packageName = 'capell-app/knowledge-base';
-
-    private bool $installedRuntimeActivated = false;
-
-    private bool $tailwindSourcesRegistered = false;
 
     #[Override]
     public function configurePackage(Package $package): void
@@ -59,36 +55,11 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
     }
 
     #[Override]
-    public function registeringPackage(): void
-    {
-        parent::registeringPackage();
-
-        $this->booted(function (): void {
-            if (
-                $this->installedRuntimeActivated
-                || ! CapellCore::isPackageInstalled(self::$packageName)
-            ) {
-                return;
-            }
-
-            $this->bootInstalledRuntime();
-        });
-    }
-
-    #[Override]
     public function packageRegistered(): void
     {
         $this->app->register(ConsoleServiceProvider::class);
 
         $this->app->register(AdminServiceProvider::class);
-    }
-
-    #[Override]
-    public function packageBooted(): void
-    {
-        if (CapellCore::isPackageInstalled(self::$packageName)) {
-            $this->registerTailwindSources();
-        }
     }
 
     #[Override]
@@ -100,20 +71,11 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
     #[Override]
     protected function bootInstalledRuntime(): void
     {
-        if ($this->installedRuntimeActivated) {
-            return;
-        }
+        $this->loadTranslationsFrom(__DIR__ . '/../../resources/lang', self::$name);
 
-        $router = $this->app->make(Router::class);
-        $groups = new ReflectionProperty(Router::class, 'groupStack');
-        $previous = $groups->getValue($router);
-        $groups->setValue($router, []);
-
-        try {
+        RouteGroupIsolation::run($this->app->make(Router::class), function (): void {
             $this->loadRoutesFrom(__DIR__ . '/../../routes/web.php');
-        } finally {
-            $groups->setValue($router, $previous);
-        }
+        });
 
         $this
             ->registerTailwindSources()
@@ -123,21 +85,13 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
             ->registerSearchableSource()
             ->registerPublicUrlContributors()
             ->registerProtectedTables();
-
-        $this->installedRuntimeActivated = true;
     }
 
     private function registerTailwindSources(): self
     {
-        if ($this->tailwindSourcesRegistered) {
-            return $this;
-        }
-
         CapellCore::registerVendorAsset(
             VendorAssetData::tailwindSource('resources/views/**/*.blade.php', self::$packageName),
         );
-
-        $this->tailwindSourcesRegistered = true;
 
         return $this;
     }
@@ -224,11 +178,9 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
             ));
         };
 
-        $this->app->afterResolving(SearchableSourceRegistry::class, $registerSource);
-
-        if ($this->app->bound(SearchableSourceRegistry::class)) {
-            $registerSource($this->app->make(SearchableSourceRegistry::class));
-        }
+        $this->app->booted(function () use ($registerSource): void {
+            $this->callAfterResolving(SearchableSourceRegistry::class, $registerSource);
+        });
 
         return $this;
     }

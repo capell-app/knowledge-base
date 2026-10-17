@@ -13,11 +13,13 @@ use Capell\Core\Support\CapellCoreManager;
 use Capell\DiscoveryFoundation\Providers\DiscoveryFoundationServiceProvider;
 use Capell\Frontend\Providers\FrontendServiceProvider;
 use Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider;
+use Capell\Tests\Support\Concerns\IsolatesTestbenchPaths;
 use Filament\FilamentServiceProvider;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
+use Livewire\LivewireServiceProvider;
 use Lorisleiva\Actions\ActionServiceProvider;
 use Orchestra\Testbench\TestCase;
 use Override;
@@ -25,6 +27,7 @@ use Spatie\LaravelData\LaravelDataServiceProvider;
 
 abstract class KnowledgeBaseTestCase extends TestCase
 {
+    use IsolatesTestbenchPaths;
     use RefreshDatabase;
 
     /**
@@ -41,12 +44,14 @@ abstract class KnowledgeBaseTestCase extends TestCase
             NestedSetServiceProvider::class,
             ActionServiceProvider::class,
             FilamentShieldServiceProvider::class,
+            LivewireServiceProvider::class,
             FilamentServiceProvider::class,
             LaravelDataServiceProvider::class,
             KnowledgeBaseServiceProvider::class,
         ];
     }
 
+    #[Override]
     protected function defineDatabaseMigrations(): void
     {
         $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');

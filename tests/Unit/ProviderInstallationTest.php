@@ -2,14 +2,17 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Actions\InstallPackageAction;
+use Capell\Core\Actions\RuntimeRefresh\RefreshInstalledPackageRuntimeAction;
 use Capell\Core\Data\VendorAssetData;
 use Capell\Core\Enums\VendorAssetEnum;
 use Capell\Core\Facades\CapellCore;
 use Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider;
-use Capell\Tests\Support\PackageInstallationTestCase;
+use Capell\Tests\Support\InstalledRuntimeParity;
+use Capell\Tests\Support\InstalledRuntimeState;
+use Capell\Tests\Support\InstalledRuntimeTestCase;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Events\Dispatcher;
-use Illuminate\Foundation\Application;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\View\Factory;
@@ -21,11 +24,25 @@ it('activates installed runtime once after metadata has already booted', functio
         ->pluck('value')
         ->all();
 
-    PackageInstallationTestCase::assertFreshInstalledBoot('knowledge-base', static function (Application $app) use ($sources): void {
+    InstalledRuntimeState::run(static function () use ($sources): void {
+        $manifest = InstalledRuntimeParity::manifest('knowledge-base');
+        InstalledRuntimeTestCase::boot($manifest, true, sourceRoot: dirname(__DIR__, 2));
         expect($sources())->toBe(['resources/views/**/*.blade.php']);
-    });
 
-    PackageInstallationTestCase::assertInProcessInstallation('knowledge-base', function (Application $app, Closure $refresh) use ($sources): void {
+        $app = InstalledRuntimeTestCase::boot($manifest, false, sourceRoot: dirname(__DIR__, 2));
+        $provider = $app->getProvider(KnowledgeBaseServiceProvider::class);
+        expect($provider)->toBeInstanceOf(KnowledgeBaseServiceProvider::class);
+        $refresh = static function () use ($app, $provider): void {
+            $package = CapellCore::getPackage(KnowledgeBaseServiceProvider::$packageName);
+            if (! CapellCore::isPackageInstalled(KnowledgeBaseServiceProvider::$packageName)) {
+                InstalledRuntimeTestCase::prepareLateInstallMigrations($app);
+                InstallPackageAction::run($package);
+            } else {
+                RefreshInstalledPackageRuntimeAction::run($package);
+            }
+
+            expect($app->getProvider(KnowledgeBaseServiceProvider::class))->toBe($provider);
+        };
         $finder = $app->make(Factory::class)->getFinder();
         throw_unless($finder instanceof FileViewFinder, RuntimeException::class);
         expect(CapellCore::getModels())->not->toHaveKey('KnowledgeBaseArticle')

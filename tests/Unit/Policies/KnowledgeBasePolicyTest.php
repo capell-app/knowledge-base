@@ -78,7 +78,7 @@ it('scopes both knowledge base resource queries away from site-scoped actors', f
 
 function knowledgeBasePolicyCall(object $policy, string $method, mixed ...$arguments): bool
 {
-    $result = (new ReflectionMethod($policy, $method))->invoke($policy, ...$arguments);
+    $result = $policy->{$method}(...$arguments);
 
     expect($result)->toBeBool();
     throw_unless(is_bool($result), RuntimeException::class, 'Expected policy call to return a boolean.');
