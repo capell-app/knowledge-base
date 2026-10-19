@@ -8,6 +8,7 @@ use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
+use Capell\ScreenshotFixtures\FixtureState;
 use RuntimeException;
 
 final class SeedKnowledgeBaseScreenshotFixtureAction
@@ -19,6 +20,9 @@ final class SeedKnowledgeBaseScreenshotFixtureAction
     public static function run(): KnowledgeBaseArticle
     {
         self::assertDisposableScreenshotEnvironment();
+
+        require_once dirname(__DIR__, 4) . '/scripts/screenshots/FixtureState.php';
+        FixtureState::boot();
 
         return (new KnowledgeBaseCollection)->getConnection()->transaction(static function (): KnowledgeBaseArticle {
             $collection = KnowledgeBaseCollection::query()->updateOrCreate(
@@ -130,7 +134,9 @@ final class SeedKnowledgeBaseScreenshotFixtureAction
                 && in_array(getenv('CAPELL_SCREENSHOT_FIXTURE'), ['1', 'true', 'record-state'], true)
                 && is_string($basePath)
                 && is_string($appPath)
-                && $basePath === $appPath,
+                && $basePath === $appPath
+                && ($basePath === realpath(dirname(__DIR__, 4) . '/vendor/orchestra/testbench-core/laravel')
+                    || str_starts_with($basePath, dirname(__DIR__, 4) . '/tmp/testbench-skeletons/')),
             RuntimeException::class,
             'Knowledge Base screenshot fixtures require the explicit disposable local screenshot environment.',
         );
