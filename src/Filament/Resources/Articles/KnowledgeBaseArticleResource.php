@@ -7,6 +7,7 @@ namespace Capell\KnowledgeBase\Filament\Resources\Articles;
 use BackedEnum;
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Facades\CapellCore;
+use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseArticleAvailabilityAction;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\CreateKnowledgeBaseArticle;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\EditKnowledgeBaseArticle;
@@ -70,8 +71,10 @@ final class KnowledgeBaseArticleResource extends Resource
                         ->label(__('capell-knowledge-base::generic.admin.fields.collection'))
                         ->options(static fn (): array => KnowledgeBaseCollection::query()
                             ->orderBy('title')
-                            ->pluck('title', 'id')
-                            ->all())
+                            ->get()->mapWithKeys(static fn (KnowledgeBaseCollection $collection): array => [
+                                $collection->id => $collection->title . ' — ' . __('capell-knowledge-base::generic.admin.availability.collection_' . ($collection->is_public ? 'public' : 'private')),
+                            ])->all())
+                        ->helperText(__('capell-knowledge-base::generic.admin.availability.requirements'))
                         ->searchable()
                         ->required(),
                     Select::make('status')
@@ -115,7 +118,7 @@ final class KnowledgeBaseArticleResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount([
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['collection', 'currentVersion'])->withCount([
                 'feedback',
                 'feedback as helpful_feedback_count' => fn (Builder $feedbackQuery): Builder => $feedbackQuery->where('helpful', true),
             ]))
@@ -133,6 +136,9 @@ final class KnowledgeBaseArticleResource extends Resource
                     ->formatStateUsing(fn (KnowledgeBaseArticleStatus|string|null $state): string => self::formatStatus($state))
                     ->badge()
                     ->sortable(),
+                TextColumn::make('public_availability')
+                    ->label(__('capell-knowledge-base::generic.admin.availability.heading'))
+                    ->state(static fn (KnowledgeBaseArticle $record): string => BuildKnowledgeBaseArticleAvailabilityAction::run($record)->label()),
                 IconColumn::make('is_ai_readable')
                     ->label(__('capell-knowledge-base::generic.admin.fields.ai_readable'))
                     ->boolean()

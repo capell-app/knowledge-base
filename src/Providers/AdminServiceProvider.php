@@ -10,8 +10,11 @@ use Capell\Admin\Support\CapellAdminManager;
 use Capell\Core\Support\Packages\RegistersInstalledRuntime;
 use Capell\KnowledgeBase\Enums\ResourceEnum;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
+use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
+use Capell\KnowledgeBase\Models\KnowledgeBaseRelatedArticle;
 use Capell\KnowledgeBase\Policies\KnowledgeBaseArticlePolicy;
+use Capell\KnowledgeBase\Policies\KnowledgeBaseArticleVersionPolicy;
 use Capell\KnowledgeBase\Policies\KnowledgeBaseCollectionPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -42,6 +45,8 @@ final class AdminServiceProvider extends ServiceProvider
     {
         Gate::policy(KnowledgeBaseCollection::class, KnowledgeBaseCollectionPolicy::class);
         Gate::policy(KnowledgeBaseArticle::class, KnowledgeBaseArticlePolicy::class);
+        Gate::policy(KnowledgeBaseArticleVersion::class, KnowledgeBaseArticleVersionPolicy::class);
+        Gate::policy(KnowledgeBaseRelatedArticle::class, KnowledgeBaseArticlePolicy::class);
 
         return $this;
     }

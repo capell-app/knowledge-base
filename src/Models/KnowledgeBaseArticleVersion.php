@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Capell\KnowledgeBase\Models;
 
 use Capell\KnowledgeBase\Database\Factories\KnowledgeBaseArticleVersionFactory;
+use Capell\KnowledgeBase\Policies\KnowledgeBaseArticleVersionPolicy;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +27,7 @@ use Override;
  *
  * @method static KnowledgeBaseArticleVersionFactory factory($count = null, $state = [])
  */
+#[UsePolicy(KnowledgeBaseArticleVersionPolicy::class)]
 final class KnowledgeBaseArticleVersion extends Model
 {
     /** @use HasFactory<KnowledgeBaseArticleVersionFactory> */

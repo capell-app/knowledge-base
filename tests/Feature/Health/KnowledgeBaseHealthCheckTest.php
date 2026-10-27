@@ -18,12 +18,12 @@ it('passes when package storage and code surfaces are discoverable', function ()
     expect(KnowledgeBaseHealthCheck::passed())->toBeTrue()
         ->and($diagnostics)->toHaveCount(5)
         ->and($diagnostics->every(static fn (DoctorCheckResultData $result): bool => $result->passed))->toBeTrue()
-        ->and($diagnostics->pluck('label')->all())->toBe([
-            'Knowledge Base storage tables',
-            'Knowledge Base models',
-            'Knowledge Base actions',
-            'Knowledge Base admin resources',
-            'Knowledge Base providers',
+        ->and($diagnostics->pluck('id')->all())->toBe([
+            'legacy.knowledge.base.storage.tables',
+            'legacy.knowledge.base.models',
+            'legacy.knowledge.base.actions',
+            'legacy.knowledge.base.admin.resources',
+            'legacy.knowledge.base.providers',
         ]);
 });
 
@@ -32,7 +32,7 @@ it('fails the storage tables check when a required table is missing', function (
 
     $diagnostics = KnowledgeBaseHealthCheck::runDiagnostics();
     $storageResult = $diagnostics->firstOrFail(
-        static fn (DoctorCheckResultData $result): bool => $result->label === 'Knowledge Base storage tables',
+        static fn (DoctorCheckResultData $result): bool => $result->id === 'legacy.knowledge.base.storage.tables',
     );
 
     expect(KnowledgeBaseHealthCheck::passed())->toBeFalse()

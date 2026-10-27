@@ -32,6 +32,7 @@ use Capell\KnowledgeBase\Providers\AdminServiceProvider;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
 use Capell\Tests\Support\Filament\AdminSurfaceAssertions;
 use Filament\Actions\CreateAction;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -250,6 +251,7 @@ it('builds knowledge base resource forms and tables with configured controls', f
             'title',
             'collection.title',
             'status',
+            'public_availability',
             'is_ai_readable',
             'search_weight',
             'feedback_count',
@@ -410,7 +412,7 @@ function knowledgeBaseAdminChildComponents(object $component): array
 function knowledgeBaseSaveArticle(EditKnowledgeBaseArticle $page, KnowledgeBaseArticle $article, array $data): Model
 {
     app()->register(LivewireServiceProvider::class);
-    Filament\Facades\Filament::setCurrentPanel(Panel::make()->id('knowledge-base-test')->authGuard('web'));
+    Filament::setCurrentPanel(Panel::make()->id('knowledge-base-test')->authGuard('web'));
     Gate::before(static fn (mixed $user, string $ability): bool => true);
     $page->record = $article;
     $page->getSchema('form')?->fill($data);

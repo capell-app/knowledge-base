@@ -20,7 +20,7 @@ final class KnowledgeBasePublicPath
 
         $prefix = trim((string) config('capell-knowledge-base.public_path_prefix', 'docs'), '/');
         $segments = [
-            $prefix,
+            ...explode('/', $prefix),
             $collection->slug,
             $article->slug,
         ];

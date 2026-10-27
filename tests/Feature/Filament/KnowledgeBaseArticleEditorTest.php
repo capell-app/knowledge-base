@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 use Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction;
 use Capell\KnowledgeBase\Actions\SeedKnowledgeBaseScreenshotFixtureAction;
+use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Filament\Resources\Articles\KnowledgeBaseArticleResource;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\EditKnowledgeBaseArticle;
 use Capell\KnowledgeBase\Filament\Resources\Articles\RelationManagers\ArticleVersionsRelationManager;
+use Capell\KnowledgeBase\Filament\Resources\Collections\KnowledgeBaseCollectionResource;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
+use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
+use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Tests\Support\KnowledgeBaseArticleEditorTestCase;
 use Capell\Tests\Fixtures\Models\User;
 use Capell\Tests\Packages\PackagesTestCase;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Component;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
@@ -88,6 +93,7 @@ function knowledgeBaseEditorArticle(PackagesTestCase $test): KnowledgeBaseArticl
     $article = KnowledgeBaseArticle::query()->where('slug', 'editing-a-published-page')->sole();
     $user = User::factory()->create();
     $user->assignRole(Role::findOrCreate('super_admin', 'web'));
+
     $test->actingAs($user);
     $panel = Filament::getPanel('admin');
     $panel->resources([KnowledgeBaseArticleResource::class]);
@@ -108,3 +114,48 @@ function knowledgeBaseEditorPublicBody(KnowledgeBaseArticle $article): string
 
     return $public->body->toHtml();
 }
+
+it('explains inherited visibility and offers only the real eligible public destination', function (): void {
+    $article = knowledgeBaseEditorArticle($this);
+    $collection = $article->collection;
+    throw_unless($collection instanceof KnowledgeBaseCollection, RuntimeException::class);
+    $collection->update(['is_public' => false]);
+    $resource = KnowledgeBaseCollectionResource::class;
+    $panel = Filament::getPanel('admin');
+    $panel->resources([$resource, KnowledgeBaseArticleResource::class]);
+    Route::name('filament.admin.')->prefix($panel->getPath())->group(static function () use ($panel, $resource): void {
+        $resource::registerRoutes($panel);
+    });
+    Livewire::test(EditKnowledgeBaseArticle::class, ['record' => $article->id])
+        ->assertSee(__('capell-knowledge-base::generic.admin.availability.private_collection'))
+        ->assertActionHidden('open_public_article')
+        ->assertActionVisible('edit_collection')
+        ->assertActionHasUrl('edit_collection', $resource::getUrl('edit', ['record' => $collection]));
+    $this->get('/docs/product-guides/editing-a-published-page')->assertStatus(404);
+
+    $collection->update(['is_public' => true, 'slug' => 'new-collection']);
+    $article->update(['slug' => 'new-article']);
+    config()->set('capell-knowledge-base.public_path_prefix', 'support/guides');
+    require __DIR__ . '/../../../routes/web.php';
+    Route::getRoutes()->refreshNameLookups();
+    $path = '/support/guides/new-collection/new-article';
+    Livewire::test(EditKnowledgeBaseArticle::class, ['record' => $article->id])
+        ->assertActionVisible('open_public_article')
+        ->assertActionHasUrl('open_public_article', $path);
+    $version = $article->currentVersion;
+    throw_unless($version instanceof KnowledgeBaseArticleVersion, RuntimeException::class);
+    $this->get($path)->assertOk()->assertSee($version->title);
+
+    foreach ([KnowledgeBaseArticleStatus::Draft, KnowledgeBaseArticleStatus::Archived] as $status) {
+        $article->update(['status' => $status]);
+        Livewire::test(EditKnowledgeBaseArticle::class, ['record' => $article->id])
+            ->assertActionHidden('open_public_article')
+            ->assertSee(__('capell-knowledge-base::generic.admin.availability.' . $status->value));
+        $this->get($path)->assertStatus(404);
+    }
+
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    $page = new EditKnowledgeBaseArticle;
+    expect(fn () => $page->mount($article->id))->toThrow(ModelNotFoundException::class);
+});

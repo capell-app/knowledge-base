@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Filament\Resources\Articles\Pages;
 
+use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseArticleAvailabilityAction;
+use Capell\KnowledgeBase\Actions\ResolveNextKnowledgeBaseArticleVersionLabelAction;
 use Capell\KnowledgeBase\Actions\UpdateKnowledgeBaseArticleAction;
 use Capell\KnowledgeBase\Data\UpdateKnowledgeBaseArticleData;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Filament\Resources\Articles\KnowledgeBaseArticleResource;
+use Capell\KnowledgeBase\Filament\Resources\Collections\KnowledgeBaseCollectionResource;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Filament\Actions\Action;
@@ -18,6 +21,44 @@ use Override;
 final class EditKnowledgeBaseArticle extends EditRecord
 {
     protected static string $resource = KnowledgeBaseArticleResource::class;
+
+    #[Override]
+    public function getSubheading(): ?string
+    {
+        $article = $this->getRecord();
+        if (! $article instanceof KnowledgeBaseArticle) {
+            return null;
+        }
+
+        $availability = BuildKnowledgeBaseArticleAvailabilityAction::run($article);
+
+        return __('capell-knowledge-base::generic.admin.availability.saved', [
+            'state' => $availability->label(), 'path' => $availability->publicPath ?? '',
+        ]);
+    }
+
+    #[Override]
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('open_public_article')
+                ->label(__('capell-knowledge-base::generic.admin.actions.open_public_article'))
+                ->icon('heroicon-o-arrow-top-right-on-square')
+                ->visible(fn (KnowledgeBaseArticle $record): bool => KnowledgeBaseArticleResource::canEdit($record)
+                    && BuildKnowledgeBaseArticleAvailabilityAction::run($record)->publicPath !== null)
+                ->url(fn (KnowledgeBaseArticle $record): ?string => BuildKnowledgeBaseArticleAvailabilityAction::run($record)->publicPath)
+                ->openUrlInNewTab(),
+            Action::make('edit_collection')
+                ->label(__('capell-knowledge-base::generic.admin.actions.edit_collection'))
+                ->icon('heroicon-o-pencil-square')
+                ->visible(fn (KnowledgeBaseArticle $record): bool => $record->collection instanceof KnowledgeBaseCollection
+                    && ! $record->collection->is_public
+                    && KnowledgeBaseCollectionResource::canEdit($record->collection))
+                ->url(fn (KnowledgeBaseArticle $record): ?string => $record->collection instanceof KnowledgeBaseCollection
+                    && KnowledgeBaseCollectionResource::canEdit($record->collection)
+                        ? KnowledgeBaseCollectionResource::getUrl('edit', ['record' => $record->collection]) : null),
+        ];
+    }
 
     /**
      * @param  array<string, mixed>  $data
@@ -30,7 +71,7 @@ final class EditKnowledgeBaseArticle extends EditRecord
             $currentVersion = $this->record->currentVersion()->first();
 
             $data['body'] = $currentVersion->body ?? '';
-            $data['version'] = $this->nextVersionLabel($this->record);
+            $data['version'] = ResolveNextKnowledgeBaseArticleVersionLabelAction::run($this->record);
         }
 
         return $data;
@@ -101,18 +142,5 @@ final class EditKnowledgeBaseArticle extends EditRecord
         }
 
         return null;
-    }
-
-    private function nextVersionLabel(KnowledgeBaseArticle $article): string
-    {
-        $latestVersion = $article->versions()
-            ->latest('id')
-            ->value('version');
-
-        if (is_string($latestVersion) && preg_match('/^v(?<number>\d+)$/', $latestVersion, $matches) === 1) {
-            return 'v' . ((int) $matches['number'] + 1);
-        }
-
-        return 'v' . ($article->versions()->count() + 1);
     }
 }

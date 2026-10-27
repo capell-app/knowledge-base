@@ -53,7 +53,7 @@ final class UpdateKnowledgeBaseArticleAction
             ]);
         }
 
-        $version = $version === '' ? $this->nextVersionLabel($article) : $version;
+        $version = $version === '' ? ResolveNextKnowledgeBaseArticleVersionLabelAction::run($article) : $version;
 
         return DB::transaction(function () use ($article, $body, $data, $slug, $title, $version): KnowledgeBaseArticle {
             $article->forceFill([
@@ -95,18 +95,5 @@ final class UpdateKnowledgeBaseArticleAction
             ->where('slug', $slug)
             ->whereKeyNot($article->getKey())
             ->exists();
-    }
-
-    private function nextVersionLabel(KnowledgeBaseArticle $article): string
-    {
-        $latestVersion = $article->versions()
-            ->latest('id')
-            ->value('version');
-
-        if (is_string($latestVersion) && preg_match('/^v(?<number>\d+)$/', $latestVersion, $matches) === 1) {
-            return 'v' . ((int) $matches['number'] + 1);
-        }
-
-        return 'v' . ($article->versions()->count() + 1);
     }
 }

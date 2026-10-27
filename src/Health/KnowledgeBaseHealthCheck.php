@@ -129,6 +129,7 @@ final class KnowledgeBaseHealthCheck implements ChecksExtensionHealth
             remediation: $missingTables === []
                 ? null
                 : (string) __('capell-knowledge-base::generic.health.storage_tables.remediation'),
+            id: 'legacy.knowledge.base.storage.tables',
         );
     }
 
@@ -148,6 +149,7 @@ final class KnowledgeBaseHealthCheck implements ChecksExtensionHealth
             remediation: $missingModels === []
                 ? null
                 : (string) __('capell-knowledge-base::generic.health.autoload_remediation'),
+            id: 'legacy.knowledge.base.models',
         );
     }
 
@@ -168,6 +170,7 @@ final class KnowledgeBaseHealthCheck implements ChecksExtensionHealth
             remediation: $missingActions === []
                 ? null
                 : (string) __('capell-knowledge-base::generic.health.autoload_remediation'),
+            id: 'legacy.knowledge.base.actions',
         );
     }
 
@@ -187,6 +190,7 @@ final class KnowledgeBaseHealthCheck implements ChecksExtensionHealth
             remediation: $missingResources === []
                 ? null
                 : (string) __('capell-knowledge-base::generic.health.autoload_remediation'),
+            id: 'legacy.knowledge.base.admin.resources',
         );
     }
 
@@ -207,6 +211,7 @@ final class KnowledgeBaseHealthCheck implements ChecksExtensionHealth
             remediation: $missingProviders === []
                 ? null
                 : (string) __('capell-knowledge-base::generic.health.autoload_remediation'),
+            id: 'legacy.knowledge.base.providers',
         );
     }
 

@@ -91,6 +91,7 @@ Screenshot contract: `docs/screenshots.json`.
 ### Actions
 
 - `BuildAiReadableKnowledgeBaseOutputAction`
+- `BuildKnowledgeBaseArticleAvailabilityAction`
 - `BuildKnowledgeBaseArticleFeedbackSummaryAction`
 - `BuildKnowledgeBaseArticleSchemaAction`
 - `BuildKnowledgeBaseFrontendResourcesAction`
@@ -106,6 +107,7 @@ Screenshot contract: `docs/screenshots.json`.
 - `PublishKnowledgeBaseArticleVersionAction`
 - `RecordKnowledgeBaseArticleFeedbackAction`
 - `RelateKnowledgeBaseArticlesAction`
+- `ResolveNextKnowledgeBaseArticleVersionLabelAction`
 - `SanitizeKnowledgeBaseArticleHtmlAction`
 - `SeedKnowledgeBaseDemoAction`
 - `SeedKnowledgeBaseScreenshotFixtureAction`
@@ -118,6 +120,7 @@ Screenshot contract: `docs/screenshots.json`.
 - `CreateKnowledgeBaseArticleData`
 - `CreateKnowledgeBaseArticleVersionData`
 - `CreateKnowledgeBaseCollectionData`
+- `KnowledgeBaseArticleAvailabilityData`
 - `KnowledgeBaseArticleFeedbackSummaryData`
 - `KnowledgeBaseSearchDocumentData`
 - `PublicKnowledgeBaseArticleData`
@@ -228,6 +231,12 @@ Screenshot contract: `docs/screenshots.json`.
 1. Install the package: `composer require capell-app/knowledge-base`.
 2. See it working: run `php artisan capell:knowledge-base-demo`.
 3. Open the package admin surface at `/admin/knowledge-base/articles/knowledge-base-articles` and confirm Knowledge Base is available.
+
+## Upgrading
+
+No manual steps between minor versions.
+
+Read [CHANGELOG.md](CHANGELOG.md) before upgrading.
 
 ## Next Steps
 

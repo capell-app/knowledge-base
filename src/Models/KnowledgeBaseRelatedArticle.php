@@ -6,6 +6,8 @@ namespace Capell\KnowledgeBase\Models;
 
 use Capell\KnowledgeBase\Database\Factories\KnowledgeBaseRelatedArticleFactory;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseRelatedArticleType;
+use Capell\KnowledgeBase\Policies\KnowledgeBaseArticlePolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +22,7 @@ use Override;
  *
  * @method static KnowledgeBaseRelatedArticleFactory factory($count = null, $state = [])
  */
+#[UsePolicy(KnowledgeBaseArticlePolicy::class)]
 final class KnowledgeBaseRelatedArticle extends Model
 {
     /** @use HasFactory<KnowledgeBaseRelatedArticleFactory> */
