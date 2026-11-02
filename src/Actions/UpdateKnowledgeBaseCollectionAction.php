@@ -49,8 +49,10 @@ final class UpdateKnowledgeBaseCollectionAction
             ]);
         }
 
+        $this->guardParent($collection, $data->parent);
+
         $collection->forceFill([
-            'parent_id' => $data->parent?->is($collection) ? null : $data->parent?->getKey(),
+            'parent_id' => $data->parent?->getKey(),
             'key' => $key,
             'title' => $title,
             'slug' => $slug,
@@ -60,6 +62,27 @@ final class UpdateKnowledgeBaseCollectionAction
         ])->save();
 
         return $collection->refresh()->load('parent');
+    }
+
+    private function guardParent(KnowledgeBaseCollection $collection, ?KnowledgeBaseCollection $parent): void
+    {
+        if (! $parent instanceof KnowledgeBaseCollection) {
+            return;
+        }
+
+        if ($parent->is($collection)) {
+            throw ValidationException::withMessages([
+                'parent_id' => __('capell-knowledge-base::generic.validation.collection_parent_self'),
+            ]);
+        }
+
+        $parentKey = $parent->getKey();
+
+        if (is_numeric($parentKey) && in_array((int) $parentKey, ResolveKnowledgeBaseCollectionDescendantIdsAction::run($collection), true)) {
+            throw ValidationException::withMessages([
+                'parent_id' => __('capell-knowledge-base::generic.validation.collection_parent_descendant', ['parent' => $parent->title]),
+            ]);
+        }
     }
 
     private function normalizeSlug(string $value): string

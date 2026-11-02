@@ -55,6 +55,8 @@ Review: checked links and mobile layout.</code></pre><p>Find more publishing adv
             'helpful_feedback_rate' => 'Helpful rate',
             'key' => 'Key',
             'parent_collection' => 'Parent collection',
+            'parent_collection_detached' => 'This collection sits in a loop of parent collections, so visitors cannot reach it from the knowledge base index. Choose a parent outside the loop, or leave this empty to make it top level.',
+            'parent_collection_help' => 'This collection and the collections inside it cannot be chosen, because that would hide the branch from the public index.',
             'public' => 'Public',
             'published_at' => 'Published at',
             'related_article' => 'Related article',
@@ -155,6 +157,8 @@ Review: checked links and mobile layout.</code></pre><p>Find more publishing adv
         'source_label' => 'Knowledge base articles',
     ],
     'validation' => [
+        'collection_parent_descendant' => '":parent" is inside this collection, so it cannot also be its parent. Move ":parent" first, or choose another parent.',
+        'collection_parent_self' => 'A collection cannot be its own parent. Leave the parent empty to make it top level.',
         'article_body_required' => 'Article content is required.',
         'article_title_required' => 'Article title is required.',
         'collection_key_unique' => 'A collection with this key already exists.',

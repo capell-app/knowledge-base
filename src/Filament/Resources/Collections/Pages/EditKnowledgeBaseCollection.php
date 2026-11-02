@@ -11,6 +11,7 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 use Override;
 
 final class EditKnowledgeBaseCollection extends EditRecord
@@ -32,6 +33,27 @@ final class EditKnowledgeBaseCollection extends EditRecord
             ? KnowledgeBaseCollection::query()->find((int) $parentId)
             : null;
 
+        try {
+            return $this->updateCollection($record, $data, $parent);
+        } catch (ValidationException $exception) {
+            throw ValidationException::withMessages(collect($exception->errors())
+                ->mapWithKeys(static fn (array $messages, string $field): array => ['data.' . $field => $messages])
+                ->all());
+        }
+    }
+
+    #[Override]
+    protected function getSaveFormAction(): Action
+    {
+        return parent::getSaveFormAction()
+            ->label(__('capell-knowledge-base::generic.admin.actions.save_collection'));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function updateCollection(KnowledgeBaseCollection $record, array $data, ?KnowledgeBaseCollection $parent): KnowledgeBaseCollection
+    {
         return UpdateKnowledgeBaseCollectionAction::run($record, new UpdateKnowledgeBaseCollectionData(
             title: $this->stringFromForm($data['title'] ?? null, ''),
             slug: $this->nullableStringFromForm($data['slug'] ?? null),
@@ -41,13 +63,6 @@ final class EditKnowledgeBaseCollection extends EditRecord
             sortOrder: $this->integerFromForm($data['sort_order'] ?? null),
             isPublic: $this->booleanFromForm($data['is_public'] ?? true),
         ));
-    }
-
-    #[Override]
-    protected function getSaveFormAction(): Action
-    {
-        return parent::getSaveFormAction()
-            ->label(__('capell-knowledge-base::generic.admin.actions.save_collection'));
     }
 
     private function booleanFromForm(mixed $value): bool

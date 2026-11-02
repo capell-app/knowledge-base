@@ -86,6 +86,7 @@ Screenshot contract: `docs/screenshots.json`.
 
 - `AbstractKnowledgeBaseResourcePolicy`
 - `KnowledgeBaseArticlePolicy`
+- `KnowledgeBaseArticleVersionPolicy`
 - `KnowledgeBaseCollectionPolicy`
 
 ### Actions
@@ -101,12 +102,14 @@ Screenshot contract: `docs/screenshots.json`.
 - `CreateKnowledgeBaseArticleAction`
 - `CreateKnowledgeBaseArticleVersionAction`
 - `CreateKnowledgeBaseCollectionAction`
+- `FindKnowledgeBaseCollectionCyclesAction`
 - `FindPublicKnowledgeBaseArticleAction`
 - `ForgetKnowledgeBaseArticleFeedbackSummaryAction`
 - `PruneKnowledgeBaseHistoryAction`
 - `PublishKnowledgeBaseArticleVersionAction`
 - `RecordKnowledgeBaseArticleFeedbackAction`
 - `RelateKnowledgeBaseArticlesAction`
+- `ResolveKnowledgeBaseCollectionDescendantIdsAction`
 - `ResolveNextKnowledgeBaseArticleVersionLabelAction`
 - `SanitizeKnowledgeBaseArticleHtmlAction`
 - `SeedKnowledgeBaseDemoAction`
@@ -197,7 +200,7 @@ Screenshot contract: `docs/screenshots.json`.
 - Required packages: `capell-app/admin`, `capell-app/core`, `capell-app/discovery-foundation`, `capell-app/frontend`.
 - Admin navigation: declares `admin-resource: KnowledgeBaseArticleResourceContribution`, `admin-resource: KnowledgeBaseCollectionResourceContribution`; each Filament page or resource controls its own navigation visibility.
 - Admin/editor extensions: none declared.
-- Permissions: access also governed by package policies: `AbstractKnowledgeBaseResourcePolicy`, `KnowledgeBaseArticlePolicy`, `KnowledgeBaseCollectionPolicy`.
+- Permissions: access also governed by package policies: `AbstractKnowledgeBaseResourcePolicy`, `KnowledgeBaseArticlePolicy`, `KnowledgeBaseArticleVersionPolicy`, `KnowledgeBaseCollectionPolicy`.
 - Public routes: loads `routes/web.php`; registers `KnowledgeBaseFrontendRoutesContribution`.
 - Database changes: package migrations are declared.
 - Config: `config/capell-knowledge-base.php`.

@@ -7,6 +7,8 @@ namespace Capell\KnowledgeBase\Filament\Resources\Collections;
 use BackedEnum;
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Facades\CapellCore;
+use Capell\KnowledgeBase\Actions\FindKnowledgeBaseCollectionCyclesAction;
+use Capell\KnowledgeBase\Actions\ResolveKnowledgeBaseCollectionDescendantIdsAction;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseCollectionVisibility;
 use Capell\KnowledgeBase\Filament\Resources\Collections\Pages\CreateKnowledgeBaseCollection;
 use Capell\KnowledgeBase\Filament\Resources\Collections\Pages\EditKnowledgeBaseCollection;
@@ -72,10 +74,22 @@ final class KnowledgeBaseCollectionResource extends Resource
                         ->maxLength(255),
                     Select::make('parent_id')
                         ->label(__('capell-knowledge-base::generic.admin.fields.parent_collection'))
-                        ->options(static fn (): array => KnowledgeBaseCollection::query()
+                        ->options(static fn (?KnowledgeBaseCollection $record): array => KnowledgeBaseCollection::query()
+                            ->when(
+                                $record instanceof KnowledgeBaseCollection,
+                                static fn (Builder $query): Builder => $query->whereKeyNot([
+                                    $record?->getKey(),
+                                    ...ResolveKnowledgeBaseCollectionDescendantIdsAction::run($record ?? new KnowledgeBaseCollection),
+                                ]),
+                            )
                             ->orderBy('title')
                             ->pluck('title', 'id')
                             ->all())
+                        ->helperText(static fn (?KnowledgeBaseCollection $record): string => $record instanceof KnowledgeBaseCollection
+                            && is_numeric($record->getKey())
+                            && in_array((int) $record->getKey(), FindKnowledgeBaseCollectionCyclesAction::run(), true)
+                                ? (string) __('capell-knowledge-base::generic.admin.fields.parent_collection_detached')
+                                : (string) __('capell-knowledge-base::generic.admin.fields.parent_collection_help'))
                         ->searchable(),
                     Textarea::make('description')
                         ->label(__('capell-knowledge-base::generic.admin.fields.description'))
