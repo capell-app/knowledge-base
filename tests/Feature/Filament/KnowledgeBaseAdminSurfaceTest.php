@@ -174,13 +174,13 @@ it('declares admin providers, resources, and owned tables in the manifest', func
         ->and($commands['demo'] ?? null)->toBe('capell:knowledge-base-demo')
         ->and($commands['demoParams'] ?? null)->toBe(['sites', 'languages', 'force'])
         ->and($publicSurface['routeNames'] ?? null)->toBe([
-            'capell-knowledge-base.ai-output',
-            'capell-knowledge-base.article',
-            'capell-knowledge-base.article.feedback',
-            'capell-knowledge-base.index',
+            'GET /docs (capell-knowledge-base.index)',
+            'GET /docs/llms.txt (capell-knowledge-base.ai-output)',
+            'GET /docs/{collectionSlug}/{articleSlug} (capell-knowledge-base.article)',
+            'POST /docs/{collectionSlug}/{articleSlug}/feedback (capell-knowledge-base.article.feedback)',
         ])
         ->and($publicSurface['throttledRoutes'] ?? null)->toBe([
-            'capell-knowledge-base.article.feedback',
+            'POST /docs/{collectionSlug}/{articleSlug}/feedback (capell-knowledge-base.article.feedback)',
         ])
         ->and($sensitiveData['hashedTokenFields'] ?? null)->toBe([
             'knowledge_base_article_feedback.user_agent_hash',

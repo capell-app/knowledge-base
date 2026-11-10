@@ -8,6 +8,7 @@ use Capell\Core\Data\VendorAssetData;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
 use Capell\Core\Support\Packages\RouteGroupIsolation;
+use Capell\Core\Support\TableName;
 use Capell\DiscoveryFoundation\Contracts\PublicUrlContributor;
 use Capell\Frontend\Support\Cache\CacheInvalidationRegistry;
 use Capell\KnowledgeBase\Actions\ForgetKnowledgeBaseArticleFeedbackSummaryAction;
@@ -129,11 +130,11 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
 
     private function registerProtectedTables(): self
     {
-        CapellCore::registerProtectedTable('knowledge_base_collections');
-        CapellCore::registerProtectedTable('knowledge_base_articles');
-        CapellCore::registerProtectedTable('knowledge_base_article_versions');
-        CapellCore::registerProtectedTable('knowledge_base_article_feedback');
-        CapellCore::registerProtectedTable('knowledge_base_related_articles');
+        CapellCore::registerProtectedTable(TableName::resolve('knowledge_base_collections'));
+        CapellCore::registerProtectedTable(TableName::resolve('knowledge_base_articles'));
+        CapellCore::registerProtectedTable(TableName::resolve('knowledge_base_article_versions'));
+        CapellCore::registerProtectedTable(TableName::resolve('knowledge_base_article_feedback'));
+        CapellCore::registerProtectedTable(TableName::resolve('knowledge_base_related_articles'));
 
         return $this;
     }

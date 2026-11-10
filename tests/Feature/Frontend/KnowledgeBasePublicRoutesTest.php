@@ -16,7 +16,7 @@ use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
 use Illuminate\Console\Command;
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
@@ -85,7 +85,7 @@ it('throttles the public article feedback route', function (): void {
     $route = Route::getRoutes()->getByName('capell-knowledge-base.article.feedback');
 
     expect($route?->gatherMiddleware())->toContain('throttle:30,1')
-        ->and($route?->excludedMiddleware())->toContain(VerifyCsrfToken::class);
+        ->and(knowledgeBaseCsrfMiddleware($route))->toBe([]);
 });
 
 it('can use the Capell frontend route middleware stack when frontend is available', function (): void {
@@ -134,7 +134,8 @@ it('renders public navigation and articles without authoring internals', functio
 
     $indexResponse
         ->assertOk()
-        ->assertHeader('Cache-Control', 'max-age=300, public, stale-while-revalidate=300')
+        ->assertHeader('Cache-Control', 'no-cache, public')
+        ->assertHeader('ETag')
         ->assertSee('Knowledge base')
         ->assertSee('Getting Started')
         ->assertSee('Install Capell')
@@ -144,7 +145,8 @@ it('renders public navigation and articles without authoring internals', functio
 
     $articleResponse
         ->assertOk()
-        ->assertHeader('Cache-Control', 'max-age=300, public, stale-while-revalidate=300')
+        ->assertHeader('Cache-Control', 'no-cache, public')
+        ->assertHeader('ETag')
         ->assertSee('Install Capell')
         ->assertSee('Run the installer.', false)
         ->assertDontSee('readers found this helpful')
@@ -160,6 +162,8 @@ it('renders public navigation and articles without authoring internals', functio
     $aiOutputResponse
         ->assertOk()
         ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+        ->assertHeader('Cache-Control', 'no-cache, public')
+        ->assertHeader('ETag')
         ->assertSee('# Knowledge base', false)
         ->assertSee('## Install Capell', false)
         ->assertSee('- URL: /docs/getting-started/install-capell', false)
@@ -345,4 +349,46 @@ it('styles public headings and rich article lists without a typography plugin', 
         ->assertSee('[&_ol]:list-decimal', false)
         ->assertSee('<h2>Before publishing</h2>', false)
         ->assertDontSee('wire:snapshot', false);
+});
+
+/**
+ * The request forgery middleware left in the route's effective pipeline once its groups and exclusions are resolved.
+ *
+ * @return list<string>
+ */
+function knowledgeBaseCsrfMiddleware(?Illuminate\Routing\Route $route): array
+{
+    if (! $route instanceof Illuminate\Routing\Route) {
+        return ['route not registered'];
+    }
+
+    return array_values(array_filter(
+        app('router')->gatherRouteMiddleware($route),
+        static fn (mixed $middleware): bool => is_string($middleware) && is_a(explode(':', $middleware)[0], PreventRequestForgery::class, true),
+    ));
+}
+
+it('refuses feedback for an article that is not published or an invalid vote', function (): void {
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Getting Started',
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Install Capell',
+        body: '<p>Run the installer.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Draft Notes',
+        body: '<p>Not ready.</p>',
+        status: KnowledgeBaseArticleStatus::Draft,
+    ));
+
+    $this->post('/docs/getting-started/draft-notes/feedback', ['helpful' => '1'])->assertNotFound();
+    $this->post('/docs/getting-started/missing-article/feedback', ['helpful' => '1'])->assertNotFound();
+    $this->post('/docs/getting-started/install-capell/feedback', ['helpful' => 'maybe'])->assertSessionHasErrors('helpful');
+
+    expect(KnowledgeBaseArticleFeedback::query()->count())->toBe(0);
 });

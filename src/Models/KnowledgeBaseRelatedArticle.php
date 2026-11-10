@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Models;
 
+use Capell\Core\Concerns\HasCapellTable;
 use Capell\KnowledgeBase\Database\Factories\KnowledgeBaseRelatedArticleFactory;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseRelatedArticleType;
 use Capell\KnowledgeBase\Policies\KnowledgeBaseArticlePolicy;
@@ -25,6 +26,8 @@ use Override;
 #[UsePolicy(KnowledgeBaseArticlePolicy::class)]
 final class KnowledgeBaseRelatedArticle extends Model
 {
+    use HasCapellTable;
+
     /** @use HasFactory<KnowledgeBaseRelatedArticleFactory> */
     use HasFactory;
 

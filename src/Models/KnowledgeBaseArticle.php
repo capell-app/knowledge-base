@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Models;
 
+use Capell\Core\Concerns\HasCapellTable;
+use Capell\Core\Support\TableName;
 use Capell\KnowledgeBase\Database\Factories\KnowledgeBaseArticleFactory;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Support\KnowledgeBasePublicPath;
@@ -35,6 +37,8 @@ use Override;
  */
 final class KnowledgeBaseArticle extends Model
 {
+    use HasCapellTable;
+
     /** @use HasFactory<KnowledgeBaseArticleFactory> */
     use HasFactory;
 
@@ -102,7 +106,7 @@ final class KnowledgeBaseArticle extends Model
     {
         return $this->belongsToMany(
             self::class,
-            'knowledge_base_related_articles',
+            TableName::resolve('knowledge_base_related_articles'),
             'article_id',
             'related_article_id',
         )->withPivot(['relation_type', 'sort_order'])->withTimestamps();

@@ -30,7 +30,8 @@
     },
     "providers": {
         "metadata": [
-            "Capell\\KnowledgeBase\\Providers\\KnowledgeBaseServiceProvider"
+            "Capell\\KnowledgeBase\\Providers\\KnowledgeBaseServiceProvider",
+            "Capell\\KnowledgeBase\\Providers\\MigrationMetadataServiceProvider"
         ],
         "install": ["Capell\\KnowledgeBase\\Providers\\ConsoleServiceProvider"],
         "runtime": [
@@ -132,17 +133,21 @@
         "riskTier": "standard",
         "publicSurface": {
             "routeNames": [
-                "capell-knowledge-base.ai-output",
-                "capell-knowledge-base.article",
-                "capell-knowledge-base.article.feedback",
-                "capell-knowledge-base.index"
+                "GET /docs (capell-knowledge-base.index)",
+                "GET /docs/llms.txt (capell-knowledge-base.ai-output)",
+                "GET /docs/{collectionSlug}/{articleSlug} (capell-knowledge-base.article)",
+                "POST /docs/{collectionSlug}/{articleSlug}/feedback (capell-knowledge-base.article.feedback)"
             ],
             "auth": "public",
-            "csrfExemptRoutes": ["capell-knowledge-base.article.feedback"],
+            "csrfExemptRoutes": [
+                "POST /docs/{collectionSlug}/{articleSlug}/feedback (capell-knowledge-base.article.feedback)"
+            ],
             "signedRoutes": [],
             "tokenizedRoutes": [],
             "webhookRoutes": [],
-            "throttledRoutes": ["capell-knowledge-base.article.feedback"]
+            "throttledRoutes": [
+                "POST /docs/{collectionSlug}/{articleSlug}/feedback (capell-knowledge-base.article.feedback)"
+            ]
         },
         "sensitiveData": {
             "encryptedFields": [],
@@ -229,6 +234,22 @@
     },
     "marketplace": {
         "summary": "A self-hosted help centre for Capell: organise docs into public collections, capture reader feedback, and serve a fast, theme-agnostic /docs site backed by typed public and AI-readable payloads.",
+        "problem": "Our support team repeatedly answers questions that customers could resolve themselves.",
+        "outcome": "The site has a public help centre whose articles can receive reader feedback.",
+        "faq": [
+            {
+                "question": "How do readers find help?",
+                "answer": "Visitors can browse collections and search published help content."
+            },
+            {
+                "question": "Can articles be revised?",
+                "answer": "Editors manage versioned articles and related content in the admin."
+            },
+            {
+                "question": "What feedback can teams review?",
+                "answer": "Reader feedback helps support teams identify articles that need attention."
+            }
+        ],
         "screenshots": [
             {
                 "path": "docs/screenshots/knowledge-base-articles-index.png",

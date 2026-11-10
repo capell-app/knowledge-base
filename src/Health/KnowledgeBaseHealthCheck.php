@@ -6,6 +6,7 @@ namespace Capell\KnowledgeBase\Health;
 
 use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
 use Capell\Core\Data\Diagnostics\DoctorCheckResultData;
+use Capell\Core\Support\TableName;
 use Capell\KnowledgeBase\Actions\BuildAiReadableKnowledgeBaseOutputAction;
 use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseSearchDocumentsAction;
 use Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction;
@@ -220,7 +221,7 @@ final class KnowledgeBaseHealthCheck implements ChecksExtensionHealth
      */
     public function missingTables(): array
     {
-        return array_values(collect(self::REQUIRED_TABLES)
+        return array_values(collect(array_map(TableName::resolve(...), self::REQUIRED_TABLES))
             ->reject(static fn (string $tableName): bool => Schema::hasTable($tableName))
             ->values()
             ->all());

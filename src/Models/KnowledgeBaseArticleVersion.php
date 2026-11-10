@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Models;
 
+use Capell\Core\Concerns\HasCapellTable;
 use Capell\KnowledgeBase\Database\Factories\KnowledgeBaseArticleVersionFactory;
 use Capell\KnowledgeBase\Policies\KnowledgeBaseArticleVersionPolicy;
 use Carbon\CarbonImmutable;
@@ -30,6 +31,8 @@ use Override;
 #[UsePolicy(KnowledgeBaseArticleVersionPolicy::class)]
 final class KnowledgeBaseArticleVersion extends Model
 {
+    use HasCapellTable;
+
     /** @use HasFactory<KnowledgeBaseArticleVersionFactory> */
     use HasFactory;
 

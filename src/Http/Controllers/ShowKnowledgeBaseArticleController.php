@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Http\Controllers;
 
+use Capell\Core\Support\PublicRead\PublicReadProjectionHeaders;
 use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseFrontendResourcesAction;
 use Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction;
 use Capell\KnowledgeBase\Actions\FindPublicKnowledgeBaseArticleAction;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 final class ShowKnowledgeBaseArticleController
 {
-    public function __invoke(string $collectionSlug, string $articleSlug): Response
+    public function __invoke(Request $request, string $collectionSlug, string $articleSlug): Response
     {
         $article = FindPublicKnowledgeBaseArticleAction::run($collectionSlug, $articleSlug);
 
@@ -23,14 +25,13 @@ final class ShowKnowledgeBaseArticleController
 
         return $this->cacheable(response()->view('capell-knowledge-base::article', [
             'article' => $articleData,
-            'resources' => BuildKnowledgeBaseFrontendResourcesAction::run(request()),
-        ]));
+            'resources' => BuildKnowledgeBaseFrontendResourcesAction::run($request),
+        ]), $request);
     }
 
-    private function cacheable(Response $response): Response
+    private function cacheable(Response $response, Request $request): Response
     {
-        $response->headers->set('Cache-Control', 'public, max-age=300, stale-while-revalidate=300');
-
-        return $response;
+        // Revalidate on every request: an article unpublished or gated after publication must not outlive a shared cache copy.
+        return PublicReadProjectionHeaders::apply($response, $request, (string) $response->getContent());
     }
 }

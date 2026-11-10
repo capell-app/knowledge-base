@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Http\Controllers;
 
+use Capell\Core\Support\PublicRead\PublicReadProjectionHeaders;
 use Capell\KnowledgeBase\Actions\BuildAiReadableKnowledgeBaseOutputAction;
 use Capell\KnowledgeBase\Data\AiReadableKnowledgeBaseArticleData;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 final class ShowKnowledgeBaseAiOutputController
 {
-    public function __invoke(): Response
+    public function __invoke(Request $request): Response
     {
         $articles = BuildAiReadableKnowledgeBaseOutputAction::run();
 
@@ -23,10 +25,13 @@ final class ShowKnowledgeBaseAiOutputController
                 ->all(),
         ])->implode("\n");
 
-        return response($body . "\n", 200, [
-            'Content-Type' => 'text/plain; charset=UTF-8',
-            'Cache-Control' => 'public, max-age=300, stale-while-revalidate=300',
-        ]);
+        $content = $body . "\n";
+
+        return PublicReadProjectionHeaders::apply(
+            new Response($content, 200, ['Content-Type' => 'text/plain; charset=UTF-8']),
+            $request,
+            $content,
+        );
     }
 
     private function articleMarkdown(AiReadableKnowledgeBaseArticleData $article): string

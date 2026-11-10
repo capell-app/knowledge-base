@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Models;
 
+use Capell\Core\Concerns\HasCapellTable;
 use Capell\KnowledgeBase\Database\Factories\KnowledgeBaseCollectionFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,6 +27,8 @@ use Override;
  */
 final class KnowledgeBaseCollection extends Model
 {
+    use HasCapellTable;
+
     /** @use HasFactory<KnowledgeBaseCollectionFactory> */
     use HasFactory;
 

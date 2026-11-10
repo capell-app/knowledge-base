@@ -2,198 +2,54 @@
 
 <!-- prettier-ignore-start -->
 
-## What This Plugin Adds
-
-Knowledge Base is an **Available**, **Schema-owning** Capell package in the **Capell Engagement & CRM** product group. It ships as `capell-app/knowledge-base` and extends these surfaces: frontend, admin.
+## What It Does
 
 Knowledge Base adds help collections, versioned articles, related content, reader feedback, and public documentation routes.
 
+- **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/extensions/knowledge-base).
+- **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/extensions/knowledge-base).
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.66`, `capell-app/core ^1.0.76`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.2`, `filament/filament ^5.7.6`, `filament/support ^5.7.6`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`, `symfony/html-sanitizer ^7.0 || ^8.0`.
+- **Install:** `composer require capell-app/knowledge-base`.
+
 Editors manage collections and articles in admin, while visitors browse and search published help content under the public knowledge-base path.
 
-Status details:
-
-- Status: Available
-- Tier: premium
-- Bundle: engagement-crm
-- Composer package: `capell-app/knowledge-base`
-- Namespace: `Capell\KnowledgeBase`
-- Theme key: not applicable
-
-## Why It Matters
+## Who It Is For
 
 **For developers:** Actions build sanitized public article data, navigation, search documents, and AI-readable output from the same article records.
 
 **For teams:** Support teams can publish and revise a self-service help centre, then use article feedback to identify content that needs attention.
 
-## Screens And Workflow
+## Quick Start
 
-Screenshot contract: `docs/screenshots.json`.
+1. Install the package: `composer require capell-app/knowledge-base`.
+2. See it working: run `php artisan capell:knowledge-base-demo`.
+3. Open the package admin surface at `/admin/knowledge-base/articles/knowledge-base-articles` and confirm Knowledge Base is available.
+
+## Configure
+
+- **Configuration files:** `config/capell-knowledge-base.php`.
+- **Commands:** `php artisan capell:knowledge-base-demo`, `php artisan capell:knowledge-base:prune`.
+
+## Limits And Pitfalls
+
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.66`, `capell-app/core ^1.0.76`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.2`.
+- Run migrations before opening package resources or public routes.
+- Review middleware, throttling, signatures, and public-output safety in `routes/web.php` before exposing routes.
+- Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:knowledge-base:prune (daily; manifest declared)`.
+- Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
+- Custom write integrations must preserve invalidation for `knowledge-base` cache tags.
+
+## Screens And Workflow
 
 ![Knowledge Base articles admin index](docs/screenshots/knowledge-base-articles-index.png)
 
 ![Knowledge Base article edit and version history](docs/screenshots/knowledge-base-article-edit-version-history.png)
 
-- Knowledge Base articles admin index (admin, required evidence).
-- Knowledge Base article edit and version history (admin, required evidence).
-- Knowledge Base public docs index (frontend, required evidence).
-- Knowledge Base public article (frontend, required evidence).
-- Knowledge Base articles admin index with admin sidebar menu open (admin, supplementary evidence).
-
-## Technical Shape
-
-### Service providers
-
-- `Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider`
-- `Capell\KnowledgeBase\Providers\ConsoleServiceProvider`
-- `Capell\KnowledgeBase\Providers\AdminServiceProvider`
-
-### Config files
-
-- `packages/knowledge-base/config/capell-knowledge-base.php`
-
-### Migrations
-
-- `packages/knowledge-base/database/migrations/2026_05_31_000001_create_knowledge_base_tables.php`
-- `packages/knowledge-base/database/migrations/2026_07_10_000001_add_feedback_deduplication_key.php`
-- `packages/knowledge-base/database/migrations/2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base.php`
-
-### Models
-
-- `KnowledgeBaseArticle`
-- `KnowledgeBaseArticleFeedback`
-- `KnowledgeBaseArticleVersion`
-- `KnowledgeBaseCollection`
-- `KnowledgeBaseRelatedArticle`
-
-### Filament classes
-
-- `KnowledgeBaseArticleResource`
-- `CreateKnowledgeBaseArticle`
-- `EditKnowledgeBaseArticle`
-- `ListKnowledgeBaseArticles`
-- `ArticleVersionsRelationManager`
-- `RelatedArticlesRelationManager`
-- `KnowledgeBaseCollectionResource`
-- `CreateKnowledgeBaseCollection`
-- `EditKnowledgeBaseCollection`
-- `ListKnowledgeBaseCollections`
-
-### Route files
-
-- `packages/knowledge-base/routes/web.php`
-
-### Policies
-
-- `AbstractKnowledgeBaseResourcePolicy`
-- `KnowledgeBaseArticlePolicy`
-- `KnowledgeBaseArticleVersionPolicy`
-- `KnowledgeBaseCollectionPolicy`
-
-### Actions
-
-- `BuildAiReadableKnowledgeBaseOutputAction`
-- `BuildKnowledgeBaseArticleAvailabilityAction`
-- `BuildKnowledgeBaseArticleFeedbackSummaryAction`
-- `BuildKnowledgeBaseArticleSchemaAction`
-- `BuildKnowledgeBaseFrontendResourcesAction`
-- `BuildKnowledgeBaseSearchDocumentsAction`
-- `BuildPublicKnowledgeBaseArticleDataAction`
-- `BuildPublicKnowledgeBaseNavigationAction`
-- `CreateKnowledgeBaseArticleAction`
-- `CreateKnowledgeBaseArticleVersionAction`
-- `CreateKnowledgeBaseCollectionAction`
-- `FindKnowledgeBaseCollectionCyclesAction`
-- `FindPublicKnowledgeBaseArticleAction`
-- `ForgetKnowledgeBaseArticleFeedbackSummaryAction`
-- `PruneKnowledgeBaseHistoryAction`
-- `PublishKnowledgeBaseArticleVersionAction`
-- `RecordKnowledgeBaseArticleFeedbackAction`
-- `RelateKnowledgeBaseArticlesAction`
-- `ResolveKnowledgeBaseCollectionDescendantIdsAction`
-- `ResolveNextKnowledgeBaseArticleVersionLabelAction`
-- `SanitizeKnowledgeBaseArticleHtmlAction`
-- `SeedKnowledgeBaseDemoAction`
-- `SeedKnowledgeBaseScreenshotFixtureAction`
-- `UpdateKnowledgeBaseArticleAction`
-- `UpdateKnowledgeBaseCollectionAction`
-
-### Data objects
-
-- `AiReadableKnowledgeBaseArticleData`
-- `CreateKnowledgeBaseArticleData`
-- `CreateKnowledgeBaseArticleVersionData`
-- `CreateKnowledgeBaseCollectionData`
-- `KnowledgeBaseArticleAvailabilityData`
-- `KnowledgeBaseArticleFeedbackSummaryData`
-- `KnowledgeBaseSearchDocumentData`
-- `PublicKnowledgeBaseArticleData`
-- `PublicKnowledgeBaseNavigationItemData`
-- `RecordKnowledgeBaseArticleFeedbackData`
-- `SeedKnowledgeBaseDemoData`
-- `UpdateKnowledgeBaseArticleData`
-- `UpdateKnowledgeBaseCollectionData`
-
-### Command signatures
-
-- `capell:knowledge-base-demo`
-- `capell:knowledge-base:prune`
-
-### Manifest action API
-
-- `buildAiReadableKnowledgeBaseOutput: Capell\KnowledgeBase\Actions\BuildAiReadableKnowledgeBaseOutputAction`
-- `buildKnowledgeBaseArticleSchema: Capell\KnowledgeBase\Actions\BuildKnowledgeBaseArticleSchemaAction`
-- `buildKnowledgeBaseSearchDocuments: Capell\KnowledgeBase\Actions\BuildKnowledgeBaseSearchDocumentsAction`
-- `buildPublicKnowledgeBaseArticleData: Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction`
-- `buildPublicKnowledgeBaseNavigation: Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseNavigationAction`
-- `createKnowledgeBaseArticle: Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleAction`
-- `createKnowledgeBaseArticleVersion: Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleVersionAction`
-- `pruneKnowledgeBaseHistory: Capell\KnowledgeBase\Actions\PruneKnowledgeBaseHistoryAction`
-- `publishKnowledgeBaseArticleVersion: Capell\KnowledgeBase\Actions\PublishKnowledgeBaseArticleVersionAction`
-- `recordKnowledgeBaseArticleFeedback: Capell\KnowledgeBase\Actions\RecordKnowledgeBaseArticleFeedbackAction`
-- `relateKnowledgeBaseArticles: Capell\KnowledgeBase\Actions\RelateKnowledgeBaseArticlesAction`
-- `seedKnowledgeBaseDemo: Capell\KnowledgeBase\Actions\SeedKnowledgeBaseDemoAction`
-
-### Scheduled commands
-
-- `capell:knowledge-base:prune (daily; manifest declared)`
-
-### Console command classes
-
-- `DemoCommand`
-- `PruneKnowledgeBaseHistoryCommand`
-- `SeedKnowledgeBaseScreenshotFixtureCommand`
-
-### Manifest contributions
-
-- `admin-resource: Capell\KnowledgeBase\Manifest\KnowledgeBaseArticleResourceContribution`
-- `admin-resource: Capell\KnowledgeBase\Manifest\KnowledgeBaseCollectionResourceContribution`
-- `migration: Capell\KnowledgeBase\Manifest\KnowledgeBaseMigrationsContribution`
-- `model: Capell\KnowledgeBase\Manifest\KnowledgeBaseModelsContribution`
-- `route: Capell\KnowledgeBase\Manifest\KnowledgeBaseFrontendRoutesContribution`
-- `scheduled-job: Capell\KnowledgeBase\Manifest\KnowledgeBaseRetentionScheduleContribution`
-
-### Health checks
-
-- `Capell\KnowledgeBase\Health\KnowledgeBaseHealthCheck`
-
-### Blade views
-
-- `packages/knowledge-base/resources/views/article.blade.php`
-- `packages/knowledge-base/resources/views/index.blade.php`
-- `packages/knowledge-base/resources/views/partials/collection-navigation.blade.php`
-
-### Cache tags
-
-- `knowledge-base`
-
-
-## Data Model
-
-- Required tables: `knowledge_base_collections`, `knowledge_base_articles`, `knowledge_base_article_versions`, `knowledge_base_article_feedback`, `knowledge_base_related_articles`.
-- Models: `KnowledgeBaseArticle`, `KnowledgeBaseArticleFeedback`, `KnowledgeBaseArticleVersion`, `KnowledgeBaseCollection`, `KnowledgeBaseRelatedArticle`.
-- Migration files: `2026_05_31_000001_create_knowledge_base_tables.php`, `2026_07_10_000001_add_feedback_deduplication_key.php`, `2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base.php`.
-- Migration impact: run host migrations through the package install flow before opening package surfaces.
-- Deletion/retention behaviour: migrations declare cascade-on-delete relationships and null-on-delete relationships; retention is scheduled through `capell:knowledge-base:prune` (daily; declared in the manifest).
+- Knowledge Base articles admin index (admin).
+- Knowledge Base article edit and version history (admin).
+- Knowledge Base public docs index (frontend).
+- Knowledge Base public article (frontend).
+- Knowledge Base articles admin index with admin sidebar menu open (admin).
 
 ## Install Impact
 
@@ -209,16 +65,6 @@ Screenshot contract: `docs/screenshots.json`.
 - Cache tags: `knowledge-base`.
 - Commands: `capell:knowledge-base-demo`, `capell:knowledge-base:prune`.
 
-## Common Pitfalls
-
-- Keep required Capell packages on compatible v4 releases: `capell-app/admin`, `capell-app/core`, `capell-app/discovery-foundation`, `capell-app/frontend`.
-- Run migrations before opening package resources or public routes.
-- Review package configuration before production-like verification: `config/capell-knowledge-base.php`.
-- Review middleware, throttling, signatures, and public-output safety in `routes/web.php` before exposing routes.
-- Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:knowledge-base:prune (daily; manifest declared)`.
-- Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
-- Custom write integrations must preserve invalidation for `knowledge-base` cache tags.
-
 ## Troubleshooting
 
 | Symptom | Likely cause | Check | Fix |
@@ -228,12 +74,6 @@ Screenshot contract: `docs/screenshots.json`.
 | Route returns unexpected output | Route cache, middleware, or signed URL setup does not match the package route file | Check the route files listed in `Technical Shape` | Clear route cache and verify middleware before exposing public routes |
 | Background work does not run | Queue worker or declared schedule is not active | Check the jobs and scheduled commands listed in `Technical Shape` | Start the queue worker or host scheduler, then run the focused command or package test |
 | Public output leaks unexpected state | Render data, cache variation, or authoring boundary has regressed | Check public Blade, cache tags, and public-output safety tests | Move data loading out of Blade and rerun the package public-output tests |
-
-## Quick Start
-
-1. Install the package: `composer require capell-app/knowledge-base`.
-2. See it working: run `php artisan capell:knowledge-base-demo`.
-3. Open the package admin surface at `/admin/knowledge-base/articles/knowledge-base-articles` and confirm Knowledge Base is available.
 
 ## Upgrading
 
@@ -249,11 +89,11 @@ Read [CHANGELOG.md](CHANGELOG.md) before upgrading.
 - [Admin guide](docs/admin-guide.md)
 - Configuration files: [`config/capell-knowledge-base.php`](config/capell-knowledge-base.php).
 - [Troubleshooting](#troubleshooting)
-- [Screenshot contract](docs/screenshots.json)
+- [Developer reference](docs/reference.md)
 - [Marketplace assets](docs/assets/marketplace/)
 - [Capell content language plan](../../docs/CONTENT_LANGUAGE_PLAN.md)
 - [Capell documentation design system](../../docs/DESIGN_SYSTEM.md)
 - [Capell and package ERD notes](../../docs/erd/capell-and-package-erds.md)
-- Related packages: [Discovery Foundation](../discovery-foundation/README.md), [Search](../search/README.md), [Seo Suite](../seo-suite/README.md), [Site Discovery](../site-discovery/README.md).
+- Related packages: [Discovery Core](../discovery-foundation/README.md), [Search](../search/README.md), [SEO Suite](../seo-suite/README.md), [Site Discovery](../site-discovery/README.md).
 
 <!-- prettier-ignore-end -->

@@ -1,0 +1,175 @@
+# Knowledge Base reference
+
+<!-- prettier-ignore-start -->
+
+Developer reference for `capell-app/knowledge-base`. Start with the [README](../README.md) for what the extension does and how to install it.
+
+## Package Details
+
+Knowledge Base is an **Available**, **Schema-owning** Capell package in the **Capell Engagement & CRM** product group. It ships as `capell-app/knowledge-base` and extends these surfaces: frontend, admin.
+
+- Status: Available
+- Tier: premium
+- Bundle: engagement-crm
+- Composer package: `capell-app/knowledge-base`
+- Namespace: `Capell\KnowledgeBase`
+- Theme key: not applicable
+
+## Technical Shape
+
+### Service providers
+
+- `Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider`
+- `Capell\KnowledgeBase\Providers\MigrationMetadataServiceProvider`
+- `Capell\KnowledgeBase\Providers\ConsoleServiceProvider`
+- `Capell\KnowledgeBase\Providers\AdminServiceProvider`
+
+### Config files
+
+- `packages/knowledge-base/config/capell-knowledge-base.php`
+
+### Migrations
+
+- `packages/knowledge-base/database/migrations/2026_05_31_000001_create_knowledge_base_tables.php`
+- `packages/knowledge-base/database/migrations/2026_07_10_000001_add_feedback_deduplication_key.php`
+- `packages/knowledge-base/database/migrations/2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base.php`
+
+### Models
+
+- `KnowledgeBaseArticle`
+- `KnowledgeBaseArticleFeedback`
+- `KnowledgeBaseArticleVersion`
+- `KnowledgeBaseCollection`
+- `KnowledgeBaseRelatedArticle`
+
+### Filament classes
+
+- `KnowledgeBaseArticleResource`
+- `CreateKnowledgeBaseArticle`
+- `EditKnowledgeBaseArticle`
+- `ListKnowledgeBaseArticles`
+- `ArticleVersionsRelationManager`
+- `RelatedArticlesRelationManager`
+- `KnowledgeBaseCollectionResource`
+- `CreateKnowledgeBaseCollection`
+- `EditKnowledgeBaseCollection`
+- `ListKnowledgeBaseCollections`
+
+### Route files
+
+- `packages/knowledge-base/routes/web.php`
+
+### Policies
+
+- `AbstractKnowledgeBaseResourcePolicy`
+- `KnowledgeBaseArticlePolicy`
+- `KnowledgeBaseArticleVersionPolicy`
+- `KnowledgeBaseCollectionPolicy`
+
+### Actions
+
+- `BuildAiReadableKnowledgeBaseOutputAction`
+- `BuildKnowledgeBaseArticleAvailabilityAction`
+- `BuildKnowledgeBaseArticleFeedbackSummaryAction`
+- `BuildKnowledgeBaseArticleSchemaAction`
+- `BuildKnowledgeBaseFrontendResourcesAction`
+- `BuildKnowledgeBaseSearchDocumentsAction`
+- `BuildPublicKnowledgeBaseArticleDataAction`
+- `BuildPublicKnowledgeBaseNavigationAction`
+- `CreateKnowledgeBaseArticleAction`
+- `CreateKnowledgeBaseArticleVersionAction`
+- `CreateKnowledgeBaseCollectionAction`
+- `FindKnowledgeBaseCollectionCyclesAction`
+- `FindPublicKnowledgeBaseArticleAction`
+- `ForgetKnowledgeBaseArticleFeedbackSummaryAction`
+- `PruneKnowledgeBaseHistoryAction`
+- `PublishKnowledgeBaseArticleVersionAction`
+- `RecordKnowledgeBaseArticleFeedbackAction`
+- `RelateKnowledgeBaseArticlesAction`
+- `ResolveKnowledgeBaseCollectionDescendantIdsAction`
+- `ResolveNextKnowledgeBaseArticleVersionLabelAction`
+- `SanitizeKnowledgeBaseArticleHtmlAction`
+- `SeedKnowledgeBaseDemoAction`
+- `SeedKnowledgeBaseScreenshotFixtureAction`
+- `UpdateKnowledgeBaseArticleAction`
+- `UpdateKnowledgeBaseCollectionAction`
+
+### Data objects
+
+- `AiReadableKnowledgeBaseArticleData`
+- `CreateKnowledgeBaseArticleData`
+- `CreateKnowledgeBaseArticleVersionData`
+- `CreateKnowledgeBaseCollectionData`
+- `KnowledgeBaseArticleAvailabilityData`
+- `KnowledgeBaseArticleFeedbackSummaryData`
+- `KnowledgeBaseSearchDocumentData`
+- `PublicKnowledgeBaseArticleData`
+- `PublicKnowledgeBaseNavigationItemData`
+- `RecordKnowledgeBaseArticleFeedbackData`
+- `SeedKnowledgeBaseDemoData`
+- `UpdateKnowledgeBaseArticleData`
+- `UpdateKnowledgeBaseCollectionData`
+
+### Command signatures
+
+- `capell:knowledge-base-demo`
+- `capell:knowledge-base:prune`
+
+### Manifest action API
+
+- `buildAiReadableKnowledgeBaseOutput: Capell\KnowledgeBase\Actions\BuildAiReadableKnowledgeBaseOutputAction`
+- `buildKnowledgeBaseArticleSchema: Capell\KnowledgeBase\Actions\BuildKnowledgeBaseArticleSchemaAction`
+- `buildKnowledgeBaseSearchDocuments: Capell\KnowledgeBase\Actions\BuildKnowledgeBaseSearchDocumentsAction`
+- `buildPublicKnowledgeBaseArticleData: Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction`
+- `buildPublicKnowledgeBaseNavigation: Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseNavigationAction`
+- `createKnowledgeBaseArticle: Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleAction`
+- `createKnowledgeBaseArticleVersion: Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleVersionAction`
+- `pruneKnowledgeBaseHistory: Capell\KnowledgeBase\Actions\PruneKnowledgeBaseHistoryAction`
+- `publishKnowledgeBaseArticleVersion: Capell\KnowledgeBase\Actions\PublishKnowledgeBaseArticleVersionAction`
+- `recordKnowledgeBaseArticleFeedback: Capell\KnowledgeBase\Actions\RecordKnowledgeBaseArticleFeedbackAction`
+- `relateKnowledgeBaseArticles: Capell\KnowledgeBase\Actions\RelateKnowledgeBaseArticlesAction`
+- `seedKnowledgeBaseDemo: Capell\KnowledgeBase\Actions\SeedKnowledgeBaseDemoAction`
+
+### Scheduled commands
+
+- `capell:knowledge-base:prune (daily; manifest declared)`
+
+### Console command classes
+
+- `DemoCommand`
+- `PruneKnowledgeBaseHistoryCommand`
+- `SeedKnowledgeBaseScreenshotFixtureCommand`
+
+### Manifest contributions
+
+- `admin-resource: Capell\KnowledgeBase\Manifest\KnowledgeBaseArticleResourceContribution`
+- `admin-resource: Capell\KnowledgeBase\Manifest\KnowledgeBaseCollectionResourceContribution`
+- `migration: Capell\KnowledgeBase\Manifest\KnowledgeBaseMigrationsContribution`
+- `model: Capell\KnowledgeBase\Manifest\KnowledgeBaseModelsContribution`
+- `route: Capell\KnowledgeBase\Manifest\KnowledgeBaseFrontendRoutesContribution`
+- `scheduled-job: Capell\KnowledgeBase\Manifest\KnowledgeBaseRetentionScheduleContribution`
+
+### Health checks
+
+- `Capell\KnowledgeBase\Health\KnowledgeBaseHealthCheck`
+
+### Blade views
+
+- `packages/knowledge-base/resources/views/article.blade.php`
+- `packages/knowledge-base/resources/views/index.blade.php`
+- `packages/knowledge-base/resources/views/partials/collection-navigation.blade.php`
+
+### Cache tags
+
+- `knowledge-base`
+
+
+## Data Model
+
+- Required tables: `knowledge_base_collections`, `knowledge_base_articles`, `knowledge_base_article_versions`, `knowledge_base_article_feedback`, `knowledge_base_related_articles`.
+- Models: `KnowledgeBaseArticle`, `KnowledgeBaseArticleFeedback`, `KnowledgeBaseArticleVersion`, `KnowledgeBaseCollection`, `KnowledgeBaseRelatedArticle`.
+- Migration files: `2026_05_31_000001_create_knowledge_base_tables.php`, `2026_07_10_000001_add_feedback_deduplication_key.php`, `2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base.php`.
+- Migration impact: run host migrations through the package install flow before opening package surfaces.
+- Deletion/retention behaviour: migrations declare cascade-on-delete relationships and null-on-delete relationships; retention is scheduled through `capell:knowledge-base:prune` (daily; declared in the manifest).
+
+<!-- prettier-ignore-end -->
