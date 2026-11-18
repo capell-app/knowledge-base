@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\KnowledgeBase\Filament\Resources\Collections;
 
 use BackedEnum;
+use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Facades\CapellCore;
 use Capell\KnowledgeBase\Actions\FindKnowledgeBaseCollectionCyclesAction;
@@ -144,9 +145,9 @@ final class KnowledgeBaseCollectionResource extends Resource
     }
 
     #[Override]
-    public static function getNavigationGroup(): ?string
+    public static function getNavigationGroup(): NavigationGroupEnum
     {
-        return __('capell-knowledge-base::generic.admin.navigation_group');
+        return NavigationGroupEnum::Website;
     }
 
     #[Override]

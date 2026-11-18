@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Actions;
 
+use Capell\Core\Contracts\Security\SanitizesPublicHtml;
+use Capell\Core\Enums\HtmlSanitizerProfile;
 use Capell\Frontend\Support\SafeHtml;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
-use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
-use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 /**
  * Sanitises author-authored article HTML before it is rendered as raw markup on
@@ -26,30 +26,28 @@ final class SanitizeKnowledgeBaseArticleHtmlAction
     use AsFake;
     use AsObject;
 
-    private static ?HtmlSanitizer $sanitizer = null;
+    private const string ANCHOR_PATTERN = '/^[A-Za-z][A-Za-z0-9_-]{0,63}$/';
 
     public function handle(string $html): SafeHtml
     {
         return SafeHtml::sanitize(
             $html,
-            fn (string $value): string => $this->sanitizer()->sanitize($value),
+            fn (string $value): string => $this->withShortAnchors($this->sanitizer()->sanitize($value, HtmlSanitizerProfile::RichText)),
         );
     }
 
-    private function sanitizer(): HtmlSanitizer
+    /** Article anchors stay short enough to read in a URL; Core allows longer identifiers. */
+    private function withShortAnchors(string $html): string
     {
-        if (self::$sanitizer instanceof HtmlSanitizer) {
-            return self::$sanitizer;
-        }
+        return (string) preg_replace_callback(
+            '/\sid="([^"]*)"/',
+            static fn (array $match): string => preg_match(self::ANCHOR_PATTERN, $match[1]) === 1 ? $match[0] : '',
+            $html,
+        );
+    }
 
-        $config = (new HtmlSanitizerConfig)
-            ->allowSafeElements()
-            ->allowRelativeLinks()
-            ->allowRelativeMedias()
-            ->allowAttribute('class', '*')
-            ->allowAttribute('id', '*')
-            ->withMaxInputLength(-1);
-
-        return self::$sanitizer = new HtmlSanitizer($config);
+    private function sanitizer(): SanitizesPublicHtml
+    {
+        return resolve(SanitizesPublicHtml::class);
     }
 }

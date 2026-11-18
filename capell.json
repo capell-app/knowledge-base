@@ -6,7 +6,7 @@
     "kind": "package",
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
-    "description": "Publish structured help collections and versioned articles with related content, reader feedback and public documentation routes.",
+    "description": "A help centre at /docs with articles in collections, saved earlier wordings, and a Helpful or Not helpful vote on each article.",
     "product": {
         "group": "Capell Engagement & CRM",
         "tier": "premium",
@@ -43,14 +43,14 @@
     "contributes": [
         {
             "type": "admin-resource",
-            "key": "knowledge-base.collections",
+            "key": "resource:KnowledgeBaseCollection:default",
             "class": "Capell\\KnowledgeBase\\Manifest\\KnowledgeBaseCollectionResourceContribution",
             "resourceClass": "Capell\\KnowledgeBase\\Filament\\Resources\\Collections\\KnowledgeBaseCollectionResource",
             "group": "KnowledgeBaseCollection"
         },
         {
             "type": "admin-resource",
-            "key": "knowledge-base.articles",
+            "key": "resource:KnowledgeBaseArticle:default",
             "class": "Capell\\KnowledgeBase\\Manifest\\KnowledgeBaseArticleResourceContribution",
             "resourceClass": "Capell\\KnowledgeBase\\Filament\\Resources\\Articles\\KnowledgeBaseArticleResource",
             "group": "KnowledgeBaseArticle"
@@ -75,7 +75,8 @@
             "migrationFiles": [
                 "2026_05_31_000001_create_knowledge_base_tables",
                 "2026_07_10_000001_add_feedback_deduplication_key",
-                "2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base"
+                "2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base",
+                "2026_11_14_000001_add_knowledge_base_feedback_moderation"
             ]
         }
     ],
@@ -116,18 +117,8 @@
     "permissions": [],
     "capabilities": [
         "knowledge-base",
-        "knowledge-base-global-corpus",
-        "knowledge-base-articles",
-        "knowledge-base-admin-authoring",
-        "knowledge-base-feedback",
-        "knowledge-base-related-articles",
-        "knowledge-base-versioned-articles",
-        "knowledge-base-public-routes",
-        "knowledge-base-public-navigation",
-        "knowledge-base-public-output",
-        "knowledge-base-search-documents",
-        "knowledge-base-search-weighting",
-        "knowledge-base-ai-output"
+        "knowledge-base-admin",
+        "knowledge-base-frontend"
     ],
     "security": {
         "riskTier": "standard",
@@ -233,40 +224,75 @@
         "privateDocsRequested": true
     },
     "marketplace": {
-        "summary": "A self-hosted help centre for Capell: organise docs into public collections, capture reader feedback, and serve a fast, theme-agnostic /docs site backed by typed public and AI-readable payloads.",
-        "problem": "Our support team repeatedly answers questions that customers could resolve themselves.",
-        "outcome": "The site has a public help centre whose articles can receive reader feedback.",
+        "summary": "A public help centre at /docs where visitors browse collections of articles and say whether each one helped.",
+        "description": "Publish a help centre at /docs from the admin. Organise articles into collections, keep a draft until you are ready, and show related articles below each one. Readers vote Helpful or Not helpful and can leave a comment, and a helpful rate appears in your article list. Admin access is for Super Admins.",
+        "problem": "Your team answers the same questions again and again, and you can't see which help is weak.",
+        "outcome": "A help centre with a helpful rate for each article, so you know which to rewrite.",
         "faq": [
             {
-                "question": "How do readers find help?",
-                "answer": "Visitors can browse collections and search published help content."
+                "question": "Can the editors on my team write help articles?",
+                "answer": "Only Super Admins can write and publish articles. Editors who are limited to one site cannot, because every site on the install shows the same help centre."
             },
             {
-                "question": "Can articles be revised?",
-                "answer": "Editors manage versioned articles and related content in the admin."
+                "question": "Will visitors see an article before I publish it?",
+                "answer": "No. A new article starts as a draft, and visitors get a not found page until you set its status to Published."
             },
             {
-                "question": "What feedback can teams review?",
-                "answer": "Reader feedback helps support teams identify articles that need attention."
+                "question": "Can I leave an article out of the list for AI assistants?",
+                "answer": "Yes. Turn off AI readable on the article and it is left out of the plain text list at /docs/llms.txt. The article stays public on your site, so anything that reads web pages can still find it there."
+            },
+            {
+                "question": "Can I use an address other than /docs for the help centre?",
+                "answer": "The help centre sits at /docs by default. Your developer can change that address."
             }
         ],
         "screenshots": [
             {
                 "path": "docs/screenshots/knowledge-base-articles-index.png",
                 "label": "Knowledge Base articles",
-                "alt": "Capell admin Knowledge Base Articles table showing published and draft articles, collection, AI readable status, search weight, and publish date.",
-                "caption": "Review published and draft help articles with collection, AI-readability, search weight, and publish status."
+                "alt": "Knowledge Base Articles list of five product guides with status, AI readable tick, search weight and helpful rate columns.",
+                "caption": "See which articles are published, drafts or archived, and how readers rate them."
             },
             {
                 "path": "docs/screenshots/knowledge-base-article-edit-version-history.png",
                 "label": "Article edit flow",
-                "alt": "Capell admin edit form for the Installing Capell article showing collection, status, title, slug, body, version, search weight, and AI readable fields.",
-                "caption": "Edit an article through the shipped Capell admin form while preparing the next version for publication."
+                "alt": "Article edit form with version, search weight and AI readable fields above a Version history table listing v2 and v1.",
+                "caption": "Every save keeps the earlier wording, and the history shows which version is live."
             }
         ],
         "categories": ["content", "frontend", "search-seo"]
     },
     "contributionTraceability": {
-        "deferredContributions": []
+        "deferredContributions": [],
+        "contributions": [
+            {
+                "type": "admin-resource",
+                "key": "resource:Articles:default",
+                "providerBucket": "admin"
+            },
+            {
+                "type": "admin-resource",
+                "key": "resource:Collections:default",
+                "providerBucket": "admin"
+            },
+            {
+                "type": "admin-resource",
+                "key": "resource:KnowledgeBaseArticle:default",
+                "providerBucket": "admin"
+            },
+            {
+                "type": "admin-resource",
+                "key": "resource:KnowledgeBaseCollection:default",
+                "providerBucket": "admin"
+            }
+        ]
+    },
+    "install": {
+        "tips": [
+            {
+                "variant": "package_knowledge_base",
+                "priority": 40
+            }
+        ]
     }
 }

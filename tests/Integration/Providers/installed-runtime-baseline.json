@@ -4,8 +4,8 @@
     "scenarios": {
         "default": {
             "source": {
-                "ref": "c92ce184be4d91c372f35ca125ea25f6c1308599",
-                "commit": "c92ce184be4d91c372f35ca125ea25f6c1308599",
+                "ref": "origin/main",
+                "commit": "a6931e60ff901ee9a0ff072979ce1cdaf7771066",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "77a262427145fc05d8ffe465e9f03ef0f2b66d10a2ca635e774f34da5b910a5f",
                     "Providers/ConsoleServiceProvider.php": "027cec84926424ae459cc880821c466e2a9ab100ae786a270bdefbfd7dc3fd5f",
@@ -64,6 +64,7 @@
                     "capell-knowledge-base.php": {
                         "default_search_weight": 50,
                         "feedback.hash_salt": "<secret>",
+                        "feedback.max_visitors_per_address": 25,
                         "feedback.throttle": "30,1",
                         "public_path_prefix": "docs",
                         "public_routes_enabled": true,
@@ -76,6 +77,7 @@
                     "capell-knowledge-base.default_search_weight",
                     "capell-knowledge-base.feedback",
                     "capell-knowledge-base.feedback.hash_salt",
+                    "capell-knowledge-base.feedback.max_visitors_per_address",
                     "capell-knowledge-base.feedback.throttle",
                     "capell-knowledge-base.public_path_prefix",
                     "capell-knowledge-base.public_routes_enabled",
@@ -526,6 +528,7 @@
                     "capell-knowledge-base.php": {
                         "default_search_weight": 50,
                         "feedback.hash_salt": "<secret>",
+                        "feedback.max_visitors_per_address": 25,
                         "feedback.throttle": "30,1",
                         "public_path_prefix": "docs",
                         "public_routes_enabled": true,
@@ -538,6 +541,7 @@
                     "capell-knowledge-base.default_search_weight",
                     "capell-knowledge-base.feedback",
                     "capell-knowledge-base.feedback.hash_salt",
+                    "capell-knowledge-base.feedback.max_visitors_per_address",
                     "capell-knowledge-base.feedback.throttle",
                     "capell-knowledge-base.public_path_prefix",
                     "capell-knowledge-base.public_routes_enabled",

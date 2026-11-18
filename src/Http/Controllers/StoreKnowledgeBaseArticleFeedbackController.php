@@ -8,8 +8,10 @@ use Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction;
 use Capell\KnowledgeBase\Actions\FindPublicKnowledgeBaseArticleAction;
 use Capell\KnowledgeBase\Actions\RecordKnowledgeBaseArticleFeedbackAction;
 use Capell\KnowledgeBase\Data\RecordKnowledgeBaseArticleFeedbackData;
+use Capell\KnowledgeBase\Support\KnowledgeBaseArticleFeedbackIdentity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 final class StoreKnowledgeBaseArticleFeedbackController
@@ -26,6 +28,9 @@ final class StoreKnowledgeBaseArticleFeedbackController
             'comment' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        $cookieToken = $request->cookie(KnowledgeBaseArticleFeedbackIdentity::VISITOR_COOKIE);
+        $visitorToken = is_string($cookieToken) && KnowledgeBaseArticleFeedbackIdentity::isValidVisitorToken($cookieToken) ? $cookieToken : Str::random(40);
+
         RecordKnowledgeBaseArticleFeedbackAction::run(new RecordKnowledgeBaseArticleFeedbackData(
             article: $article,
             helpful: (bool) (int) $validated['helpful'],
@@ -33,6 +38,7 @@ final class StoreKnowledgeBaseArticleFeedbackController
             comment: is_string($validated['comment'] ?? null) ? $validated['comment'] : null,
             visitorIdentifier: $request->ip(),
             userAgent: $request->userAgent(),
+            visitorToken: $visitorToken,
         ));
 
         return redirect()
@@ -40,6 +46,15 @@ final class StoreKnowledgeBaseArticleFeedbackController
                 'collectionSlug' => $collectionSlug,
                 'articleSlug' => $articleSlug,
             ])
-            ->with('knowledge_base_feedback_status', __('capell-knowledge-base::generic.frontend.feedback_submitted'));
+            ->with('knowledge_base_feedback_status', __('capell-knowledge-base::generic.frontend.feedback_submitted'))
+            ->withCookie(cookie(
+                name: KnowledgeBaseArticleFeedbackIdentity::VISITOR_COOKIE,
+                value: $visitorToken,
+                minutes: 60 * 24 * 365,
+                path: '/',
+                secure: $request->isSecure(),
+                httpOnly: true,
+                sameSite: 'lax',
+            ));
     }
 }

@@ -73,3 +73,9 @@ This guide is for editors who write help content and owners deciding how to stru
 | An article is hard to find         | It isn't in a collection, or the collection is unclear    | Assign it to the right **Collection** and name collections clearly            |
 | Articles appear in the wrong order | Their sort order needs setting                            | Open each article and set its sort order within the collection                |
 | Visitors can't search an article   | It is unpublished or not public                           | Confirm the article is Published and its collection is Public                 |
+
+## Review reader feedback
+
+Open an article and choose **Feedback** to read private comments and filter by **Review status**. Choose **Approve feedback** to mark an entry as reviewed, or **Reject feedback** to exclude its vote from the article totals. Both actions require permission to update the article and ask for confirmation.
+
+Pending votes count immediately. Rejected feedback remains in the review table; approving it restores its vote. If the visitor changes the vote or comment, the entry returns to **Pending review**. Comments are never shown to visitors.

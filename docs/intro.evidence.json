@@ -1,0 +1,107 @@
+[
+    {
+        "claim": "A help centre at its own /docs address holds your answers to the questions customers keep asking, grouped into collections that visitors browse.",
+        "evidence": [
+            "routes/web.php",
+            "config/capell-knowledge-base.php",
+            "src/Http/Controllers/ShowKnowledgeBaseIndexController.php",
+            "resources/views/index.blade.php",
+            "resources/views/partials/collection-navigation.blade.php"
+        ]
+    },
+    {
+        "claim": "Every site on the install shows the same help centre.",
+        "evidence": [
+            "database/migrations/2026_05_31_000001_create_knowledge_base_tables.php",
+            "routes/web.php"
+        ]
+    },
+    {
+        "claim": "Each article ends with a Helpful or Not helpful button and a box for a comment.",
+        "evidence": [
+            "resources/views/article.blade.php",
+            "src/Http/Controllers/StoreKnowledgeBaseArticleFeedbackController.php"
+        ]
+    },
+    {
+        "claim": "In the admin they write an article in a plain box that accepts HTML, choose a collection and set its status to Published.",
+        "evidence": [
+            "src/Filament/Resources/Articles/KnowledgeBaseArticleResource.php",
+            "src/Enums/KnowledgeBaseArticleStatus.php",
+            "src/Actions/UpdateKnowledgeBaseArticleAction.php",
+            "src/Actions/SanitizeKnowledgeBaseArticleHtmlAction.php"
+        ]
+    },
+    {
+        "claim": "Until then it stays a draft and visitors get a not found page.",
+        "evidence": [
+            "database/migrations/2026_05_31_000001_create_knowledge_base_tables.php",
+            "src/Actions/FindPublicKnowledgeBaseArticleAction.php",
+            "src/Http/Controllers/ShowKnowledgeBaseArticleController.php"
+        ]
+    },
+    {
+        "claim": "Collections can sit inside other collections, and you put them in the order you want.",
+        "evidence": [
+            "database/migrations/2026_05_31_000001_create_knowledge_base_tables.php",
+            "src/Filament/Resources/Collections/KnowledgeBaseCollectionResource.php",
+            "src/Actions/BuildPublicKnowledgeBaseNavigationAction.php"
+        ]
+    },
+    {
+        "claim": "Every save keeps the earlier wording.",
+        "evidence": [
+            "src/Actions/UpdateKnowledgeBaseArticleAction.php",
+            "src/Actions/CreateKnowledgeBaseArticleVersionAction.php",
+            "src/Filament/Resources/Articles/Pages/EditKnowledgeBaseArticle.php",
+            "src/Filament/Resources/Articles/RelationManagers/ArticleVersionsRelationManager.php"
+        ]
+    },
+    {
+        "claim": "Related articles can be shown below each article.",
+        "evidence": [
+            "resources/views/article.blade.php",
+            "src/Filament/Resources/Articles/RelationManagers/RelatedArticlesRelationManager.php",
+            "src/Actions/RelateKnowledgeBaseArticlesAction.php"
+        ]
+    },
+    {
+        "claim": "Only Super Admins can write articles, not editors limited to one site.",
+        "evidence": [
+            "src/Policies/AbstractKnowledgeBaseResourcePolicy.php",
+            "src/Policies/KnowledgeBaseArticlePolicy.php",
+            "src/Policies/KnowledgeBaseCollectionPolicy.php"
+        ]
+    },
+    {
+        "claim": "Published articles also go into a plain text list at /docs/llms.txt for AI assistants, and you can leave an article out of it.",
+        "evidence": [
+            "routes/web.php",
+            "src/Http/Controllers/ShowKnowledgeBaseAiOutputController.php",
+            "src/Actions/BuildAiReadableKnowledgeBaseOutputAction.php",
+            "src/Filament/Resources/Articles/KnowledgeBaseArticleResource.php"
+        ]
+    },
+    {
+        "claim": "After someone has voted, the article shows the share who found it helpful.",
+        "evidence": [
+            "resources/views/article.blade.php",
+            "src/Actions/BuildKnowledgeBaseArticleFeedbackSummaryAction.php",
+            "src/Data/KnowledgeBaseArticleFeedbackSummaryData.php"
+        ]
+    },
+    {
+        "claim": "Each article's Feedback tab shows the comments, and a vote you reject stops counting towards its totals.",
+        "evidence": [
+            "src/Filament/Resources/Articles/RelationManagers/ArticleFeedbackRelationManager.php",
+            "src/Actions/BuildKnowledgeBaseArticleFeedbackSummaryAction.php",
+            "src/Actions/ModerateKnowledgeBaseArticleFeedbackAction.php"
+        ]
+    },
+    {
+        "claim": "Your article list has a column for the helpful rate.",
+        "evidence": [
+            "src/Filament/Resources/Articles/KnowledgeBaseArticleResource.php"
+        ]
+    }
+]

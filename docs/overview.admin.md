@@ -50,10 +50,10 @@ The demo command accepts **Sites** and **Languages** options for compatibility w
 
 ## Feedback, privacy, and retention
 
-- The public feedback endpoint accepts helpful/not-helpful votes and an optional comment of up to 2,000 characters. It is CSRF-exempt and rate-limited to 30 requests per minute by default, with no moderation queue.
+- The public feedback endpoint accepts helpful/not-helpful votes and an optional comment of up to 2,000 characters. It is CSRF-exempt and rate-limited to 30 requests per minute by default, with per-comment review available on the article’s **Feedback** tab.
 - Visitor IP addresses and user agents are stored as salted SHA-256 hashes rather than raw values. Comments, votes, article bodies, and versions are not encrypted by this package.
-- A repeat vote from the same IP hash for the same article version updates the existing row and comment. People sharing an outward-facing IP can therefore overwrite one another's vote, while requests without an identifier are not deduplicated.
-- The article list shows totals and helpful rate only. Individual feedback comments are not exposed in the current admin resource, so reviewing or exporting them requires an operational data workflow outside this screen.
+- A repeat vote with the same visitor token for the same article version updates the existing row and comment, even if the visitor's IP changes. Different browser tokens keep separate votes on a shared IP, up to the configured address cap (25 per article version by default). Requests without a valid token fall back to the IP hash; requests with neither identity are not deduplicated.
+- Open an article’s **Feedback** tab to read comments, filter by review status, and approve or reject individual entries. Only operators authorised to update the article can review its feedback. Comments remain private. New and existing feedback starts **Pending review** and its vote counts immediately; rejecting it removes the vote from public and admin totals, and approving it restores the vote. A changed vote or comment returns to pending review; submitting identical feedback preserves the review.
 - `capell:knowledge-base:prune` permanently deletes feedback older than 365 days by default. It also deletes versions older than that cutoff beyond the newest 20 per article, never deletes the current version, and processes at most 500 surplus versions per article on one run.
 - The manifest declares that command as a daily job, but the package does not currently register it with Laravel's scheduler. Add the command to the host schedule and keep Laravel's scheduler running; large version histories may need repeated runs.
 

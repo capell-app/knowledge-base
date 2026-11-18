@@ -8,6 +8,8 @@ use LogicException;
 
 final class KnowledgeBaseArticleFeedbackIdentity
 {
+    public const string VISITOR_COOKIE = 'capell_kb_feedback_visitor';
+
     public static function visitorHash(?string $visitorIdentifier): ?string
     {
         return self::nullableHash($visitorIdentifier);
@@ -26,6 +28,11 @@ final class KnowledgeBaseArticleFeedbackIdentity
         }
 
         return hash('sha256', trim($value) . '|' . $salt);
+    }
+
+    public static function isValidVisitorToken(mixed $token): bool
+    {
+        return is_string($token) && preg_match('/^[A-Za-z0-9]{40}$/', $token) === 1;
     }
 
     public static function deduplicationKey(int $articleId, ?int $articleVersionId, string $visitorHash): string

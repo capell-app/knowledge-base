@@ -17,6 +17,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Override;
 use RuntimeException;
 
@@ -43,6 +44,7 @@ final class RelatedArticlesRelationManager extends RelationManager
                 Action::make('relate_article')
                     ->label(__('capell-knowledge-base::generic.admin.actions.relate_article'))
                     ->icon('heroicon-o-plus')
+                    ->authorize(fn (): bool => $this->canEditOwnerArticle())
                     ->schema($this->relationFormSchema())
                     ->action(fn (array $data): KnowledgeBaseRelatedArticle => $this->relateArticle($data)),
             ])
@@ -55,6 +57,7 @@ final class RelatedArticlesRelationManager extends RelationManager
                         'relation_type' => $record->relation_type->value,
                         'sort_order' => $record->sort_order,
                     ])
+                    ->authorize(fn (KnowledgeBaseRelatedArticle $record): bool => $this->canEditOwnerArticle($record))
                     ->schema($this->relationFormSchema())
                     ->action(fn (KnowledgeBaseRelatedArticle $record, array $data): KnowledgeBaseRelatedArticle => $this->relateArticle($data, $record)),
             ])
@@ -155,8 +158,12 @@ final class RelatedArticlesRelationManager extends RelationManager
      */
     private function relateArticle(array $data, ?KnowledgeBaseRelatedArticle $existingRelation = null): KnowledgeBaseRelatedArticle
     {
+        // Re-check at the moment of the write: the action form can be submitted directly.
+        abort_unless($this->canEditOwnerArticle($existingRelation), 403);
+
         $ownerRecord = $this->ownerArticle();
         $relatedArticle = KnowledgeBaseArticle::query()->findOrFail($this->requiredInteger($data['related_article_id'] ?? null, 'related_article_id'));
+        abort_unless(Gate::allows('view', $relatedArticle), 403);
         $relationType = KnowledgeBaseRelatedArticleType::from($this->requiredString($data['relation_type'] ?? null, 'relation_type'));
         $sortOrder = max(0, $this->optionalInteger($data['sort_order'] ?? null) ?? 0);
 
@@ -165,6 +172,19 @@ final class RelatedArticlesRelationManager extends RelationManager
         }
 
         return RelateKnowledgeBaseArticlesAction::run($ownerRecord, $relatedArticle, $relationType, $sortOrder);
+    }
+
+    private function canEditOwnerArticle(?KnowledgeBaseRelatedArticle $relation = null): bool
+    {
+        $ownerRecord = $this->ownerArticle();
+
+        $ownerKey = $ownerRecord->getKey();
+
+        if ($relation instanceof KnowledgeBaseRelatedArticle && (! (is_int($ownerKey) || is_string($ownerKey)) || (string) $relation->article_id !== (string) $ownerKey)) {
+            return false;
+        }
+
+        return Gate::allows('update', $ownerRecord);
     }
 
     private function ownerArticle(): KnowledgeBaseArticle

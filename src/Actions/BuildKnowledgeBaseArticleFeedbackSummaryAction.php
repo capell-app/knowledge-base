@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\KnowledgeBase\Actions;
 
 use Capell\KnowledgeBase\Data\KnowledgeBaseArticleFeedbackSummaryData;
+use Capell\KnowledgeBase\Enums\KnowledgeBaseFeedbackModerationStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Illuminate\Support\Facades\Cache;
@@ -38,9 +39,11 @@ final class BuildKnowledgeBaseArticleFeedbackSummaryAction
             fn (): KnowledgeBaseArticleFeedbackSummaryData => new KnowledgeBaseArticleFeedbackSummaryData(
                 feedbackCount: KnowledgeBaseArticleFeedback::query()
                     ->where('article_id', $article->getKey())
+                    ->where('moderation_status', '!=', KnowledgeBaseFeedbackModerationStatus::Rejected)
                     ->count(),
                 helpfulFeedbackCount: KnowledgeBaseArticleFeedback::query()
                     ->where('article_id', $article->getKey())
+                    ->where('moderation_status', '!=', KnowledgeBaseFeedbackModerationStatus::Rejected)
                     ->where('helpful', true)
                     ->count(),
             ),

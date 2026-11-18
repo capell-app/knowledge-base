@@ -17,5 +17,6 @@ final class RecordKnowledgeBaseArticleFeedbackData extends Data
         public readonly ?string $comment = null,
         public readonly ?string $visitorIdentifier = null,
         public readonly ?string $userAgent = null,
+        public readonly ?string $visitorToken = null,
     ) {}
 }

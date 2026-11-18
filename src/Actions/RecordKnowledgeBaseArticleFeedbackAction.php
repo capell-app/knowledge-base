@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\KnowledgeBase\Actions;
 
 use Capell\KnowledgeBase\Data\RecordKnowledgeBaseArticleFeedbackData;
+use Capell\KnowledgeBase\Enums\KnowledgeBaseFeedbackModerationStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Support\KnowledgeBaseArticleFeedbackIdentity;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -28,9 +29,13 @@ final class RecordKnowledgeBaseArticleFeedbackAction
         $articleVersionId = $this->nullableIntegerModelKey(
             $data->articleVersion?->getKey() ?? $data->article->current_version_id,
         );
-        $deduplicationKey = $visitorHash === null
+        // Each browser keeps its own vote; the network address only identifies visitors without one.
+        $visitorIdentityHash = KnowledgeBaseArticleFeedbackIdentity::isValidVisitorToken($data->visitorToken)
+            ? KnowledgeBaseArticleFeedbackIdentity::nullableHash('visitor:' . $data->visitorToken)
+            : $visitorHash;
+        $deduplicationKey = $visitorIdentityHash === null
             ? null
-            : KnowledgeBaseArticleFeedbackIdentity::deduplicationKey($articleId, $articleVersionId, $visitorHash);
+            : KnowledgeBaseArticleFeedbackIdentity::deduplicationKey($articleId, $articleVersionId, $visitorIdentityHash);
 
         if ($deduplicationKey === null) {
             return $this->storeFeedback(new KnowledgeBaseArticleFeedback, $data, $articleId, $visitorHash, $articleVersionId, null);
@@ -41,7 +46,17 @@ final class RecordKnowledgeBaseArticleFeedbackAction
                 $feedback = KnowledgeBaseArticleFeedback::query()
                     ->where('deduplication_key', $deduplicationKey)
                     ->lockForUpdate()
-                    ->first() ?? new KnowledgeBaseArticleFeedback;
+                    ->first();
+
+                if (! $feedback instanceof KnowledgeBaseArticleFeedback) {
+                    $saturated = $this->addressFeedbackAtCapacity($articleId, $articleVersionId, $visitorHash);
+
+                    if ($saturated instanceof KnowledgeBaseArticleFeedback) {
+                        return $saturated;
+                    }
+
+                    $feedback = new KnowledgeBaseArticleFeedback;
+                }
 
                 return $this->storeFeedback($feedback, $data, $articleId, $visitorHash, $articleVersionId, $deduplicationKey);
             }, attempts: 5);
@@ -71,6 +86,35 @@ final class RecordKnowledgeBaseArticleFeedbackAction
         }
     }
 
+    /**
+     * Returns the latest feedback from this address when it already holds the configured number
+     * of distinct visitors for the article version, so a new identity cannot add another vote.
+     */
+    private function addressFeedbackAtCapacity(int $articleId, ?int $articleVersionId, ?string $visitorHash): ?KnowledgeBaseArticleFeedback
+    {
+        if ($visitorHash === null) {
+            return null;
+        }
+
+        $configured = config('capell-knowledge-base.feedback.max_visitors_per_address', 25);
+        $capacity = is_numeric($configured) ? max(1, (int) $configured) : 25;
+
+        $query = KnowledgeBaseArticleFeedback::query()
+            ->where('article_id', $articleId)
+            ->where('visitor_hash', $visitorHash)
+            ->when(
+                $articleVersionId === null,
+                fn ($query) => $query->whereNull('article_version_id'),
+                fn ($query) => $query->where('article_version_id', $articleVersionId),
+            );
+
+        if ($query->clone()->count() < $capacity) {
+            return null;
+        }
+
+        return $query->latest('submitted_at')->latest('id')->first();
+    }
+
     private function storeFeedback(
         KnowledgeBaseArticleFeedback $feedback,
         RecordKnowledgeBaseArticleFeedbackData $data,
@@ -89,6 +133,13 @@ final class RecordKnowledgeBaseArticleFeedbackAction
             'submitted_at' => now(),
             'deduplication_key' => $deduplicationKey,
         ]);
+
+        if (! $feedback->exists || $feedback->isDirty(['helpful', 'comment'])) {
+            $feedback->forceFill([
+                'moderation_status' => KnowledgeBaseFeedbackModerationStatus::Pending,
+                'moderated_at' => null,
+            ]);
+        }
 
         $feedback->save();
 

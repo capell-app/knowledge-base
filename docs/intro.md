@@ -1,0 +1,5 @@
+A help centre at its own /docs address holds your answers to the questions customers keep asking, grouped into collections that visitors browse. Every site on the install shows the same help centre. Each article ends with a Helpful or Not helpful button and a box for a comment.
+
+Only Super Admins can write articles, not editors limited to one site. In the admin they write an article in a plain box that accepts HTML, choose a collection and set its status to Published. Until then it stays a draft and visitors get a not found page. Collections can sit inside other collections, and you put them in the order you want. Every save keeps the earlier wording. Related articles can be shown below each article.
+
+Published articles also go into a plain text list at /docs/llms.txt for AI assistants, and you can leave an article out of it. After someone has voted, the article shows the share who found it helpful. Each article's Feedback tab shows the comments, and a vote you reject stops counting towards its totals. Your article list has a column for the helpful rate.

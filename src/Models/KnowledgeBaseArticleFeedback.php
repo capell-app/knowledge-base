@@ -6,6 +6,7 @@ namespace Capell\KnowledgeBase\Models;
 
 use Capell\Core\Concerns\HasCapellTable;
 use Capell\KnowledgeBase\Database\Factories\KnowledgeBaseArticleFeedbackFactory;
+use Capell\KnowledgeBase\Enums\KnowledgeBaseFeedbackModerationStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +22,8 @@ use Override;
  * @property string|null $visitor_hash
  * @property string|null $deduplication_key
  * @property string|null $user_agent_hash
+ * @property KnowledgeBaseFeedbackModerationStatus $moderation_status
+ * @property CarbonImmutable|null $moderated_at
  * @property CarbonImmutable $submitted_at
  *
  * @method static KnowledgeBaseArticleFeedbackFactory factory($count = null, $state = [])
@@ -72,6 +75,8 @@ final class KnowledgeBaseArticleFeedback extends Model
     {
         return [
             'helpful' => 'bool',
+            'moderation_status' => KnowledgeBaseFeedbackModerationStatus::class,
+            'moderated_at' => 'immutable_datetime',
             'submitted_at' => 'immutable_datetime',
         ];
     }

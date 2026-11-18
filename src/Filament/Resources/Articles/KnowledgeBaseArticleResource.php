@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Capell\KnowledgeBase\Filament\Resources\Articles;
 
 use BackedEnum;
+use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Facades\CapellCore;
 use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseArticleAvailabilityAction;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
+use Capell\KnowledgeBase\Enums\KnowledgeBaseFeedbackModerationStatus;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\CreateKnowledgeBaseArticle;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\EditKnowledgeBaseArticle;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\ListKnowledgeBaseArticles;
+use Capell\KnowledgeBase\Filament\Resources\Articles\RelationManagers\ArticleFeedbackRelationManager;
 use Capell\KnowledgeBase\Filament\Resources\Articles\RelationManagers\ArticleVersionsRelationManager;
 use Capell\KnowledgeBase\Filament\Resources\Articles\RelationManagers\RelatedArticlesRelationManager;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
@@ -119,8 +122,10 @@ final class KnowledgeBaseArticleResource extends Resource
     {
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['collection', 'currentVersion'])->withCount([
-                'feedback',
-                'feedback as helpful_feedback_count' => fn (Builder $feedbackQuery): Builder => $feedbackQuery->where('helpful', true),
+                'feedback' => fn (Builder $feedbackQuery): Builder => $feedbackQuery->where('moderation_status', '!=', KnowledgeBaseFeedbackModerationStatus::Rejected),
+                'feedback as helpful_feedback_count' => fn (Builder $feedbackQuery): Builder => $feedbackQuery
+                    ->where('moderation_status', '!=', KnowledgeBaseFeedbackModerationStatus::Rejected)
+                    ->where('helpful', true),
             ]))
             ->columns([
                 TextColumn::make('title')
@@ -178,9 +183,9 @@ final class KnowledgeBaseArticleResource extends Resource
     }
 
     #[Override]
-    public static function getNavigationGroup(): ?string
+    public static function getNavigationGroup(): NavigationGroupEnum
     {
-        return __('capell-knowledge-base::generic.admin.navigation_group');
+        return NavigationGroupEnum::Website;
     }
 
     #[Override]
@@ -223,6 +228,7 @@ final class KnowledgeBaseArticleResource extends Resource
         return [
             ArticleVersionsRelationManager::class,
             RelatedArticlesRelationManager::class,
+            ArticleFeedbackRelationManager::class,
         ];
     }
 

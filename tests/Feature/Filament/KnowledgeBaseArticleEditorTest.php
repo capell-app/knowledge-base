@@ -5,11 +5,14 @@ declare(strict_types=1);
 use Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction;
 use Capell\KnowledgeBase\Actions\SeedKnowledgeBaseScreenshotFixtureAction;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
+use Capell\KnowledgeBase\Enums\KnowledgeBaseFeedbackModerationStatus;
 use Capell\KnowledgeBase\Filament\Resources\Articles\KnowledgeBaseArticleResource;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\EditKnowledgeBaseArticle;
+use Capell\KnowledgeBase\Filament\Resources\Articles\RelationManagers\ArticleFeedbackRelationManager;
 use Capell\KnowledgeBase\Filament\Resources\Articles\RelationManagers\ArticleVersionsRelationManager;
 use Capell\KnowledgeBase\Filament\Resources\Collections\KnowledgeBaseCollectionResource;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
+use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Tests\Support\KnowledgeBaseArticleEditorTestCase;
@@ -158,4 +161,32 @@ it('explains inherited visibility and offers only the real eligible public desti
     $this->actingAs($user);
     $page = new EditKnowledgeBaseArticle;
     expect(fn () => $page->mount($article->id))->toThrow(ModelNotFoundException::class);
+});
+
+it('reviews private comments through the article feedback table and filters the queue', function (): void {
+    $article = knowledgeBaseEditorArticle($this);
+    $feedback = KnowledgeBaseArticleFeedback::factory()->for($article, 'article')->create(['comment' => '<script>privateFeedback()</script>']);
+    $foreignFeedback = KnowledgeBaseArticleFeedback::factory()->create();
+
+    $manager = Livewire::test(ArticleFeedbackRelationManager::class, ['ownerRecord' => $article, 'pageClass' => EditKnowledgeBaseArticle::class])
+        ->loadTable()
+        ->assertCanSeeTableRecords([$feedback])
+        ->assertCanNotSeeTableRecords([$foreignFeedback])
+        ->assertSee('&lt;script&gt;privateFeedback()&lt;/script&gt;', false)
+        ->assertDontSee('<script>privateFeedback()</script>', false)
+        ->callTableAction('reject_feedback', $feedback)
+        ->assertHasNoTableActionErrors();
+
+    expect($feedback->refresh()->moderation_status)->toBe(KnowledgeBaseFeedbackModerationStatus::Rejected);
+    $manager->filterTable('moderation_status', 'pending')->assertCanNotSeeTableRecords([$feedback]);
+    $manager->filterTable('moderation_status', 'rejected')->assertCanSeeTableRecords([$feedback]);
+    $manager->callTableAction('approve_feedback', $feedback)->assertHasNoTableActionErrors();
+
+    expect($feedback->refresh()->moderation_status)->toBe(KnowledgeBaseFeedbackModerationStatus::Approved);
+
+    auth()->logout();
+    $this->get('/docs/product-guides/editing-a-published-page')->assertOk()
+        ->assertDontSee('privateFeedback()', false)
+        ->assertDontSee('moderation_status', false)
+        ->assertDontSee('moderated_at', false);
 });

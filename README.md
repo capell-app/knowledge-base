@@ -2,28 +2,26 @@
 
 <!-- prettier-ignore-start -->
 
-## What It Does
+A help centre at its own /docs address holds your answers to the questions customers keep asking, grouped into collections that visitors browse. Every site on the install shows the same help centre. Each article ends with a Helpful or Not helpful button and a box for a comment.
 
-Knowledge Base adds help collections, versioned articles, related content, reader feedback, and public documentation routes.
+Only Super Admins can write articles, not editors limited to one site. In the admin they write an article in a plain box that accepts HTML, choose a collection and set its status to Published. Until then it stays a draft and visitors get a not found page. Collections can sit inside other collections, and you put them in the order you want. Every save keeps the earlier wording. Related articles can be shown below each article.
+
+Published articles also go into a plain text list at /docs/llms.txt for AI assistants, and you can leave an article out of it. After someone has voted, the article shows the share who found it helpful. Each article's Feedback tab shows the comments, and a vote you reject stops counting towards its totals. Your article list has a column for the helpful rate.
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/extensions/knowledge-base).
 - **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/extensions/knowledge-base).
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.66`, `capell-app/core ^1.0.76`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.2`, `filament/filament ^5.7.6`, `filament/support ^5.7.6`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`, `symfony/html-sanitizer ^7.0 || ^8.0`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.66`, `capell-app/core ^1.0.76`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.2`, `filament/filament ^5.7.6`, `filament/support ^5.7.6`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`.
 - **Install:** `composer require capell-app/knowledge-base`.
-
-Editors manage collections and articles in admin, while visitors browse and search published help content under the public knowledge-base path.
-
-## Who It Is For
-
-**For developers:** Actions build sanitized public article data, navigation, search documents, and AI-readable output from the same article records.
-
-**For teams:** Support teams can publish and revise a self-service help centre, then use article feedback to identify content that needs attention.
 
 ## Quick Start
 
 1. Install the package: `composer require capell-app/knowledge-base`.
 2. See it working: run `php artisan capell:knowledge-base-demo`.
 3. Open the package admin surface at `/admin/knowledge-base/articles/knowledge-base-articles` and confirm Knowledge Base is available.
+
+## For Developers
+
+Actions build sanitized public article data, navigation, search documents, and AI-readable output from the same article records.
 
 ## Configure
 
@@ -94,6 +92,6 @@ Read [CHANGELOG.md](CHANGELOG.md) before upgrading.
 - [Capell content language plan](../../docs/CONTENT_LANGUAGE_PLAN.md)
 - [Capell documentation design system](../../docs/DESIGN_SYSTEM.md)
 - [Capell and package ERD notes](../../docs/erd/capell-and-package-erds.md)
-- Related packages: [Discovery Core](../discovery-foundation/README.md), [Search](../search/README.md), [SEO Suite](../seo-suite/README.md), [Site Discovery](../site-discovery/README.md).
+- Related packages: [Discovery Foundation](../discovery-foundation/README.md), [Search](../search/README.md), [SEO Checks](../seo-suite/README.md), [Site Discovery](../site-discovery/README.md).
 
 <!-- prettier-ignore-end -->

@@ -236,7 +236,7 @@ it('updates repeat public article feedback instead of stuffing duplicate votes',
         status: KnowledgeBaseArticleStatus::Published,
     ));
 
-    $this
+    $first = $this
         ->from('/docs/getting-started/install-capell')
         ->post('/docs/getting-started/install-capell/feedback', [
             'helpful' => '0',
@@ -244,7 +244,12 @@ it('updates repeat public article feedback instead of stuffing duplicate votes',
         ])
         ->assertRedirect('/docs/getting-started/install-capell');
 
+    $token = $first->getCookie('capell_kb_feedback_visitor')?->getValue();
+    expect($token)->toBeString();
+    throw_unless(is_string($token), LogicException::class, 'Expected the visitor cookie.');
+
     $this
+        ->withCookie('capell_kb_feedback_visitor', $token)
         ->from('/docs/getting-started/install-capell')
         ->post('/docs/getting-started/install-capell/feedback', [
             'helpful' => '1',

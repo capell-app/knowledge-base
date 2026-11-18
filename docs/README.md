@@ -6,7 +6,7 @@ The package owns the content models, admin resources, public docs routes, feedba
 
 ## Guides
 
-- [Admin Guide](admin-guide.md): create collections, write and publish articles, organize the public knowledge base, and troubleshoot common editor issues.
+- [Admin Guide](admin-guide.md): create collections, write and publish articles, organise the public knowledge base, and troubleshoot common editor issues.
 - [Overview](overview.md): package boundary, runtime surfaces, and implementation notes.
 
 ## Demo
