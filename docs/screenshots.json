@@ -1,7 +1,8 @@
 {
     "package": "knowledge-base",
     "composerName": "capell-app/knowledge-base",
-    "generatedFor": "deployment-screenshot-runner",
+    "generatedFor": "shared-capell-screenshot-runner",
+    "provenancePolicy": "runner-only-v1",
     "requiresInstalledPackage": true,
     "demoParams": ["sites", "languages", "force"],
     "outputDirectory": "packages/knowledge-base/docs/screenshots",

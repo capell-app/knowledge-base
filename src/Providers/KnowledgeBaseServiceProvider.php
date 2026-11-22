@@ -164,7 +164,7 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
 
     private function registerSearchableSource(): self
     {
-        if (! class_exists(SearchableSourceRegistry::class) || ! class_exists(SearchableSourceData::class)) {
+        if (! CapellCore::isPackageAvailable('capell-app/search')) {
             return $this;
         }
 

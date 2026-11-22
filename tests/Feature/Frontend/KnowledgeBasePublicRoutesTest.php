@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Capell\Frontend\Contracts\FrontendResourceContributor;
-use Capell\Frontend\Data\Assets\FrontendResourceContributionData;
-use Capell\Frontend\Data\Assets\FrontendResourceData;
+use Capell\Core\Contracts\Rendering\FrontendResourceContributor;
+use Capell\Core\Data\Rendering\Assets\FrontendResourceContributionData;
+use Capell\Core\Data\Rendering\Assets\FrontendResourceData;
+use Capell\Core\Data\Rendering\FrontendResourceContextData;
 use Capell\Frontend\Data\Assets\PublicResourceSourceData;
-use Capell\Frontend\Data\FrontendResourceContextData;
 use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleAction;
 use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseCollectionAction;
 use Capell\KnowledgeBase\Actions\FindPublicKnowledgeBaseArticleAction;

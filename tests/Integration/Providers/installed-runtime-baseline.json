@@ -4,12 +4,12 @@
     "scenarios": {
         "default": {
             "source": {
-                "ref": "origin/main",
-                "commit": "a6931e60ff901ee9a0ff072979ce1cdaf7771066",
+                "ref": "HEAD",
+                "commit": "6191a1c9756a59a9efc540eed44d79e12df37c3d",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "77a262427145fc05d8ffe465e9f03ef0f2b66d10a2ca635e774f34da5b910a5f",
                     "Providers/ConsoleServiceProvider.php": "027cec84926424ae459cc880821c466e2a9ab100ae786a270bdefbfd7dc3fd5f",
-                    "Providers/KnowledgeBaseServiceProvider.php": "6b9ded459c2d0775c31f4d2c1a9c3d1ab2be3e980eacf1bb8e072b1a782a853a",
+                    "Providers/KnowledgeBaseServiceProvider.php": "1ff25e80f46244eb7c838f4e48de7b65810f2621c292bcddb38c29cc191742b0",
                     "Providers/MigrationMetadataServiceProvider.php": "1fb84289578af2659c120f5e4fe697ca2de6a3ec49d3259d9bbaea8db6c424d2"
                 },
                 "configure": null
@@ -198,7 +198,7 @@
                         "cache-dependency",
                         "cache-dependency:Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle",
                         "Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle",
-                        "Capell\\Frontend\\Support\\Cache\\CacheInvalidationRegistry",
+                        "Capell\\Core\\Support\\Cache\\CacheDependencyRegistry",
                         "frontend",
                         "context"
                     ],
@@ -206,7 +206,7 @@
                         "cache-dependency",
                         "cache-dependency:Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleVersion",
                         "Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleVersion",
-                        "Capell\\Frontend\\Support\\Cache\\CacheInvalidationRegistry",
+                        "Capell\\Core\\Support\\Cache\\CacheDependencyRegistry",
                         "frontend",
                         "context"
                     ],
@@ -214,7 +214,7 @@
                         "cache-dependency",
                         "cache-dependency:Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection",
                         "Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection",
-                        "Capell\\Frontend\\Support\\Cache\\CacheInvalidationRegistry",
+                        "Capell\\Core\\Support\\Cache\\CacheDependencyRegistry",
                         "frontend",
                         "context"
                     ],
@@ -222,7 +222,7 @@
                         "cache-dependency",
                         "cache-dependency:Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleFeedback",
                         "Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleFeedback",
-                        "Capell\\Frontend\\Support\\Cache\\CacheInvalidationRegistry",
+                        "Capell\\Core\\Support\\Cache\\CacheDependencyRegistry",
                         "frontend",
                         "context"
                     ],
@@ -337,6 +337,22 @@
                             }
                         }
                     },
+                    "Capell\\Core\\Support\\Cache\\CacheDependencyRegistry": {
+                        "items": {
+                            "Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle": [
+                                "knowledge-base-*"
+                            ],
+                            "Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleFeedback": [
+                                "knowledge-base-*"
+                            ],
+                            "Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleVersion": [
+                                "knowledge-base-*"
+                            ],
+                            "Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection": [
+                                "knowledge-base-*"
+                            ]
+                        }
+                    },
                     "Capell\\Core\\Support\\CapellCoreManager": {
                         "models": {
                             "KnowledgeBaseArticle": "Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle",
@@ -375,22 +391,6 @@
                                         ]
                                     }
                                 }
-                            ]
-                        }
-                    },
-                    "Capell\\Frontend\\Support\\Cache\\CacheInvalidationDependencyRegistry": {
-                        "modelDependencies": {
-                            "Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle": [
-                                "knowledge-base-*"
-                            ],
-                            "Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleFeedback": [
-                                "knowledge-base-*"
-                            ],
-                            "Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleVersion": [
-                                "knowledge-base-*"
-                            ],
-                            "Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection": [
-                                "knowledge-base-*"
                             ]
                         }
                     }

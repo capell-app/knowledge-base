@@ -14,6 +14,7 @@ use Capell\DiscoveryFoundation\Providers\DiscoveryFoundationServiceProvider;
 use Capell\Frontend\Providers\FrontendServiceProvider;
 use Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider;
 use Capell\Tests\Support\Concerns\IsolatesTestbenchPaths;
+use Capell\Tests\Support\Concerns\RecordsInstalledPackageLifecycles;
 use Filament\FilamentServiceProvider;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Application;
@@ -28,6 +29,7 @@ use Spatie\LaravelData\LaravelDataServiceProvider;
 abstract class KnowledgeBaseTestCase extends TestCase
 {
     use IsolatesTestbenchPaths;
+    use RecordsInstalledPackageLifecycles;
     use RefreshDatabase;
 
     /**
