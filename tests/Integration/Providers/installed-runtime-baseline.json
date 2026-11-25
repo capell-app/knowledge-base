@@ -5,11 +5,11 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "6191a1c9756a59a9efc540eed44d79e12df37c3d",
+                "commit": "ac9cd8d8dd3882bd034db7b18b54741482847e94",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "77a262427145fc05d8ffe465e9f03ef0f2b66d10a2ca635e774f34da5b910a5f",
                     "Providers/ConsoleServiceProvider.php": "027cec84926424ae459cc880821c466e2a9ab100ae786a270bdefbfd7dc3fd5f",
-                    "Providers/KnowledgeBaseServiceProvider.php": "1ff25e80f46244eb7c838f4e48de7b65810f2621c292bcddb38c29cc191742b0",
+                    "Providers/KnowledgeBaseServiceProvider.php": "c80c81aad6e0019b0277c359027c0f290519dce28fafbaa2aa207b0dcb28718a",
                     "Providers/MigrationMetadataServiceProvider.php": "1fb84289578af2659c120f5e4fe697ca2de6a3ec49d3259d9bbaea8db6c424d2"
                 },
                 "configure": null
@@ -401,11 +401,13 @@
                         "docs",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\Frontend\\Http\\Middleware\\SecurityResponseHeaders",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendDomains",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendPaths",
                             "frontend.language_detect",
                             "web",
                             "frontend.maintenance",
+                            "Capell\\Frontend\\Http\\Middleware\\RefuseLivewireUpdatesWhileUnavailable",
                             "workspace.context",
                             "frontend.resolve",
                             "frontend.anonymous_cacheable_render"
@@ -423,11 +425,13 @@
                         "docs/llms.txt",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\Frontend\\Http\\Middleware\\SecurityResponseHeaders",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendDomains",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendPaths",
                             "frontend.language_detect",
                             "web",
                             "frontend.maintenance",
+                            "Capell\\Frontend\\Http\\Middleware\\RefuseLivewireUpdatesWhileUnavailable",
                             "workspace.context",
                             "frontend.resolve",
                             "frontend.anonymous_cacheable_render"
@@ -445,11 +449,13 @@
                         "docs/{collectionSlug}/{articleSlug}",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\Frontend\\Http\\Middleware\\SecurityResponseHeaders",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendDomains",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendPaths",
                             "frontend.language_detect",
                             "web",
                             "frontend.maintenance",
+                            "Capell\\Frontend\\Http\\Middleware\\RefuseLivewireUpdatesWhileUnavailable",
                             "workspace.context",
                             "frontend.resolve",
                             "frontend.anonymous_cacheable_render"
@@ -470,11 +476,13 @@
                         "docs/{collectionSlug}/{articleSlug}/feedback",
                         ["POST"],
                         [
+                            "Capell\\Frontend\\Http\\Middleware\\SecurityResponseHeaders",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendDomains",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendPaths",
                             "frontend.language_detect",
                             "web",
                             "frontend.maintenance",
+                            "Capell\\Frontend\\Http\\Middleware\\RefuseLivewireUpdatesWhileUnavailable",
                             "workspace.context",
                             "frontend.resolve",
                             "frontend.anonymous_cacheable_render",

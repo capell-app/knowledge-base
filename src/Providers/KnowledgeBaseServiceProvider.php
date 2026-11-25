@@ -12,6 +12,7 @@ use Capell\Core\Support\TableName;
 use Capell\DiscoveryFoundation\Contracts\PublicUrlContributor;
 use Capell\Frontend\Support\Cache\CacheInvalidationRegistry;
 use Capell\KnowledgeBase\Actions\ForgetKnowledgeBaseArticleFeedbackSummaryAction;
+use Capell\KnowledgeBase\Bridges\KnowledgeBaseSearchBridge;
 use Capell\KnowledgeBase\Console\Commands\DemoCommand;
 use Capell\KnowledgeBase\Console\Commands\PruneKnowledgeBaseHistoryCommand;
 use Capell\KnowledgeBase\Console\Commands\SeedKnowledgeBaseScreenshotFixtureCommand;
@@ -21,8 +22,6 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Models\KnowledgeBaseRelatedArticle;
 use Capell\KnowledgeBase\Support\PublicUrls\KnowledgeBasePublicUrlContributor;
-use Capell\Search\Data\SearchableSourceData;
-use Capell\Search\Support\SearchableSourceRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Routing\Router;
 use Override;
@@ -168,20 +167,8 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
             return $this;
         }
 
-        $registerSource = function (SearchableSourceRegistry $registry): void {
-            $registry->register(new SearchableSourceData(
-                key: 'knowledge-base',
-                label: __('capell-knowledge-base::generic.search.source_label'),
-                modelClass: KnowledgeBaseArticle::class,
-                type: 'knowledge-base',
-                enabledSettingKey: 'sources.knowledge-base.enabled',
-                enabledByDefault: true,
-                weight: $this->configFloat('capell-knowledge-base.default_search_weight', 50.0),
-            ));
-        };
-
-        $this->app->booted(function () use ($registerSource): void {
-            $this->callAfterResolving(SearchableSourceRegistry::class, $registerSource);
+        $this->app->booted(function (): void {
+            KnowledgeBaseSearchBridge::register($this->app, $this->configFloat('capell-knowledge-base.default_search_weight', 50.0));
         });
 
         return $this;
