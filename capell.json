@@ -6,6 +6,7 @@
     "kind": "package",
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
+    "launchStatus": "preview",
     "description": "A help centre at /docs with articles in collections, saved earlier wordings, and a Helpful or Not helpful vote on each article.",
     "product": {
         "group": "Capell Engagement & CRM",
