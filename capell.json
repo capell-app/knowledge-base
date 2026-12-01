@@ -44,17 +44,13 @@
     "contributes": [
         {
             "type": "admin-resource",
-            "key": "resource:KnowledgeBaseCollection:default",
             "class": "Capell\\KnowledgeBase\\Manifest\\KnowledgeBaseCollectionResourceContribution",
-            "resourceClass": "Capell\\KnowledgeBase\\Filament\\Resources\\Collections\\KnowledgeBaseCollectionResource",
-            "group": "KnowledgeBaseCollection"
+            "resourceClass": "Capell\\KnowledgeBase\\Filament\\Resources\\Collections\\KnowledgeBaseCollectionResource"
         },
         {
             "type": "admin-resource",
-            "key": "resource:KnowledgeBaseArticle:default",
             "class": "Capell\\KnowledgeBase\\Manifest\\KnowledgeBaseArticleResourceContribution",
-            "resourceClass": "Capell\\KnowledgeBase\\Filament\\Resources\\Articles\\KnowledgeBaseArticleResource",
-            "group": "KnowledgeBaseArticle"
+            "resourceClass": "Capell\\KnowledgeBase\\Filament\\Resources\\Articles\\KnowledgeBaseArticleResource"
         },
         {
             "type": "model",
@@ -274,16 +270,6 @@
             {
                 "type": "admin-resource",
                 "key": "resource:Collections:default",
-                "providerBucket": "admin"
-            },
-            {
-                "type": "admin-resource",
-                "key": "resource:KnowledgeBaseArticle:default",
-                "providerBucket": "admin"
-            },
-            {
-                "type": "admin-resource",
-                "key": "resource:KnowledgeBaseCollection:default",
                 "providerBucket": "admin"
             }
         ]

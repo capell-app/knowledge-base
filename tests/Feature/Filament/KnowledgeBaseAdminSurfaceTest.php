@@ -145,17 +145,13 @@ it('declares admin providers, resources, and owned tables in the manifest', func
         ])
         ->and($manifest['contributes'])->toContain([
             'type' => 'admin-resource',
-            'key' => 'resource:KnowledgeBaseCollection:default',
             'class' => KnowledgeBaseCollectionResourceContribution::class,
             'resourceClass' => KnowledgeBaseCollectionResource::class,
-            'group' => 'KnowledgeBaseCollection',
         ])
         ->and($manifest['contributes'])->toContain([
             'type' => 'admin-resource',
-            'key' => 'resource:KnowledgeBaseArticle:default',
             'class' => KnowledgeBaseArticleResourceContribution::class,
             'resourceClass' => KnowledgeBaseArticleResource::class,
-            'group' => 'KnowledgeBaseArticle',
         ])
         ->and($manifest['contributes'])->toContain([
             'type' => 'model',

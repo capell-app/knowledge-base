@@ -18,6 +18,7 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Tests\Support\KnowledgeBaseArticleEditorTestCase;
 use Capell\Tests\Fixtures\Models\User;
 use Capell\Tests\Packages\PackagesTestCase;
+use Capell\Tests\Support\Filament\RegisteredPanel;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Component;
@@ -98,7 +99,7 @@ function knowledgeBaseEditorArticle(PackagesTestCase $test): KnowledgeBaseArticl
     $user->assignRole(Role::findOrCreate('super_admin', 'web'));
 
     $test->actingAs($user);
-    $panel = Filament::getPanel('admin');
+    $panel = RegisteredPanel::get('admin');
     $panel->resources([KnowledgeBaseArticleResource::class]);
     Filament::setCurrentPanel($panel);
     Route::name('filament.admin.')->prefix($panel->getPath())->group(static function () use ($panel): void {
@@ -124,7 +125,7 @@ it('explains inherited visibility and offers only the real eligible public desti
     throw_unless($collection instanceof KnowledgeBaseCollection, RuntimeException::class);
     $collection->update(['is_public' => false]);
     $resource = KnowledgeBaseCollectionResource::class;
-    $panel = Filament::getPanel('admin');
+    $panel = RegisteredPanel::get('admin');
     $panel->resources([$resource, KnowledgeBaseArticleResource::class]);
     Route::name('filament.admin.')->prefix($panel->getPath())->group(static function () use ($panel, $resource): void {
         $resource::registerRoutes($panel);
