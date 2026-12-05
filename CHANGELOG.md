@@ -4,6 +4,7 @@ All notable changes to `capell-app/knowledge-base` will be documented in this fi
 
 ## Unreleased
 
+- A Knowledge Base page on a host whose site cannot be loaded, such as a site with no translation for the domain's language, now renders its standalone page and reports the fault. It used to fail the request with a server error.
 - Public routes now revalidate on every request through the shared public-read projection headers instead of a five-minute shared-cache lifetime, so restricted content cannot persist in shared caches.
 - Added `capell:knowledge-base-demo` to seed public collections, articles, a related link, and sample feedback for demos and screenshot fixtures.
 - Registered Knowledge Base as an optional Capell Search source with public-safe article search payloads.

@@ -7,6 +7,7 @@ namespace Capell\KnowledgeBase\Actions;
 use Capell\Core\Data\Rendering\FrontendResourceContextData;
 use Capell\Core\Data\Rendering\FrontendRuntimeManifestData;
 use Capell\Core\Enums\Rendering\RenderingStrategyEnum;
+use Capell\Core\Exceptions\SiteDomainNotFoundException;
 use Capell\Core\Exceptions\UrlSiteDomainNotFoundException;
 use Capell\Core\Models\Layout;
 use Capell\Core\Models\Site;
@@ -20,6 +21,7 @@ use Capell\Frontend\Support\Loader\SiteResolver;
 use Illuminate\Http\Request;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
+use Throwable;
 
 final class BuildKnowledgeBaseFrontendResourcesAction
 {
@@ -41,8 +43,15 @@ final class BuildKnowledgeBaseFrontendResourcesAction
         if ($sites->isNotEmpty()) {
             try {
                 [$site, $language] = SiteResolver::resolve($request->fullUrl(), $sites);
-            } catch (UrlSiteDomainNotFoundException) {
+            } catch (SiteDomainNotFoundException|UrlSiteDomainNotFoundException) {
                 // Standalone routes also work on hosts without a CMS site.
+                $site = null;
+            } catch (Throwable $throwable) {
+                // A site that cannot be loaded, such as one with no translation for the domain's
+                // language, is a configuration fault to fix. The standalone page still renders
+                // without a site's theme.
+                report($throwable);
+
                 $site = null;
             }
         }
