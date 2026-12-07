@@ -54,7 +54,7 @@ return new class extends Migration
                 $table->string('title');
                 $table->text('summary')->nullable();
                 $table->mediumText('body');
-                $table->nullableMorphs('author');
+                $table->nullableMorphs('author', TableName::index('knowledge_base_article_versions', ['author_type', 'author_id'], 'index'));
                 $table->timestamp('published_at')->nullable()->index();
                 $table->timestamps();
 
@@ -66,7 +66,7 @@ return new class extends Migration
             Schema::create(TableName::resolve('knowledge_base_article_feedback'), function (Blueprint $table): void {
                 $table->id();
                 $table->foreignId('article_id')->constrained(TableName::resolve('knowledge_base_articles'))->cascadeOnDelete();
-                $table->foreignId('article_version_id')->nullable()->constrained(TableName::resolve('knowledge_base_article_versions'))->nullOnDelete();
+                $table->foreignId('article_version_id')->nullable()->constrained(TableName::resolve('knowledge_base_article_versions'), indexName: TableName::index('knowledge_base_article_feedback', 'article_version_id', 'foreign'))->nullOnDelete();
                 $table->boolean('helpful')->index();
                 $table->text('comment')->nullable();
                 $table->string('visitor_hash', 64)->nullable()->index();
@@ -82,7 +82,7 @@ return new class extends Migration
             Schema::create(TableName::resolve('knowledge_base_related_articles'), function (Blueprint $table): void {
                 $table->id();
                 $table->foreignId('article_id')->constrained(TableName::resolve('knowledge_base_articles'))->cascadeOnDelete();
-                $table->foreignId('related_article_id')->constrained(TableName::resolve('knowledge_base_articles'))->cascadeOnDelete();
+                $table->foreignId('related_article_id')->constrained(TableName::resolve('knowledge_base_articles'), indexName: TableName::index('knowledge_base_related_articles', 'related_article_id', 'foreign'))->cascadeOnDelete();
                 $table->string('relation_type')->default(KnowledgeBaseRelatedArticleType::Related->value)->index();
                 $table->unsignedInteger('sort_order')->default(0)->index();
                 $table->timestamps();

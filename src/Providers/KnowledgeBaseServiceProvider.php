@@ -52,6 +52,7 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
                 '2026_07_10_000001_add_feedback_deduplication_key',
                 '2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base',
                 '2026_11_14_000001_add_knowledge_base_feedback_moderation',
+                '2026_12_06_000001_shorten_prefixed_knowledge_base_index_names',
             ]);
     }
 

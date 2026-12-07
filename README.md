@@ -10,7 +10,7 @@ Published articles also go into a plain text list at /docs/llms.txt for AI assis
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/knowledge-base).
 - **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/knowledge-base).
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.83`, `capell-app/core ^1.0.79`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.79`, `filament/filament ^5.12.1`, `filament/support ^5.12.1`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.83`, `capell-app/core ^1.0.87`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.79`, `filament/filament ^5.12.1`, `filament/support ^5.12.1`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`.
 - **Install:** `composer require capell-app/knowledge-base`.
 
 ## Quick Start
@@ -30,7 +30,7 @@ Actions build sanitized public article data, navigation, search documents, and A
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.83`, `capell-app/core ^1.0.79`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.79`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.83`, `capell-app/core ^1.0.87`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.79`.
 - Run migrations before opening package resources or public routes.
 - Review middleware, throttling, signatures, and public-output safety in `routes/web.php` before exposing routes.
 - Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:knowledge-base:prune (daily; manifest declared)`.

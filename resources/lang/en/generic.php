@@ -43,6 +43,9 @@ Review: checked links and mobile layout.</code></pre><p>Find more publishing adv
             'save_collection' => 'Save collection',
             'update_relation' => 'Update relation',
         ],
+        'tabs' => [
+            'all' => 'All',
+        ],
         'fields' => [
             'ai_readable' => 'AI readable',
             'articles' => 'Articles',

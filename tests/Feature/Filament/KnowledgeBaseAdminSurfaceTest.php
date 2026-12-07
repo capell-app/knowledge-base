@@ -145,11 +145,13 @@ it('declares admin providers, resources, and owned tables in the manifest', func
         ])
         ->and($manifest['contributes'])->toContain([
             'type' => 'admin-resource',
+            'label' => 'Collections',
             'class' => KnowledgeBaseCollectionResourceContribution::class,
             'resourceClass' => KnowledgeBaseCollectionResource::class,
         ])
         ->and($manifest['contributes'])->toContain([
             'type' => 'admin-resource',
+            'label' => 'Articles',
             'class' => KnowledgeBaseArticleResourceContribution::class,
             'resourceClass' => KnowledgeBaseArticleResource::class,
         ])

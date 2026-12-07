@@ -42,6 +42,9 @@ Review: checked links and mobile layout.</code></pre><p>Weitere Hinweise zum Ver
             'save_collection' => 'Sammlung speichern',
             'update_relation' => 'Verknüpfung aktualisieren',
         ],
+        'tabs' => [
+            'all' => 'Alle',
+        ],
         'fields' => [
             'ai_readable' => 'KI-lesbar',
             'articles' => 'Artikel',

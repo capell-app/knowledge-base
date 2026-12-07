@@ -34,6 +34,7 @@ Knowledge Base is an **Available** Capell package in the **Capell Engagement & C
 - `packages/knowledge-base/database/migrations/2026_07_10_000001_add_feedback_deduplication_key.php`
 - `packages/knowledge-base/database/migrations/2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base.php`
 - `packages/knowledge-base/database/migrations/2026_11_14_000001_add_knowledge_base_feedback_moderation.php`
+- `packages/knowledge-base/database/migrations/2026_12_06_000001_shorten_prefixed_knowledge_base_index_names.php`
 
 ### Models
 
@@ -171,7 +172,7 @@ Knowledge Base is an **Available** Capell package in the **Capell Engagement & C
 
 - Required tables: `knowledge_base_collections`, `knowledge_base_articles`, `knowledge_base_article_versions`, `knowledge_base_article_feedback`, `knowledge_base_related_articles`.
 - Models: `KnowledgeBaseArticle`, `KnowledgeBaseArticleFeedback`, `KnowledgeBaseArticleVersion`, `KnowledgeBaseCollection`, `KnowledgeBaseRelatedArticle`.
-- Migration files: `2026_05_31_000001_create_knowledge_base_tables.php`, `2026_07_10_000001_add_feedback_deduplication_key.php`, `2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base.php`, `2026_11_14_000001_add_knowledge_base_feedback_moderation.php`.
+- Migration files: `2026_05_31_000001_create_knowledge_base_tables.php`, `2026_07_10_000001_add_feedback_deduplication_key.php`, `2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base.php`, `2026_11_14_000001_add_knowledge_base_feedback_moderation.php`, `2026_12_06_000001_shorten_prefixed_knowledge_base_index_names.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
 - Deletion/retention behaviour: migrations declare cascade-on-delete relationships and null-on-delete relationships; retention is scheduled through `capell:knowledge-base:prune` (daily; declared in the manifest).
 
