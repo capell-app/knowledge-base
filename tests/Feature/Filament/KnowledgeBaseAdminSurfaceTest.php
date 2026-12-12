@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Core\Contracts\Extensions\RegistersExtensionRoute;
 use Capell\KnowledgeBase\Actions\BuildAiReadableKnowledgeBaseOutputAction;
 use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseArticleSchemaAction;
@@ -12,6 +11,7 @@ use Capell\KnowledgeBase\Actions\SeedKnowledgeBaseDemoAction;
 use Capell\KnowledgeBase\Data\CreateKnowledgeBaseArticleData;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Enums\ResourceEnum;
+use Capell\KnowledgeBase\Filament\Clusters\KnowledgeBaseCluster;
 use Capell\KnowledgeBase\Filament\Resources\Articles\KnowledgeBaseArticleResource;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\CreateKnowledgeBaseArticle;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\EditKnowledgeBaseArticle;
@@ -78,7 +78,7 @@ it('exposes translated collection and article admin resources', function (): voi
 
     expect(KnowledgeBaseCollectionResource::getModel())->toBe(KnowledgeBaseCollection::class)
         ->and(KnowledgeBaseCollectionResource::shouldRegisterNavigation())->toBeTrue()
-        ->and(KnowledgeBaseCollectionResource::getNavigationGroup())->toBe(NavigationGroupEnum::Website)
+        ->and(KnowledgeBaseCollectionResource::getCluster())->toBe(KnowledgeBaseCluster::class)
         ->and(KnowledgeBaseCollectionResource::getNavigationLabel())->toBe('Collections')
         ->and(KnowledgeBaseCollectionResource::getModelLabel())->toBe('knowledge base collection')
         ->and(array_keys($collectionPages))->toBe(['index', 'create', 'edit'])
@@ -87,7 +87,7 @@ it('exposes translated collection and article admin resources', function (): voi
         ->and($collectionPages['edit']->getPage())->toBe(EditKnowledgeBaseCollection::class)
         ->and(KnowledgeBaseArticleResource::getModel())->toBe(KnowledgeBaseArticle::class)
         ->and(KnowledgeBaseArticleResource::shouldRegisterNavigation())->toBeTrue()
-        ->and(KnowledgeBaseArticleResource::getNavigationGroup())->toBe(NavigationGroupEnum::Website)
+        ->and(KnowledgeBaseArticleResource::getCluster())->toBe(KnowledgeBaseCluster::class)
         ->and(KnowledgeBaseArticleResource::getNavigationLabel())->toBe('Articles')
         ->and(KnowledgeBaseArticleResource::getModelLabel())->toBe('knowledge base article')
         ->and(array_keys($articlePages))->toBe(['index', 'create', 'edit'])
@@ -194,12 +194,10 @@ it('declares admin providers, resources, and owned tables in the manifest', func
             KnowledgeBaseArticleVersion::class,
         ])
         ->and($manifest['capabilities'])->toBe(['knowledge-base', 'knowledge-base-admin', 'knowledge-base-frontend'])
-        ->and($contributionTraceability['deferredContributions'] ?? [])->not->toContain(
-            'ai-discovery-output',
-            'migration',
-            'model',
-            'search-index',
-        )
+        ->and($contributionTraceability['deferredContributions'] ?? [])->not->toContain('ai-discovery-output')
+        ->not->toContain('migration')
+        ->not->toContain('model')
+        ->not->toContain('search-index')
         ->and($contributionTraceability['deferredContributions'] ?? [])->toBe([]);
 });
 

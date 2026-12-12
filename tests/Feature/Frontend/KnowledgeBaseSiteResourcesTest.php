@@ -46,7 +46,7 @@ it('selects the requested site theme resources without a CMS page', function ():
         Request::create('https://standalone.test/docs'),
     );
 
-    expect($standaloneResources->headHtml)->not->toContain('/build/help.css', '/build/support.css');
+    expect($standaloneResources->headHtml)->not->toContain('/build/help.css')->not->toContain('/build/support.css');
 });
 
 it('renders the standalone resources, and reports it, when the host site cannot be loaded', function (): void {

@@ -30,7 +30,7 @@ Review: checked links and mobile layout.</code></pre><p>Find more publishing adv
             'public' => 'Publicly available',
             'collection_public' => 'Public collection',
             'collection_private' => 'Private collection',
-            'requirements' => 'Public access requires a Published article in a Public collection. The saved availability and public destination appear after saving.',
+            'requirements' => 'Public access needs a Published article in a Public collection. Availability and the public URL appear after saving.',
         ],
 
         'actions' => [
@@ -58,8 +58,8 @@ Review: checked links and mobile layout.</code></pre><p>Find more publishing adv
             'helpful_feedback_rate' => 'Helpful rate',
             'key' => 'Key',
             'parent_collection' => 'Parent collection',
-            'parent_collection_detached' => 'This collection sits in a loop of parent collections, so visitors cannot reach it from the knowledge base index. Choose a parent outside the loop, or leave this empty to make it top level.',
-            'parent_collection_help' => 'This collection and the collections inside it cannot be chosen, because that would hide the branch from the public index.',
+            'parent_collection_detached' => 'This collection is in a loop of parents, so visitors cannot reach it. Pick a parent outside the loop, or leave empty.',
+            'parent_collection_help' => 'This collection and those inside it cannot be chosen, as that would hide the branch from the public index.',
             'public' => 'Public',
             'published_at' => 'Published at',
             'related_article' => 'Related article',

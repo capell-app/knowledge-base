@@ -46,6 +46,7 @@ Knowledge Base is an **Available** Capell package in the **Capell Engagement & C
 
 ### Filament classes
 
+- `KnowledgeBaseCluster`
 - `KnowledgeBaseArticleResource`
 - `CreateKnowledgeBaseArticle`
 - `EditKnowledgeBaseArticle`

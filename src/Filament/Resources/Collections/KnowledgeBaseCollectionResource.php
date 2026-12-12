@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Capell\KnowledgeBase\Filament\Resources\Collections;
 
 use BackedEnum;
-use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Facades\CapellCore;
 use Capell\KnowledgeBase\Actions\FindKnowledgeBaseCollectionCyclesAction;
 use Capell\KnowledgeBase\Actions\ResolveKnowledgeBaseCollectionDescendantIdsAction;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseCollectionVisibility;
+use Capell\KnowledgeBase\Filament\Clusters\KnowledgeBaseCluster;
 use Capell\KnowledgeBase\Filament\Resources\Collections\Pages\CreateKnowledgeBaseCollection;
 use Capell\KnowledgeBase\Filament\Resources\Collections\Pages\EditKnowledgeBaseCollection;
 use Capell\KnowledgeBase\Filament\Resources\Collections\Pages\ListKnowledgeBaseCollections;
@@ -32,7 +32,9 @@ use Override;
 
 final class KnowledgeBaseCollectionResource extends Resource
 {
-    protected static ?string $slug = 'knowledge-base/collections/knowledge-base-collections';
+    protected static ?string $cluster = KnowledgeBaseCluster::class;
+
+    protected static ?string $slug = 'collections/knowledge-base-collections';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
@@ -142,12 +144,6 @@ final class KnowledgeBaseCollectionResource extends Resource
     public static function getModel(): string
     {
         return KnowledgeBaseCollection::class;
-    }
-
-    #[Override]
-    public static function getNavigationGroup(): NavigationGroupEnum
-    {
-        return NavigationGroupEnum::Website;
     }
 
     #[Override]

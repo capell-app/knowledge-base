@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Capell\KnowledgeBase\Filament\Resources\Articles;
 
 use BackedEnum;
-use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Facades\CapellCore;
 use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseArticleAvailabilityAction;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseFeedbackModerationStatus;
+use Capell\KnowledgeBase\Filament\Clusters\KnowledgeBaseCluster;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\CreateKnowledgeBaseArticle;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\EditKnowledgeBaseArticle;
 use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\ListKnowledgeBaseArticles;
@@ -38,7 +38,9 @@ use Override;
 
 final class KnowledgeBaseArticleResource extends Resource
 {
-    protected static ?string $slug = 'knowledge-base/articles/knowledge-base-articles';
+    protected static ?string $cluster = KnowledgeBaseCluster::class;
+
+    protected static ?string $slug = 'articles/knowledge-base-articles';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
@@ -180,12 +182,6 @@ final class KnowledgeBaseArticleResource extends Resource
     public static function getModel(): string
     {
         return KnowledgeBaseArticle::class;
-    }
-
-    #[Override]
-    public static function getNavigationGroup(): NavigationGroupEnum
-    {
-        return NavigationGroupEnum::Website;
     }
 
     #[Override]
