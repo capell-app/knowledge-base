@@ -17,6 +17,7 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
 use Illuminate\Console\Command;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
@@ -192,8 +193,8 @@ it('records public article feedback without exposing raw visitor identifiers', f
             'helpful' => '0',
             'comment' => 'Needs more detail.',
         ])
-        ->assertRedirect('/docs/getting-started/install-capell')
-        ->assertSessionHas('knowledge_base_feedback_status');
+        ->assertRedirect('/docs/getting-started/install-capell#knowledge-base-feedback-sent')
+        ->assertSessionMissing('knowledge_base_feedback_status');
 
     $feedback = KnowledgeBaseArticleFeedback::query()->firstOrFail();
 
@@ -221,7 +222,7 @@ it('accepts cache-safe feedback forms without a CSRF token', function (): void {
         ->post('/docs/getting-started/install-capell/feedback', [
             'helpful' => '1',
         ])
-        ->assertRedirect('/docs/getting-started/install-capell');
+        ->assertRedirect('/docs/getting-started/install-capell#knowledge-base-feedback-sent');
 });
 
 it('updates repeat public article feedback instead of stuffing duplicate votes', function (): void {
@@ -242,7 +243,7 @@ it('updates repeat public article feedback instead of stuffing duplicate votes',
             'helpful' => '0',
             'comment' => 'Needs more detail.',
         ])
-        ->assertRedirect('/docs/getting-started/install-capell');
+        ->assertRedirect('/docs/getting-started/install-capell#knowledge-base-feedback-sent');
 
     $token = $first->getCookie('capell_kb_feedback_visitor')?->getValue();
     expect($token)->toBeString();
@@ -255,7 +256,7 @@ it('updates repeat public article feedback instead of stuffing duplicate votes',
             'helpful' => '1',
             'comment' => 'The update helped.',
         ])
-        ->assertRedirect('/docs/getting-started/install-capell');
+        ->assertRedirect('/docs/getting-started/install-capell#knowledge-base-feedback-sent');
 
     $feedback = KnowledgeBaseArticleFeedback::query()->firstOrFail();
 
@@ -368,7 +369,7 @@ function knowledgeBaseCsrfMiddleware(?Illuminate\Routing\Route $route): array
     }
 
     return array_values(array_filter(
-        app('router')->gatherRouteMiddleware($route),
+        resolve(Router::class)->gatherRouteMiddleware($route),
         static fn (mixed $middleware): bool => is_string($middleware) && is_a(explode(':', $middleware)[0], PreventRequestForgery::class, true),
     ));
 }
@@ -396,4 +397,29 @@ it('refuses feedback for an article that is not published or an invalid vote', f
     $this->post('/docs/getting-started/install-capell/feedback', ['helpful' => 'maybe'])->assertSessionHasErrors('helpful');
 
     expect(KnowledgeBaseArticleFeedback::query()->count())->toBe(0);
+});
+
+it('serves the same article to every visitor so a shared cache can keep it', function (): void {
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
+        title: 'Getting Started',
+    ));
+
+    CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Install Capell',
+        body: '<p>Run the installer.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    $this->post('/docs/getting-started/install-capell/feedback', ['helpful' => '1']);
+
+    $this->withSession(['knowledge_base_feedback_status' => 'Visitor-only message'])
+        ->get('/docs/getting-started/install-capell')
+        ->assertOk()
+        ->assertHeader('Cache-Control', 'no-cache, public')
+        ->assertDontSee('name="_token"', false)
+        ->assertDontSee((string) csrf_token(), false)
+        ->assertDontSee('Visitor-only message')
+        ->assertSee('id="knowledge-base-feedback-sent"', false)
+        ->assertSee('Thanks for your feedback.');
 });

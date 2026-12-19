@@ -9,7 +9,7 @@ Developer reference for `capell-app/knowledge-base`. Start with the [README](../
 Knowledge Base is an **Available** Capell package in the **Capell Engagement & CRM** product group. It ships as `capell-app/knowledge-base` and extends these surfaces: frontend, admin.
 
 - Status: Available
-- Tier: paid
+- Tier: free
 - Bundle: engagement-crm
 - Composer package: `capell-app/knowledge-base`
 - Namespace: `Capell\KnowledgeBase`

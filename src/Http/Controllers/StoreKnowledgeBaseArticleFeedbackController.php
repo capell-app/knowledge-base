@@ -41,12 +41,12 @@ final class StoreKnowledgeBaseArticleFeedbackController
             visitorToken: $visitorToken,
         ));
 
+        // The fragment shows the thank-you note. A session flash would put per-visitor text in a page shared caches keep.
         return redirect()
-            ->route('capell-knowledge-base.article', [
+            ->to(route('capell-knowledge-base.article', [
                 'collectionSlug' => $collectionSlug,
                 'articleSlug' => $articleSlug,
-            ])
-            ->with('knowledge_base_feedback_status', __('capell-knowledge-base::generic.frontend.feedback_submitted'))
+            ]) . '#knowledge-base-feedback-sent')
             ->withCookie(cookie(
                 name: KnowledgeBaseArticleFeedbackIdentity::VISITOR_COOKIE,
                 value: $visitorToken,

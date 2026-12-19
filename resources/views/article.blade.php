@@ -8,6 +8,9 @@
     />
     <title>{{ $article->title }}</title>
     {!! $resources->headHtml !!}
+    <style>
+        #knowledge-base-feedback-sent:not(:target) { display: none; }
+    </style>
 </head>
 <body
     class="min-h-screen bg-white text-slate-700 dark:bg-slate-950 dark:text-slate-300"
@@ -53,9 +56,13 @@
                 {{ __('capell-knowledge-base::generic.frontend.feedback_title') }}
             </h2>
 
-            @if (session('knowledge_base_feedback_status') !== null)
-                <p class="leading-7">{{ session('knowledge_base_feedback_status') }}</p>
-            @endif
+            <p
+                id="knowledge-base-feedback-sent"
+                class="leading-7"
+                role="status"
+            >
+                {{ __('capell-knowledge-base::generic.frontend.feedback_submitted') }}
+            </p>
 
             @if ($article->feedbackCount > 0 && $article->helpfulFeedbackPercentage !== null)
                 <p class="leading-7">
@@ -73,7 +80,6 @@
                 method="POST"
                 action="{{ route('capell-knowledge-base.article.feedback', ['collectionSlug' => $article->collectionSlug, 'articleSlug' => $article->slug]) }}"
             >
-                @csrf
                 <label class="block space-y-2 font-medium">
                     {{ __('capell-knowledge-base::generic.frontend.feedback_comment') }}
                     <textarea

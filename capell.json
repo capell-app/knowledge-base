@@ -10,7 +10,7 @@
     "description": "A help centre at /docs with articles in collections, saved earlier wordings, and a Helpful or Not helpful vote on each article.",
     "product": {
         "group": "Capell Engagement & CRM",
-        "tier": "premium",
+        "tier": "free",
         "bundle": "engagement-crm"
     },
     "namespace": "Capell\\KnowledgeBase",
@@ -221,10 +221,10 @@
         }
     ],
     "commercial": {
-        "proposedLicense": "paid",
+        "proposedLicense": "free",
         "requestedCertification": "first-party",
-        "supportPolicy": "priority",
-        "privateDocsRequested": true
+        "supportPolicy": "capell-first-party",
+        "privateDocsRequested": false
     },
     "marketplace": {
         "summary": "A public help centre at /docs where visitors browse collections of articles and say whether each one helped.",

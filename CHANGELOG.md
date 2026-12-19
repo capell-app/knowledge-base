@@ -4,6 +4,7 @@ All notable changes to `capell-app/knowledge-base` will be documented in this fi
 
 ## Unreleased
 
+- Article pages no longer carry the visitor's form token or feedback message, so a shared cache can keep one copy for everyone. The feedback form already posts to a route that needs no token. After sending feedback the visitor returns to the article's thank-you note by its `#knowledge-base-feedback-sent` link instead of a one-time session message. Before, every article held the visitor's session token in a response that shared caches were allowed to keep.
 - A Knowledge Base page on a host whose site cannot be loaded, such as a site with no translation for the domain's language, now renders its standalone page and reports the fault. It used to fail the request with a server error.
 - Public routes now revalidate on every request through the shared public-read projection headers instead of a five-minute shared-cache lifetime, so restricted content cannot persist in shared caches.
 - Added `capell:knowledge-base-demo` to seed public collections, articles, a related link, and sample feedback for demos and screenshot fixtures.

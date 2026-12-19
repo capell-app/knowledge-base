@@ -9,7 +9,7 @@ Only Super Admins can write articles, not editors limited to one site. In the ad
 Published articles also go into a plain text list at /docs/llms.txt for AI assistants, and you can leave an article out of it. After someone has voted, the article shows the share who found it helpful. Each article's Feedback tab shows the comments, and a vote you reject stops counting towards its totals. Your article list has a column for the helpful rate.
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/knowledge-base).
-- **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/knowledge-base).
+- **Licence:** Published under MIT in `composer.json`.
 - **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.83`, `capell-app/core ^1.0.87`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.79`, `filament/filament ^5.12.1`, `filament/support ^5.12.1`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`.
 - **Install:** `composer require capell-app/knowledge-base`.
 
