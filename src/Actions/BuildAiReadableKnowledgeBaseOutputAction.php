@@ -10,6 +10,7 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Support\KnowledgeBasePublicPath;
+use Capell\KnowledgeBase\Support\PubliclyReadableArticles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -24,12 +25,14 @@ final class BuildAiReadableKnowledgeBaseOutputAction
     use AsFake;
     use AsObject;
 
+    public function __construct(private readonly PubliclyReadableArticles $readable) {}
+
     /**
      * @return Collection<int, AiReadableKnowledgeBaseArticleData>
      */
     public function handle(): Collection
     {
-        return KnowledgeBaseArticle::query()
+        $articles = KnowledgeBaseArticle::query()
             ->where('status', KnowledgeBaseArticleStatus::Published->value)
             ->where('is_ai_readable', true)
             ->whereNotNull('published_at')
@@ -38,7 +41,9 @@ final class BuildAiReadableKnowledgeBaseOutputAction
             ->with(['collection', 'currentVersion'])
             ->orderBy('title')
             ->get()
-            ->filter(fn (KnowledgeBaseArticle $article): bool => $article->collection instanceof KnowledgeBaseCollection && $article->currentVersion instanceof KnowledgeBaseArticleVersion)
+            ->filter(fn (KnowledgeBaseArticle $article): bool => $article->collection instanceof KnowledgeBaseCollection && $article->currentVersion instanceof KnowledgeBaseArticleVersion);
+
+        return $this->readable->from($articles)
             ->map(function (KnowledgeBaseArticle $article): AiReadableKnowledgeBaseArticleData {
                 $currentVersion = $article->currentVersion;
 

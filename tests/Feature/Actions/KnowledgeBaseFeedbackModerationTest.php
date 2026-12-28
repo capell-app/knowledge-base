@@ -14,6 +14,7 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Policies\KnowledgeBaseArticlePolicy;
 use Capell\KnowledgeBase\Tests\Fixtures\Models\KnowledgeBasePolicyTestUser;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
+use Capell\Tests\Support\LaravelDefaultCache;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -184,4 +185,15 @@ it('upgrades existing feedback and tolerates repeated migration operations', fun
         ->and($feedback->fresh()?->comment)->toBe('Existing feedback')
         ->and($feedback->fresh()?->moderated_at)->toBeNull()
         ->and(Schema::hasColumn($feedback->getTable(), 'moderation_status'))->toBeTrue();
+});
+
+it('shows the vote totals again from a cache that keeps no objects', function (): void {
+    LaravelDefaultCache::use();
+    $article = KnowledgeBaseArticle::factory()->create();
+    KnowledgeBaseArticleFeedback::factory()->for($article, 'article')->create(['helpful' => true]);
+
+    $first = BuildKnowledgeBaseArticleFeedbackSummaryAction::run($article);
+
+    expect($first->feedbackCount)->toBe(1)
+        ->and(BuildKnowledgeBaseArticleFeedbackSummaryAction::run($article))->toEqual($first);
 });

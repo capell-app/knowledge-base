@@ -32,7 +32,11 @@ Review: checked links and mobile layout.</code></pre><p>Weitere Hinweise zum Ver
             'collection_private' => 'Private Sammlung',
             'requirements' => 'Für den öffentlichen Zugriff ist ein veröffentlichter Artikel in einer öffentlichen Sammlung erforderlich. Die gespeicherte Verfügbarkeit und das öffentliche Ziel erscheinen nach dem Speichern.',
         ],
+        'notifications' => [
+            'public_confirmed' => 'Als öffentlich bestätigt',
+        ],
         'actions' => [
+            'confirm_public' => 'Sie soll öffentlich sein',
             'open_public_article' => 'Öffentlichen Artikel öffnen',
             'edit_collection' => 'Sichtbarkeit der Sammlung bearbeiten',
             'create_article' => 'Artikel erstellen',
@@ -147,6 +151,13 @@ Review: checked links and mobile layout.</code></pre><p>Weitere Hinweise zum Ver
             'passed' => 'Die Admin-Ressourcen für Sammlungen und Artikel sind auffindbar.',
         ],
         'autoload_remediation' => 'Stellen Sie sicher, dass der Autoloader des Pakets Wissensdatenbank registriert ist (composer dump-autoload).',
+        'collection_visibility' => [
+            'failed' => 'Öffentliche Sammlungen, die niemand bestätigt hat (:count): :names. Eine frühere Version hat eine als Privat gespeicherte Sammlung öffentlich gemacht.',
+            'failed_many' => 'Öffentliche Sammlungen, die niemand bestätigt hat: :count. Die ersten :named: :names. Eine frühere Version hat eine als Privat gespeicherte Sammlung öffentlich gemacht.',
+            'label' => 'Wissensdatenbank: Öffentliche Sammlungen sollen öffentlich sein',
+            'passed' => 'Keine öffentliche Sammlung wartet auf Ihre Bestätigung.',
+            'remediation' => 'Öffnen Sie die Sammlungen der Wissensdatenbank. Wählen Sie „Sie soll öffentlich sein“ bei jeder, die öffentlich bleiben darf. Öffnen Sie jede andere, setzen Sie die Sichtbarkeit auf Privat und speichern Sie.',
+        ],
         'models' => [
             'failed' => 'Nicht auffindbare Modelle der Wissensdatenbank: :classes.',
             'label' => 'Wissensdatenbank: Artikeldatensätze verfügbar',

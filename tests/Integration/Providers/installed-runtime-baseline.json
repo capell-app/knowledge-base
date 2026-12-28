@@ -5,11 +5,11 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "847fe1a00af01e5c38d757f107279c4f6c1f7cf3",
+                "commit": "7d3460e612f983c7f5370b627ced2025f3d08f5f",
                 "providers": {
-                    "Providers/AdminServiceProvider.php": "77a262427145fc05d8ffe465e9f03ef0f2b66d10a2ca635e774f34da5b910a5f",
+                    "Providers/AdminServiceProvider.php": "7b0b35e31068b11725d3e2922744d35a94d464fa2da4e2363d0d25a179463792",
                     "Providers/ConsoleServiceProvider.php": "027cec84926424ae459cc880821c466e2a9ab100ae786a270bdefbfd7dc3fd5f",
-                    "Providers/KnowledgeBaseServiceProvider.php": "0a7c140b7c6e37e8f50d67c28a6ec7148205eb2a6c469486f3fdccca68b2d8ac",
+                    "Providers/KnowledgeBaseServiceProvider.php": "454cfc1f379e11ac3a0006dbb322d7fcac7b228ef0cadb11abb46b279fba4423",
                     "Providers/MigrationMetadataServiceProvider.php": "1fb84289578af2659c120f5e4fe697ca2de6a3ec49d3259d9bbaea8db6c424d2"
                 },
                 "configure": null
@@ -93,6 +93,34 @@
                     ]
                 },
                 "listeners": {
+                    "eloquent.created: Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle": [
+                        [
+                            "<package>/src/Bridges/KnowledgeBaseSitemapBridge.php",
+                            "static Capell\\KnowledgeBase\\Bridges\\KnowledgeBaseSitemapBridge():null source=8d99dbe7a39590b6452db693da4148c9",
+                            []
+                        ]
+                    ],
+                    "eloquent.created: Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection": [
+                        [
+                            "<package>/src/Bridges/KnowledgeBaseSitemapBridge.php",
+                            "static Capell\\KnowledgeBase\\Bridges\\KnowledgeBaseSitemapBridge():null source=8d99dbe7a39590b6452db693da4148c9",
+                            []
+                        ]
+                    ],
+                    "eloquent.creating: Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection": [
+                        [
+                            "<package>/src/Models/KnowledgeBaseCollection.php",
+                            "static Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection(self $collection):void source=e75ce06f6a34a25ab510dd472f77821a",
+                            []
+                        ]
+                    ],
+                    "eloquent.deleted: Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle": [
+                        [
+                            "<package>/src/Bridges/KnowledgeBaseSitemapBridge.php",
+                            "static Capell\\KnowledgeBase\\Bridges\\KnowledgeBaseSitemapBridge():null source=cb18e1589b90decfdabe103c6d627ba1",
+                            []
+                        ]
+                    ],
                     "eloquent.deleted: Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleFeedback": [
                         [
                             "<package>/src/Providers/KnowledgeBaseServiceProvider.php",
@@ -100,10 +128,31 @@
                             []
                         ]
                     ],
+                    "eloquent.deleted: Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection": [
+                        [
+                            "<package>/src/Bridges/KnowledgeBaseSitemapBridge.php",
+                            "static Capell\\KnowledgeBase\\Bridges\\KnowledgeBaseSitemapBridge():null source=cb18e1589b90decfdabe103c6d627ba1",
+                            []
+                        ]
+                    ],
                     "eloquent.saved: Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleFeedback": [
                         [
                             "<package>/src/Providers/KnowledgeBaseServiceProvider.php",
                             "static Capell\\KnowledgeBase\\Providers\\KnowledgeBaseServiceProvider(Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleFeedback $feedback):void source=476fdad8ac2ee9143d3eaf2194b52b4a",
+                            []
+                        ]
+                    ],
+                    "eloquent.updated: Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle": [
+                        [
+                            "<package>/src/Bridges/KnowledgeBaseSitemapBridge.php",
+                            "static Capell\\KnowledgeBase\\Bridges\\KnowledgeBaseSitemapBridge(Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection|Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle $record):null source=333b463ab0c0511551d08399d30fae5c",
+                            []
+                        ]
+                    ],
+                    "eloquent.updated: Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection": [
+                        [
+                            "<package>/src/Bridges/KnowledgeBaseSitemapBridge.php",
+                            "static Capell\\KnowledgeBase\\Bridges\\KnowledgeBaseSitemapBridge(Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection|Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle $record):null source=333b463ab0c0511551d08399d30fae5c",
                             []
                         ]
                     ]
@@ -401,9 +450,11 @@
                         "docs",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\KnowledgeBase\\Http\\Middleware\\SpeakSiteLanguage",
                             "Capell\\Frontend\\Http\\Middleware\\SecurityResponseHeaders",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendDomains",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendPaths",
+                            "Capell\\Frontend\\Http\\Middleware\\RedirectExtraSlashes",
                             "frontend.language_detect",
                             "web",
                             "frontend.maintenance",
@@ -425,9 +476,11 @@
                         "docs/llms.txt",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\KnowledgeBase\\Http\\Middleware\\SpeakSiteLanguage",
                             "Capell\\Frontend\\Http\\Middleware\\SecurityResponseHeaders",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendDomains",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendPaths",
+                            "Capell\\Frontend\\Http\\Middleware\\RedirectExtraSlashes",
                             "frontend.language_detect",
                             "web",
                             "frontend.maintenance",
@@ -449,9 +502,11 @@
                         "docs/{collectionSlug}/{articleSlug}",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\KnowledgeBase\\Http\\Middleware\\SpeakSiteLanguage",
                             "Capell\\Frontend\\Http\\Middleware\\SecurityResponseHeaders",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendDomains",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendPaths",
+                            "Capell\\Frontend\\Http\\Middleware\\RedirectExtraSlashes",
                             "frontend.language_detect",
                             "web",
                             "frontend.maintenance",
@@ -476,9 +531,11 @@
                         "docs/{collectionSlug}/{articleSlug}/feedback",
                         ["POST"],
                         [
+                            "Capell\\KnowledgeBase\\Http\\Middleware\\SpeakSiteLanguage",
                             "Capell\\Frontend\\Http\\Middleware\\SecurityResponseHeaders",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendDomains",
                             "Capell\\Frontend\\Http\\Middleware\\RejectReservedFrontendPaths",
+                            "Capell\\Frontend\\Http\\Middleware\\RedirectExtraSlashes",
                             "frontend.language_detect",
                             "web",
                             "frontend.maintenance",
@@ -503,11 +560,17 @@
                 "tagged-consumers": {
                     "capell-discovery-foundation:public-url-contributors": [
                         "Capell\\KnowledgeBase\\Support\\PublicUrls\\KnowledgeBasePublicUrlContributor"
+                    ],
+                    "capell.admin.site_health_report_extender": [
+                        "Capell\\KnowledgeBase\\Support\\Admin\\KnowledgeBaseSiteHealthReportExtender"
                     ]
                 },
                 "tags": {
                     "capell-discovery-foundation:public-url-contributors": [
                         "Capell\\KnowledgeBase\\Support\\PublicUrls\\KnowledgeBasePublicUrlContributor"
+                    ],
+                    "capell.admin.site_health_report_extender": [
+                        "Capell\\KnowledgeBase\\Support\\Admin\\KnowledgeBaseSiteHealthReportExtender"
                     ]
                 },
                 "vendor-assets": [

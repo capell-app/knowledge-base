@@ -25,7 +25,8 @@
         "spatie/laravel-package-tools": "^1.14.1"
     },
     "suggest": {
-        "capell-app/search": "Makes published knowledge base articles searchable on the site."
+        "capell-app/search": "Makes published knowledge base articles searchable on the site.",
+        "capell-app/site-discovery": "Lists published articles in the sitemap, and renews it when they change."
     },
     "require-dev": {
         "orchestra/testbench": "^9.15|^10.8|^11.0",

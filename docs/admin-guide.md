@@ -9,7 +9,16 @@ This guide is for editors who write help content and owners deciding how to stru
 1. Go to **Knowledge base**.
 2. Click **Create collection**.
 3. Name it for a topic your visitors care about (for example "Getting started").
-4. Save the collection.
+4. Choose its **Visibility**. Visitors read a **Public** collection. A **Private** one stays in the admin.
+5. Save the collection.
+
+### How to confirm which collections are public
+
+An earlier version stored a collection saved as **Private** as public. After the update Site Health names every public collection that nobody has confirmed. It is a warning, and it changes no visibility.
+
+1. Open **Collections**.
+2. On a collection that may stay public, choose **It is meant to be public**.
+3. Open any other, set **Visibility** to **Private** and save. Saving a collection confirms it too.
 
 ### How to write and publish an article
 

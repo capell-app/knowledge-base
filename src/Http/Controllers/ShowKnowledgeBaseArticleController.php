@@ -8,16 +8,25 @@ use Capell\Core\Support\PublicRead\PublicReadProjectionHeaders;
 use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseFrontendResourcesAction;
 use Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction;
 use Capell\KnowledgeBase\Actions\FindPublicKnowledgeBaseArticleAction;
+use Capell\KnowledgeBase\Support\KnowledgeBasePublicPath;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 final class ShowKnowledgeBaseArticleController
 {
-    public function __invoke(Request $request, string $collectionSlug, string $articleSlug): Response
+    public function __invoke(Request $request, string $collectionSlug, string $articleSlug): Response|RedirectResponse
     {
         $article = FindPublicKnowledgeBaseArticleAction::run($collectionSlug, $articleSlug);
 
         abort_if($article === null, 404);
+
+        // Some databases find an article by another spelling of its address. Each article is shown at one address only.
+        if ($article->slug !== $articleSlug || $article->collection?->slug !== $collectionSlug) {
+            $query = $request->getQueryString();
+
+            return redirect(KnowledgeBasePublicPath::forArticle($article) . ($query === null ? '' : '?' . $query), 301);
+        }
 
         $articleData = BuildPublicKnowledgeBaseArticleDataAction::run($article);
 

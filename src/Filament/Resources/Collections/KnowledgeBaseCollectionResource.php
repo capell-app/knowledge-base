@@ -7,6 +7,7 @@ namespace Capell\KnowledgeBase\Filament\Resources\Collections;
 use BackedEnum;
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Facades\CapellCore;
+use Capell\KnowledgeBase\Actions\ConfirmKnowledgeBaseCollectionVisibilityAction;
 use Capell\KnowledgeBase\Actions\FindKnowledgeBaseCollectionCyclesAction;
 use Capell\KnowledgeBase\Actions\ResolveKnowledgeBaseCollectionDescendantIdsAction;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseCollectionVisibility;
@@ -16,6 +17,8 @@ use Capell\KnowledgeBase\Filament\Resources\Collections\Pages\EditKnowledgeBaseC
 use Capell\KnowledgeBase\Filament\Resources\Collections\Pages\ListKnowledgeBaseCollections;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider;
+use Carbon\CarbonInterface;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -105,7 +108,9 @@ final class KnowledgeBaseCollectionResource extends Resource
                     Select::make('is_public')
                         ->label(__('capell-knowledge-base::generic.admin.fields.visibility'))
                         ->options(KnowledgeBaseCollectionVisibility::class)
-                        ->default('1')
+                        // The column is a yes or no, and the list an enum: any enum case would count as yes.
+                        ->dehydrateStateUsing(static fn (mixed $state): bool => KnowledgeBaseCollectionVisibility::isPublic($state))
+                        ->default(KnowledgeBaseCollectionVisibility::Public->value)
                         ->required(),
                 ])
                 ->columns(2),
@@ -136,6 +141,19 @@ final class KnowledgeBaseCollectionResource extends Resource
                     ->label(__('capell-knowledge-base::generic.admin.fields.articles'))
                     ->counts('articles')
                     ->sortable(),
+            ])
+            ->recordActions([
+                Action::make('confirmPublic')
+                    ->label(__('capell-knowledge-base::generic.admin.actions.confirm_public'))
+                    ->icon(Heroicon::OutlinedCheckCircle)
+                    ->authorize('update')
+                    ->visible(static fn (KnowledgeBaseCollection $record): bool => $record->is_public && ! $record->visibility_confirmed_at instanceof CarbonInterface)
+                    ->action(static function (KnowledgeBaseCollection $record): void {
+                        $actor = auth()->user();
+                        abort_unless($actor instanceof Authenticatable, 403);
+                        ConfirmKnowledgeBaseCollectionVisibilityAction::run($record, $actor);
+                    })
+                    ->successNotificationTitle(__('capell-knowledge-base::generic.admin.notifications.public_confirmed')),
             ])
             ->defaultSort('sort_order');
     }

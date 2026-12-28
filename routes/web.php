@@ -7,6 +7,7 @@ use Capell\KnowledgeBase\Http\Controllers\ShowKnowledgeBaseAiOutputController;
 use Capell\KnowledgeBase\Http\Controllers\ShowKnowledgeBaseArticleController;
 use Capell\KnowledgeBase\Http\Controllers\ShowKnowledgeBaseIndexController;
 use Capell\KnowledgeBase\Http\Controllers\StoreKnowledgeBaseArticleFeedbackController;
+use Capell\KnowledgeBase\Http\Middleware\SpeakSiteLanguage;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
@@ -19,7 +20,7 @@ if (config('capell-knowledge-base.public_routes_enabled', true) === true) {
         $middleware = resolve(FrontendRouteMiddlewareRegistry::class)->all();
     }
 
-    Route::middleware($middleware)
+    Route::middleware([SpeakSiteLanguage::class, ...$middleware])
         ->withoutMiddleware(['frontend.resolve'])
         ->prefix($prefix)
         ->as('capell-knowledge-base.')

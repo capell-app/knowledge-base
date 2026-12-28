@@ -6,6 +6,7 @@ namespace Capell\KnowledgeBase\Filament\Resources\Collections\Pages;
 
 use Capell\KnowledgeBase\Actions\UpdateKnowledgeBaseCollectionAction;
 use Capell\KnowledgeBase\Data\UpdateKnowledgeBaseCollectionData;
+use Capell\KnowledgeBase\Enums\KnowledgeBaseCollectionVisibility;
 use Capell\KnowledgeBase\Filament\Resources\Collections\KnowledgeBaseCollectionResource;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Filament\Actions\Action;
@@ -17,6 +18,20 @@ use Override;
 final class EditKnowledgeBaseCollection extends EditRecord
 {
     protected static string $resource = KnowledgeBaseCollectionResource::class;
+
+    /**
+     * The list of visibilities knows no plain yes or no, and would open empty.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    #[Override]
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        $data['is_public'] = KnowledgeBaseCollectionVisibility::fromIsPublic((bool) ($data['is_public'] ?? false))->value;
+
+        return $data;
+    }
 
     /**
      * @param  array<string, mixed>  $data

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Providers;
 
+use Capell\Admin\Contracts\Diagnostics\SiteHealthReportExtender;
 use Capell\Admin\Data\AdminSurfaceContributionData;
 use Capell\Admin\Facades\CapellAdmin;
 use Capell\Admin\Support\CapellAdminManager;
@@ -16,6 +17,7 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseRelatedArticle;
 use Capell\KnowledgeBase\Policies\KnowledgeBaseArticlePolicy;
 use Capell\KnowledgeBase\Policies\KnowledgeBaseArticleVersionPolicy;
 use Capell\KnowledgeBase\Policies\KnowledgeBaseCollectionPolicy;
+use Capell\KnowledgeBase\Support\Admin\KnowledgeBaseSiteHealthReportExtender;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Override;
@@ -39,6 +41,8 @@ final class AdminServiceProvider extends ServiceProvider
         $this
             ->registerPolicies()
             ->registerResources();
+
+        $this->app->tag([KnowledgeBaseSiteHealthReportExtender::class], SiteHealthReportExtender::TAG);
     }
 
     private function registerPolicies(): self

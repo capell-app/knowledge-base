@@ -6,6 +6,7 @@ namespace Capell\KnowledgeBase\Health;
 
 use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
 use Capell\Core\Data\Diagnostics\DoctorCheckResultData;
+use Capell\Core\Enums\Diagnostics\DoctorCheckSeverity;
 use Capell\Core\Support\TableName;
 use Capell\KnowledgeBase\Actions\BuildAiReadableKnowledgeBaseOutputAction;
 use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseSearchDocumentsAction;
@@ -32,6 +33,8 @@ use Illuminate\Support\Facades\Schema;
 
 final class KnowledgeBaseHealthCheck implements ChecksExtensionHealth
 {
+    private const int NAMED_COLLECTIONS = 10;
+
     /**
      * @var list<string>
      */
@@ -213,6 +216,50 @@ final class KnowledgeBaseHealthCheck implements ChecksExtensionHealth
                 ? null
                 : (string) __('capell-knowledge-base::generic.health.autoload_remediation'),
             id: 'legacy.knowledge.base.providers',
+        );
+    }
+
+    /**
+     * Earlier versions stored a collection saved as Private as public. Nothing tells those from the ones that are
+     * meant to be public, so each public collection is named until somebody has confirmed it.
+     *
+     * Site Health shows it. It is not among runDiagnostics(), where any unmet check fails the whole package.
+     */
+    public function collectionVisibilityCheck(): DoctorCheckResultData
+    {
+        $table = TableName::resolve('knowledge_base_collections');
+        $count = 0;
+        $names = [];
+
+        // The storage and migration checks report a missing table or column. Until then nobody has confirmed anything.
+        if (Schema::hasTable($table)) {
+            $unconfirmed = Schema::hasColumn($table, 'visibility_confirmed_at')
+                ? KnowledgeBaseCollection::query()->unconfirmedPublic()
+                : KnowledgeBaseCollection::query()->public();
+            $count = $unconfirmed->count();
+            $names = $unconfirmed->orderBy('title')->orderBy('id')->limit(self::NAMED_COLLECTIONS)->get()
+                ->map(static fn (KnowledgeBaseCollection $collection): string => $collection->title)->all();
+        }
+
+        $message = match (true) {
+            $count === 0 => 'passed',
+            $count > self::NAMED_COLLECTIONS => 'failed_many',
+            default => 'failed',
+        };
+
+        return new DoctorCheckResultData(
+            label: (string) __('capell-knowledge-base::generic.health.collection_visibility.label'),
+            passed: $count === 0,
+            message: (string) __('capell-knowledge-base::generic.health.collection_visibility.' . $message, [
+                'count' => $count,
+                'named' => count($names),
+                'names' => implode(', ', $names),
+            ]),
+            remediation: $count === 0
+                ? null
+                : (string) __('capell-knowledge-base::generic.health.collection_visibility.remediation'),
+            id: 'knowledge-base.collection-visibility',
+            severity: DoctorCheckSeverity::Warning,
         );
     }
 

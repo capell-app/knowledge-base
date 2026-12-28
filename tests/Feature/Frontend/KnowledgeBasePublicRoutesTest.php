@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Contracts\PublicRead\PublicPageReadEligibility;
 use Capell\Core\Contracts\Rendering\FrontendResourceContributor;
+use Capell\Core\Data\PublicRead\PublicPageReadCandidateData;
 use Capell\Core\Data\Rendering\Assets\FrontendResourceContributionData;
 use Capell\Core\Data\Rendering\Assets\FrontendResourceData;
 use Capell\Core\Data\Rendering\FrontendResourceContextData;
+use Capell\Core\Support\PublicRead\PublicPageReadEligibilityRegistry;
 use Capell\Frontend\Data\Assets\PublicResourceSourceData;
 use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseArticleAction;
 use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseCollectionAction;
@@ -13,8 +16,10 @@ use Capell\KnowledgeBase\Actions\FindPublicKnowledgeBaseArticleAction;
 use Capell\KnowledgeBase\Data\CreateKnowledgeBaseArticleData;
 use Capell\KnowledgeBase\Data\CreateKnowledgeBaseCollectionData;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
+use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleFeedback;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
+use Composer\InstalledVersions;
 use Illuminate\Console\Command;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Router;
@@ -422,4 +427,71 @@ it('serves the same article to every visitor so a shared cache can keep it', fun
         ->assertDontSee('Visitor-only message')
         ->assertSee('id="knowledge-base-feedback-sent"', false)
         ->assertSee('Thanks for your feedback.');
+});
+
+it('shows an article at one address and sends other spellings of it there', function (): void {
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(title: 'Members'));
+    $article = CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+        collection: $collection,
+        title: 'Price list',
+        body: '<p>Trade prices for members.</p>',
+        status: KnowledgeBaseArticleStatus::Published,
+    ));
+
+    // MySQL finds the article by another letter case; the lookup is replaced so every database does here.
+    $article->load(['collection', 'currentVersion']);
+    app()->instance(FindPublicKnowledgeBaseArticleAction::class, new readonly class($article)
+    {
+        public function __construct(private KnowledgeBaseArticle $article) {}
+
+        public function handle(): KnowledgeBaseArticle
+        {
+            return $this->article;
+        }
+    });
+
+    $this->get('/docs/Members/PRICE-list?from=mail')
+        ->assertMovedPermanently()
+        ->assertRedirect('/docs/members/price-list?from=mail')
+        ->assertDontSee('Trade prices for members.');
+    $this->get('/docs/members/price-list')->assertOk()->assertSee('Trade prices for members.');
+});
+
+it('leaves articles out of its public lists that a stranger may not read', function (): void {
+    // Core refuses everything while it cannot read when its rules last changed, so its table is needed here.
+    (require InstalledVersions::getInstallPath('capell-app/core') . '/database/migrations/2026_11_03_000001_create_public_read_eligibility_state_table.php')->up();
+    foreach (['Members' => 'Trade prices for members.', 'Guides' => 'Opening hours for everyone.'] as $title => $body) {
+        CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+            collection: CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(title: $title)),
+            title: $title . ' handbook',
+            summary: $body,
+            body: '<p>' . $body . '</p>',
+            status: KnowledgeBaseArticleStatus::Published,
+        ));
+    }
+
+    resolve(PublicPageReadEligibilityRegistry::class)->register(new class implements PublicPageReadEligibility
+    {
+        public function key(): string
+        {
+            return 'knowledge-base-members-test';
+        }
+
+        public function isPubliclyReadable(PublicPageReadCandidateData $candidate): bool
+        {
+            return ! str_ends_with($candidate->url, '/docs/members/members-handbook');
+        }
+
+        public function arePubliclyReadable(array $candidates): array
+        {
+            return array_map($this->isPubliclyReadable(...), $candidates);
+        }
+    });
+
+    foreach (['/docs/llms.txt', '/docs'] as $list) {
+        $this->get($list)->assertOk()
+            ->assertSee('Opening hours for everyone.')
+            ->assertDontSee('Trade prices for members.')
+            ->assertDontSee('Members handbook');
+    }
 });

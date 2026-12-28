@@ -59,6 +59,7 @@ final class UpdateKnowledgeBaseCollectionAction
             'description' => $data->description === null ? null : trim($data->description),
             'sort_order' => max(0, $data->sortOrder),
             'is_public' => $data->isPublic,
+            'visibility_confirmed_at' => $collection->visibility_confirmed_at ?? now(),
         ])->save();
 
         return $collection->refresh()->load('parent');

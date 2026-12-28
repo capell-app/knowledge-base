@@ -13,6 +13,7 @@ use Capell\DiscoveryFoundation\Contracts\PublicUrlContributor;
 use Capell\Frontend\Support\Cache\CacheInvalidationRegistry;
 use Capell\KnowledgeBase\Actions\ForgetKnowledgeBaseArticleFeedbackSummaryAction;
 use Capell\KnowledgeBase\Bridges\KnowledgeBaseSearchBridge;
+use Capell\KnowledgeBase\Bridges\KnowledgeBaseSitemapBridge;
 use Capell\KnowledgeBase\Console\Commands\DemoCommand;
 use Capell\KnowledgeBase\Console\Commands\PruneKnowledgeBaseHistoryCommand;
 use Capell\KnowledgeBase\Console\Commands\SeedKnowledgeBaseScreenshotFixtureCommand;
@@ -53,6 +54,7 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
                 '2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base',
                 '2026_11_14_000001_add_knowledge_base_feedback_moderation',
                 '2026_12_06_000001_shorten_prefixed_knowledge_base_index_names',
+                '2026_12_24_000001_add_visibility_confirmed_at_to_knowledge_base_collections',
             ]);
     }
 
@@ -114,6 +116,8 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
         KnowledgeBaseArticleFeedback::deleted(static function (KnowledgeBaseArticleFeedback $feedback): void {
             ForgetKnowledgeBaseArticleFeedbackSummaryAction::run((int) $feedback->article_id);
         });
+
+        KnowledgeBaseSitemapBridge::register();
 
         return $this;
     }

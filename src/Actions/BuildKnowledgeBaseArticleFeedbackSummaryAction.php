@@ -23,7 +23,7 @@ final class BuildKnowledgeBaseArticleFeedbackSummaryAction
 
     public static function cacheKey(int $articleId): string
     {
-        return 'knowledge-base:article-feedback-summary:' . $articleId;
+        return 'knowledge-base:article-feedback-counts:' . $articleId;
     }
 
     public function handle(KnowledgeBaseArticle $article): KnowledgeBaseArticleFeedbackSummaryData
@@ -33,20 +33,27 @@ final class BuildKnowledgeBaseArticleFeedbackSummaryAction
             throw new UnexpectedValueException('Knowledge base article keys must be numeric.');
         }
 
-        return Cache::remember(
+        // Plain counts, not the summary itself: Laravel's default cache setting cannot read an object back.
+        /** @var array{feedback: int, helpful: int} $counts */
+        $counts = Cache::remember(
             self::cacheKey((int) $articleKey),
             now()->addMinutes(5),
-            fn (): KnowledgeBaseArticleFeedbackSummaryData => new KnowledgeBaseArticleFeedbackSummaryData(
-                feedbackCount: KnowledgeBaseArticleFeedback::query()
+            static fn (): array => [
+                'feedback' => KnowledgeBaseArticleFeedback::query()
                     ->where('article_id', $article->getKey())
                     ->where('moderation_status', '!=', KnowledgeBaseFeedbackModerationStatus::Rejected)
                     ->count(),
-                helpfulFeedbackCount: KnowledgeBaseArticleFeedback::query()
+                'helpful' => KnowledgeBaseArticleFeedback::query()
                     ->where('article_id', $article->getKey())
                     ->where('moderation_status', '!=', KnowledgeBaseFeedbackModerationStatus::Rejected)
                     ->where('helpful', true)
                     ->count(),
-            ),
+            ],
+        );
+
+        return new KnowledgeBaseArticleFeedbackSummaryData(
+            feedbackCount: $counts['feedback'],
+            helpfulFeedbackCount: $counts['helpful'],
         );
     }
 }

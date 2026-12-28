@@ -6,6 +6,7 @@ namespace Capell\KnowledgeBase\Models;
 
 use Capell\Core\Concerns\HasCapellTable;
 use Capell\KnowledgeBase\Database\Factories\KnowledgeBaseCollectionFactory;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,7 @@ use Override;
  * @property string|null $description
  * @property int $sort_order
  * @property bool $is_public
+ * @property CarbonInterface|null $visibility_confirmed_at when somebody last said that the visibility is as they mean it
  *
  * @method static KnowledgeBaseCollectionFactory factory($count = null, $state = [])
  */
@@ -71,6 +73,24 @@ final class KnowledgeBaseCollection extends Model
         return $this->hasMany(KnowledgeBaseArticle::class, 'collection_id');
     }
 
+    #[Override]
+    protected static function booted(): void
+    {
+        // Whoever makes a collection now chooses its visibility. Only those from before the date was kept lack one.
+        self::creating(static function (self $collection): void {
+            $collection->visibility_confirmed_at ??= now();
+        });
+    }
+
+    /**
+     * @param  Builder<KnowledgeBaseCollection>  $query
+     * @return Builder<KnowledgeBaseCollection>
+     */
+    protected function scopeUnconfirmedPublic(Builder $query): Builder
+    {
+        return $query->where('is_public', true)->whereNull('visibility_confirmed_at');
+    }
+
     /**
      * @param  Builder<KnowledgeBaseCollection>  $query
      * @return Builder<KnowledgeBaseCollection>
@@ -89,6 +109,7 @@ final class KnowledgeBaseCollection extends Model
         return [
             'is_public' => 'bool',
             'sort_order' => 'int',
+            'visibility_confirmed_at' => 'datetime',
         ];
     }
 }

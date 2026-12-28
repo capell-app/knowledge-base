@@ -9,6 +9,8 @@ use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Support\KnowledgeBasePublicPath;
+use Capell\KnowledgeBase\Support\PubliclyReadableArticles;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -21,6 +23,8 @@ final class BuildPublicKnowledgeBaseNavigationAction
 {
     use AsFake;
     use AsObject;
+
+    public function __construct(private readonly PubliclyReadableArticles $readable) {}
 
     /**
      * @return Collection<int, PublicKnowledgeBaseNavigationItemData>
@@ -39,6 +43,16 @@ final class BuildPublicKnowledgeBaseNavigationAction
             ->orderBy('sort_order')
             ->orderBy('title')
             ->get();
+
+        $readable = $this->readable
+            ->from($collections->flatMap(static fn (KnowledgeBaseCollection $collection): Collection => $collection->articles
+                ->map(static fn (KnowledgeBaseArticle $article): KnowledgeBaseArticle => $article->setRelation('collection', $collection))
+                ->toBase())->toBase())
+            ->groupBy(static fn (KnowledgeBaseArticle $article): int => $article->collection_id);
+
+        foreach ($collections as $collection) {
+            $collection->setRelation('articles', new EloquentCollection($readable->get($collection->id)?->all() ?? []));
+        }
 
         /** @var Collection<int|string, Collection<int, KnowledgeBaseCollection>> $collectionsByParent */
         $collectionsByParent = $collections->groupBy(

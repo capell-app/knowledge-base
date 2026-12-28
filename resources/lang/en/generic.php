@@ -33,7 +33,11 @@ Review: checked links and mobile layout.</code></pre><p>Find more publishing adv
             'requirements' => 'Public access needs a Published article in a Public collection. Availability and the public URL appear after saving.',
         ],
 
+        'notifications' => [
+            'public_confirmed' => 'Confirmed as public',
+        ],
         'actions' => [
+            'confirm_public' => 'It is meant to be public',
             'open_public_article' => 'Open public article',
             'edit_collection' => 'Edit collection visibility',
             'create_article' => 'Create article',
@@ -148,6 +152,13 @@ Review: checked links and mobile layout.</code></pre><p>Find more publishing adv
             'passed' => 'Collection and article admin resources are discoverable.',
         ],
         'autoload_remediation' => 'Ensure the Knowledge Base package autoloader is registered (composer dump-autoload).',
+        'collection_visibility' => [
+            'failed' => 'Public collections that nobody has confirmed (:count): :names. An earlier version stored a collection saved as Private as public.',
+            'failed_many' => 'Public collections that nobody has confirmed: :count. The first :named: :names. An earlier version stored a collection saved as Private as public.',
+            'label' => 'Knowledge Base: public collections are meant to be public',
+            'passed' => 'No public collection waits for you to confirm it.',
+            'remediation' => 'Open Collections in the Knowledge Base. Choose "It is meant to be public" on each one that may stay public. For any other, open it, set Visibility to Private and save.',
+        ],
         'models' => [
             'failed' => 'Undiscoverable Knowledge Base models: :classes.',
             'label' => 'Knowledge Base: article records available',
