@@ -6,6 +6,7 @@ namespace Capell\KnowledgeBase\Actions;
 
 use Capell\KnowledgeBase\Data\CreateKnowledgeBaseCollectionData;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
+use Capell\KnowledgeBase\Support\TakenName;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -36,6 +37,9 @@ final class CreateKnowledgeBaseCollectionAction
                 'slug' => __('capell-knowledge-base::generic.validation.slug_required'),
             ]);
         }
+
+        TakenName::refuse(KnowledgeBaseCollection::withTrashed()->where('slug', $slug), 'slug', 'collection_slug_unique');
+        TakenName::refuse(KnowledgeBaseCollection::withTrashed()->where('key', $key), 'key', 'collection_key_unique');
 
         return KnowledgeBaseCollection::query()->create([
             'parent_id' => $data->parent?->getKey(),

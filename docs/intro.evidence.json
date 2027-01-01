@@ -24,7 +24,7 @@
         ]
     },
     {
-        "claim": "In the admin they write an article in a plain box that accepts HTML, choose a collection and set its status to Published.",
+        "claim": "In the admin they write an article in the same text editor as pages, or as HTML, choose a collection and set its status to Published.",
         "evidence": [
             "src/Filament/Resources/Articles/KnowledgeBaseArticleResource.php",
             "src/Enums/KnowledgeBaseArticleStatus.php",

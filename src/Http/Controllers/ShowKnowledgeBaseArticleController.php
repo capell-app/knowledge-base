@@ -8,7 +8,9 @@ use Capell\Core\Support\PublicRead\PublicReadProjectionHeaders;
 use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseFrontendResourcesAction;
 use Capell\KnowledgeBase\Actions\BuildPublicKnowledgeBaseArticleDataAction;
 use Capell\KnowledgeBase\Actions\FindPublicKnowledgeBaseArticleAction;
+use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Support\KnowledgeBasePublicPath;
+use Capell\KnowledgeBase\Support\OldArticleAddresses;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -19,13 +21,13 @@ final class ShowKnowledgeBaseArticleController
     {
         $article = FindPublicKnowledgeBaseArticleAction::run($collectionSlug, $articleSlug);
 
-        abort_if($article === null, 404);
+        if ($article === null) {
+            return $this->redirectFromOldAddress($request, $collectionSlug, $articleSlug);
+        }
 
         // Some databases find an article by another spelling of its address. Each article is shown at one address only.
         if ($article->slug !== $articleSlug || $article->collection?->slug !== $collectionSlug) {
-            $query = $request->getQueryString();
-
-            return redirect(KnowledgeBasePublicPath::forArticle($article) . ($query === null ? '' : '?' . $query), 301);
+            return $this->redirectTo($article, $request);
         }
 
         $articleData = BuildPublicKnowledgeBaseArticleDataAction::run($article);
@@ -36,6 +38,24 @@ final class ShowKnowledgeBaseArticleController
             'article' => $articleData,
             'resources' => BuildKnowledgeBaseFrontendResourcesAction::run($request),
         ]), $request);
+    }
+
+    private function redirectFromOldAddress(Request $request, string $collectionSlug, string $articleSlug): RedirectResponse
+    {
+        $moved = OldArticleAddresses::articleAt($collectionSlug, $articleSlug);
+
+        // Only to an article that visitors can read at its present address. Otherwise there is nothing here.
+        abort_if($moved?->collection === null || FindPublicKnowledgeBaseArticleAction::run($moved->collection->slug, $moved->slug) === null, 404);
+
+        return $this->redirectTo($moved, $request);
+    }
+
+    private function redirectTo(KnowledgeBaseArticle $article, Request $request): RedirectResponse
+    {
+        $query = $request->getQueryString();
+
+        // A browser keeps a 301 for good unless told to ask again, and would go round in a circle once an address is changed back.
+        return redirect(KnowledgeBasePublicPath::forArticle($article) . ($query === null ? '' : '?' . $query), 301, ['Cache-Control' => PublicReadProjectionHeaders::cacheControl()]);
     }
 
     private function cacheable(Response $response, Request $request): Response

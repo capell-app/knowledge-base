@@ -6,6 +6,7 @@ namespace Capell\KnowledgeBase\Actions;
 
 use Capell\KnowledgeBase\Data\UpdateKnowledgeBaseCollectionData;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
+use Capell\KnowledgeBase\Support\TakenName;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -37,17 +38,9 @@ final class UpdateKnowledgeBaseCollectionAction
             ]);
         }
 
-        if ($this->slugExists($collection, $slug)) {
-            throw ValidationException::withMessages([
-                'slug' => __('capell-knowledge-base::generic.validation.collection_slug_unique'),
-            ]);
-        }
-
-        if ($this->keyExists($collection, $key)) {
-            throw ValidationException::withMessages([
-                'key' => __('capell-knowledge-base::generic.validation.collection_key_unique'),
-            ]);
-        }
+        $others = KnowledgeBaseCollection::withTrashed()->whereKeyNot($collection->getKey());
+        TakenName::refuse((clone $others)->where('slug', $slug), 'slug', 'collection_slug_unique');
+        TakenName::refuse($others->where('key', $key), 'key', 'collection_key_unique');
 
         $this->guardParent($collection, $data->parent);
 
@@ -89,21 +82,5 @@ final class UpdateKnowledgeBaseCollectionAction
     private function normalizeSlug(string $value): string
     {
         return Str::slug(trim($value));
-    }
-
-    private function slugExists(KnowledgeBaseCollection $collection, string $slug): bool
-    {
-        return KnowledgeBaseCollection::query()
-            ->where('slug', $slug)
-            ->whereKeyNot($collection->getKey())
-            ->exists();
-    }
-
-    private function keyExists(KnowledgeBaseCollection $collection, string $key): bool
-    {
-        return KnowledgeBaseCollection::query()
-            ->where('key', $key)
-            ->whereKeyNot($collection->getKey())
-            ->exists();
     }
 }

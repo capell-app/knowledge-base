@@ -10,6 +10,7 @@ use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
 use Capell\Core\Support\Packages\RouteGroupIsolation;
 use Capell\Core\Support\TableName;
 use Capell\DiscoveryFoundation\Contracts\PublicUrlContributor;
+use Capell\Frontend\Contracts\FrontendOutputCacheInvalidator;
 use Capell\Frontend\Support\Cache\CacheInvalidationRegistry;
 use Capell\KnowledgeBase\Actions\ForgetKnowledgeBaseArticleFeedbackSummaryAction;
 use Capell\KnowledgeBase\Bridges\KnowledgeBaseSearchBridge;
@@ -23,8 +24,10 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Models\KnowledgeBaseRelatedArticle;
 use Capell\KnowledgeBase\Support\PublicUrls\KnowledgeBasePublicUrlContributor;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\DB;
 use Override;
 use Spatie\LaravelPackageTools\Package;
 
@@ -55,6 +58,9 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
                 '2026_11_14_000001_add_knowledge_base_feedback_moderation',
                 '2026_12_06_000001_shorten_prefixed_knowledge_base_index_names',
                 '2026_12_24_000001_add_visibility_confirmed_at_to_knowledge_base_collections',
+                '2026_12_30_000010_index_the_columns_knowledge_base_looks_up',
+                '2026_12_30_000020_add_a_bin_to_the_knowledge_base',
+                '2026_12_31_000001_create_knowledge_base_old_addresses_table',
             ]);
     }
 
@@ -88,7 +94,10 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
             ->registerCacheInvalidationDependencies()
             ->registerSearchableSource()
             ->registerPublicUrlContributors()
-            ->registerProtectedTables();
+            ->registerProtectedTables()
+            ->registerSchedule(static function (Schedule $schedule): void {
+                $schedule->command('capell:knowledge-base:prune')->daily()->withoutOverlapping()->onOneServer();
+            });
     }
 
     private function registerTailwindSources(): self
@@ -119,6 +128,34 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
 
         KnowledgeBaseSitemapBridge::register();
 
+        return $this->registerStoredNotFoundInvalidation();
+    }
+
+    /**
+     * A "page not found" that was stored at a help address records no article, so publishing or moving one there
+     * would leave it in place. Every stored page is renewed when an article may have appeared at an address.
+     */
+    private function registerStoredNotFoundInvalidation(): self
+    {
+        $renew = static function (): void {
+            if (app()->bound(FrontendOutputCacheInvalidator::class)) {
+                DB::afterCommit(static fn () => resolve(FrontendOutputCacheInvalidator::class)->invalidateAll());
+            }
+        };
+
+        KnowledgeBaseArticle::saved(static function (KnowledgeBaseArticle $article) use ($renew): void {
+            if ($article->wasRecentlyCreated || $article->wasChanged(['slug', 'collection_id', 'status'])) {
+                $renew();
+            }
+        });
+        KnowledgeBaseArticle::restored($renew);
+        KnowledgeBaseCollection::updated(static function (KnowledgeBaseCollection $collection) use ($renew): void {
+            if ($collection->wasChanged(['slug', 'is_public'])) {
+                $renew();
+            }
+        });
+        KnowledgeBaseCollection::restored($renew);
+
         return $this;
     }
 
@@ -140,6 +177,7 @@ final class KnowledgeBaseServiceProvider extends AbstractPackageServiceProvider
         CapellCore::registerProtectedTable(TableName::resolve('knowledge_base_article_versions'));
         CapellCore::registerProtectedTable(TableName::resolve('knowledge_base_article_feedback'));
         CapellCore::registerProtectedTable(TableName::resolve('knowledge_base_related_articles'));
+        CapellCore::registerProtectedTable(TableName::resolve('knowledge_base_old_addresses'));
 
         return $this;
     }

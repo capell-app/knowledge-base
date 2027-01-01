@@ -42,7 +42,6 @@ final class SeedKnowledgeBaseScreenshotFixtureAction
                     'title' => 'Editing a published page',
                     'summary' => 'Review the current version before publishing a revision.',
                     'status' => KnowledgeBaseArticleStatus::Published,
-                    'search_weight' => 80,
                     'is_ai_readable' => true,
                     'published_at' => now()->subDay(),
                 ],
@@ -87,20 +86,19 @@ final class SeedKnowledgeBaseScreenshotFixtureAction
     private static function seedSupportingArticles(int $collectionId): void
     {
         $articles = [
-            ['inviting-editors-to-a-site', 'Inviting editors to a site', 'Give teammates the right access in a few steps.', KnowledgeBaseArticleStatus::Published, 70],
-            ['scheduling-a-content-release', 'Scheduling a content release', 'Plan publishing windows and review them before go-live.', KnowledgeBaseArticleStatus::Published, 60],
-            ['restoring-an-earlier-revision', 'Restoring an earlier revision', 'Roll a page back safely when an update needs undoing.', KnowledgeBaseArticleStatus::Draft, 50],
-            ['legacy-media-import', 'Importing media from the legacy library', 'Superseded guidance kept for reference.', KnowledgeBaseArticleStatus::Archived, 10],
+            ['inviting-editors-to-a-site', 'Inviting editors to a site', 'Give teammates the right access in a few steps.', KnowledgeBaseArticleStatus::Published],
+            ['scheduling-a-content-release', 'Scheduling a content release', 'Plan publishing windows and review them before go-live.', KnowledgeBaseArticleStatus::Published],
+            ['restoring-an-earlier-revision', 'Restoring an earlier revision', 'Roll a page back safely when an update needs undoing.', KnowledgeBaseArticleStatus::Draft],
+            ['legacy-media-import', 'Importing media from the legacy library', 'Superseded guidance kept for reference.', KnowledgeBaseArticleStatus::Archived],
         ];
 
-        foreach ($articles as $index => [$slug, $title, $summary, $status, $weight]) {
+        foreach ($articles as $index => [$slug, $title, $summary, $status]) {
             $article = KnowledgeBaseArticle::query()->updateOrCreate(
                 ['collection_id' => $collectionId, 'slug' => $slug],
                 [
                     'title' => $title,
                     'summary' => $summary,
                     'status' => $status,
-                    'search_weight' => $weight,
                     'is_ai_readable' => $status === KnowledgeBaseArticleStatus::Published,
                     'published_at' => $status === KnowledgeBaseArticleStatus::Draft ? null : now()->subDays($index + 3),
                 ],

@@ -2,10 +2,15 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Contracts\Rendering\FrontendResourceContributor;
+use Capell\Core\Data\Rendering\Assets\FrontendResourceContributionData;
+use Capell\Core\Data\Rendering\Assets\FrontendResourceData;
+use Capell\Core\Data\Rendering\FrontendResourceContextData;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Site;
 use Capell\Core\Models\SiteDomain;
 use Capell\Core\Models\Theme;
+use Capell\Frontend\Data\Assets\PublicResourceSourceData;
 use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseFrontendResourcesAction;
 use Capell\Tests\Packages\PackagesTestCase;
 use Illuminate\Http\Request;
@@ -65,9 +70,21 @@ it('renders the standalone resources, and reports it, when the host site cannot 
     ]);
     // A site with no translation for its domain's language cannot be loaded by Core's resolver.
     $site->translations()->delete();
+    app()->instance('knowledge-base-test-resources', new class implements FrontendResourceContributor
+    {
+        public function resources(FrontendResourceContextData $context): array
+        {
+            return [new FrontendResourceContributionData(FrontendResourceData::style(
+                'test/knowledge-base:theme',
+                'test/knowledge-base',
+                new PublicResourceSourceData('build/standalone.css'),
+            ))];
+        }
+    });
+    app()->tag('knowledge-base-test-resources', FrontendResourceContributor::TAG);
 
     $resources = BuildKnowledgeBaseFrontendResourcesAction::run(Request::create('https://help.test/docs'));
 
-    expect($resources->headHtml)->not->toContain('/build/help.css');
+    expect($resources->headHtml)->toContain('/build/standalone.css')->not->toContain('/build/help.css');
     Exceptions::assertReported(fn (Exception $exception): bool => str_contains($exception->getMessage(), 'No translation found for site'));
 });

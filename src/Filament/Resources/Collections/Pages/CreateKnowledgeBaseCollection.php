@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Filament\Resources\Collections\Pages;
 
+use Capell\Admin\Filament\Concerns\KeepsTypedWork;
 use Capell\KnowledgeBase\Actions\CreateKnowledgeBaseCollectionAction;
 use Capell\KnowledgeBase\Data\CreateKnowledgeBaseCollectionData;
 use Capell\KnowledgeBase\Filament\Resources\Collections\KnowledgeBaseCollectionResource;
@@ -15,6 +16,8 @@ use Override;
 
 final class CreateKnowledgeBaseCollection extends CreateRecord
 {
+    use KeepsTypedWork;
+
     protected static string $resource = KnowledgeBaseCollectionResource::class;
 
     /**

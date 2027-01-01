@@ -1,4 +1,12 @@
 {
+    "create_knowledge_base_old_addresses_table": {
+        "names": [
+            "2026_12_31_000001_create_knowledge_base_old_addresses_table"
+        ],
+        "sha256": [
+            "f7fd83cc74abee3b1f8ab25d66024800470b3f8fc32a46f1786f55ca50f9852e"
+        ]
+    },
     "create_knowledge_base_tables": {
         "names": [
             "2026_05_31_000001_create_knowledge_base_tables"

@@ -77,7 +77,10 @@
                 "2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base",
                 "2026_11_14_000001_add_knowledge_base_feedback_moderation",
                 "2026_12_06_000001_shorten_prefixed_knowledge_base_index_names",
-                "2026_12_24_000001_add_visibility_confirmed_at_to_knowledge_base_collections"
+                "2026_12_24_000001_add_visibility_confirmed_at_to_knowledge_base_collections",
+                "2026_12_30_000010_index_the_columns_knowledge_base_looks_up",
+                "2026_12_30_000020_add_a_bin_to_the_knowledge_base",
+                "2026_12_31_000001_create_knowledge_base_old_addresses_table"
             ]
         }
     ],
@@ -92,7 +95,8 @@
             "knowledge_base_articles",
             "knowledge_base_article_versions",
             "knowledge_base_article_feedback",
-            "knowledge_base_related_articles"
+            "knowledge_base_related_articles",
+            "knowledge_base_old_addresses"
         ]
     },
     "commands": {
@@ -251,6 +255,11 @@
             }
         ],
         "screenshots": [
+            {
+                "path": "docs/screenshots/knowledge-base-close-up.webp",
+                "alt": "Help article called Editing a published page with a short text under each heading.",
+                "caption": "Help articles read as clear pages, with a heading above each short part."
+            },
             {
                 "path": "docs/screenshots/knowledge-base-articles-index.png",
                 "label": "Knowledge Base articles",

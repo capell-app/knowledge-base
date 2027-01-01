@@ -4,13 +4,13 @@
 
 A help centre at its own /docs address holds your answers to the questions customers keep asking, grouped into collections that visitors browse. Every site on the install shows the same help centre. Each article ends with a Helpful or Not helpful button and a box for a comment.
 
-Only Super Admins can write articles, not editors limited to one site. In the admin they write an article in a plain box that accepts HTML, choose a collection and set its status to Published. Until then it stays a draft and visitors get a not found page. Collections can sit inside other collections, and you put them in the order you want. Every save keeps the earlier wording. Related articles can be shown below each article.
+Only Super Admins can write articles, not editors limited to one site. In the admin they write an article in the same text editor as pages, or as HTML, choose a collection and set its status to Published. Until then it stays a draft and visitors get a not found page. Collections can sit inside other collections, and you put them in the order you want. Every save keeps the earlier wording. Related articles can be shown below each article.
 
 Published articles also go into a plain text list at /docs/llms.txt for AI assistants, and you can leave an article out of it. After someone has voted, the article shows the share who found it helpful. Each article's Feedback tab shows the comments, and a vote you reject stops counting towards its totals. Your article list has a column for the helpful rate.
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/knowledge-base).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.83`, `capell-app/core ^1.0.87`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.79`, `filament/filament ^5.12.1`, `filament/support ^5.12.1`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.101`, `capell-app/core ^1.0.101`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.79`, `filament/filament ^5.12.1`, `filament/support ^5.12.1`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`.
 - **Install:** `composer require capell-app/knowledge-base`.
 
 ## Quick Start
@@ -30,10 +30,10 @@ Actions build sanitized public article data, navigation, search documents, and A
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.83`, `capell-app/core ^1.0.87`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.79`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.101`, `capell-app/core ^1.0.101`, `capell-app/discovery-foundation ^1.0`, `capell-app/frontend ^1.0.79`.
 - Run migrations before opening package resources or public routes.
 - Review middleware, throttling, signatures, and public-output safety in `routes/web.php` before exposing routes.
-- Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:knowledge-base:prune (daily; manifest declared)`.
+- Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:knowledge-base:prune (daily; package registered)`.
 - Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
 - Custom write integrations must preserve invalidation for `knowledge-base` cache tags.
 
@@ -48,6 +48,7 @@ Actions build sanitized public article data, navigation, search documents, and A
 - Knowledge Base public docs index (frontend).
 - Knowledge Base public article (frontend).
 - Knowledge Base articles admin index with admin sidebar menu open (admin).
+- Close-up of a help article (frontend).
 
 ## Install Impact
 
@@ -59,7 +60,7 @@ Actions build sanitized public article data, navigation, search documents, and A
 - Database changes: package migrations are declared.
 - Config: `config/capell-knowledge-base.php`.
 - Settings: no package settings declared.
-- Queues or schedules: scheduled commands `capell:knowledge-base:prune (daily; manifest declared)`.
+- Queues or schedules: scheduled commands `capell:knowledge-base:prune (daily; package registered)`.
 - Cache tags: `knowledge-base`.
 - Commands: `capell:knowledge-base-demo`, `capell:knowledge-base:prune`.
 

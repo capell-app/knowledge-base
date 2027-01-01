@@ -8,6 +8,7 @@ use BackedEnum;
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Facades\CapellCore;
 use Capell\KnowledgeBase\Actions\ConfirmKnowledgeBaseCollectionVisibilityAction;
+use Capell\KnowledgeBase\Actions\DeleteKnowledgeBaseCollectionAction;
 use Capell\KnowledgeBase\Actions\FindKnowledgeBaseCollectionCyclesAction;
 use Capell\KnowledgeBase\Actions\ResolveKnowledgeBaseCollectionDescendantIdsAction;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseCollectionVisibility;
@@ -19,6 +20,10 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider;
 use Carbon\CarbonInterface;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\RestoreAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -28,9 +33,11 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Override;
 
 final class KnowledgeBaseCollectionResource extends Resource
@@ -121,6 +128,7 @@ final class KnowledgeBaseCollectionResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(static fn (Builder $query): Builder => $query->withoutGlobalScope(SoftDeletingScope::class))
             ->columns([
                 TextColumn::make('title')
                     ->label(__('capell-knowledge-base::generic.admin.fields.title'))
@@ -142,20 +150,42 @@ final class KnowledgeBaseCollectionResource extends Resource
                     ->counts('articles')
                     ->sortable(),
             ])
+            ->filters([TrashedFilter::make()])
+            // What is in the bin is brought back before it is changed.
+            ->recordUrl(static fn (KnowledgeBaseCollection $record): ?string => $record->trashed() ? null : self::getUrl('edit', ['record' => $record]))
             ->recordActions([
                 Action::make('confirmPublic')
                     ->label(__('capell-knowledge-base::generic.admin.actions.confirm_public'))
                     ->icon(Heroicon::OutlinedCheckCircle)
                     ->authorize('update')
-                    ->visible(static fn (KnowledgeBaseCollection $record): bool => $record->is_public && ! $record->visibility_confirmed_at instanceof CarbonInterface)
+                    ->visible(static fn (KnowledgeBaseCollection $record): bool => $record->is_public && ! $record->visibility_confirmed_at instanceof CarbonInterface && ! $record->trashed())
                     ->action(static function (KnowledgeBaseCollection $record): void {
                         $actor = auth()->user();
                         abort_unless($actor instanceof Authenticatable, 403);
                         ConfirmKnowledgeBaseCollectionVisibilityAction::run($record, $actor);
                     })
                     ->successNotificationTitle(__('capell-knowledge-base::generic.admin.notifications.public_confirmed')),
+                ActionGroup::make([
+                    self::deleteAction(),
+                    RestoreAction::make(),
+                    ForceDeleteAction::make()
+                        ->modalHeading(__('capell-knowledge-base::generic.admin.actions.delete_collection_for_good'))
+                        ->modalDescription(__('capell-knowledge-base::generic.admin.actions.delete_collection_for_good_description'))
+                        ->using(static fn (KnowledgeBaseCollection $record): bool => DeleteKnowledgeBaseCollectionAction::run($record, forGood: true))
+                        ->failureNotificationTitle(__('capell-knowledge-base::generic.admin.notifications.collection_not_empty')),
+                ])
+                    ->color('gray'),
             ])
             ->defaultSort('sort_order');
+    }
+
+    public static function deleteAction(): DeleteAction
+    {
+        return DeleteAction::make()
+            ->modalHeading(__('capell-knowledge-base::generic.admin.actions.delete_collection'))
+            ->modalDescription(__('capell-knowledge-base::generic.admin.actions.delete_collection_description'))
+            ->using(static fn (KnowledgeBaseCollection $record): bool => DeleteKnowledgeBaseCollectionAction::run($record))
+            ->failureNotificationTitle(__('capell-knowledge-base::generic.admin.notifications.collection_not_empty'));
     }
 
     #[Override]

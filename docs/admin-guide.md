@@ -1,6 +1,6 @@
 # Using Knowledge Base
 
-This guide is for editors who write help content and owners deciding how to structure it. Every step uses the labels you see on screen.
+This guide is for Super Admins, who write help content and decide how to structure it. Editors limited to one site cannot open these screens. Every step uses the labels you see on screen.
 
 ## Using Knowledge Base (editor how-to)
 
@@ -23,17 +23,17 @@ An earlier version stored a collection saved as **Private** as public. After the
 ### How to write and publish an article
 
 1. Click **Create article**.
-2. Add a **Title** and write the **Body** as HTML. The plain text field preserves existing HTML exactly when you save an unrelated change; each version stores its own body.
+2. Add a **Title** and write the **Text**. An article you open and only save keeps its text exactly as it was. If the article has formatting the editor cannot keep, such as jump marks or note boxes, a notice above the text says so and the text is not typed in at first. Choose **Edit as HTML** to change it and keep the formatting, or **Edit here without it** to give the formatting up. To bring it back later, open the earlier version with **Read this version**, copy its HTML and paste it with **Edit as HTML**.
 3. Put it in a **Collection** so visitors can find it.
-4. Set the article **Status** to **Published** when it is ready. Its collection must also be **Public**. The collection selector labels public and private collections; after saving, check **Public availability**.
-5. If the collection blocks publication, use **Edit collection visibility** when permitted. Once eligible, **Open public article** opens the saved canonical path, including the configured prefix and current slugs. Draft and Archived articles remain unavailable.
+4. Set the article **Status** to **Published** when it is ready. Its collection must also be **Public**. The collection selector labels public and private collections; after saving, the line under the title says whether visitors can read it, and links to it.
+5. If the collection blocks publication, use **Edit collection visibility** in the **More** menu when permitted. Once visitors can read it, **Open public article** in the **More** menu opens the saved canonical path, including the configured prefix and current slugs. Draft and Archived articles remain unavailable.
 
 ![Review articles, publication status, collection, feedback, and version state from the admin.](screenshots/knowledge-base-articles-index.png)
 
 ### How to edit an article and review past versions
 
 1. Open an article to edit it.
-2. Update its title and body.
+2. Update its title and text. The address, the version label and whether AI assistants may read it are in the closed section **Address, version and AI** below.
 3. Check the earlier versions listed for the article before you publish the next revision.
 4. Save and publish when you are happy.
 
@@ -42,8 +42,9 @@ An earlier version stored a collection saved as **Private** as public. After the
 ### How to organise articles
 
 1. Open an article.
-2. Set or change its **Collection**, and its sort order within that collection.
-3. Save. The article moves to its new place in the knowledge base.
+2. Set or change its **Collection**.
+3. Save. The article moves to its new place in the knowledge base. A collection lists its articles by title, from A to Z.
+4. To change the order of the collections, open a collection and set its **Sort order**.
 
 ### How to let visitors find articles
 
@@ -69,10 +70,9 @@ An earlier version stored a collection saved as **Private** as public. After the
 
 ### Who does what
 
-| Role       | First useful screen                          |
-| ---------- | -------------------------------------------- |
-| Editor     | **Articles**: write and publish help content |
-| Site owner | **Collections**: keep the structure clear    |
+| Role        | First useful screen                                                                     |
+| ----------- | --------------------------------------------------------------------------------------- |
+| Super Admin | **Collections**: keep the structure clear. **Articles**: write and publish help content |
 
 ## Troubleshooting for editors
 
@@ -80,7 +80,7 @@ An earlier version stored a collection saved as **Private** as public. After the
 | ---------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | My article isn't on the site       | Its collection is private, or its status is not Published | Check Public availability; publish the article and make its collection Public |
 | An article is hard to find         | It isn't in a collection, or the collection is unclear    | Assign it to the right **Collection** and name collections clearly            |
-| Articles appear in the wrong order | Their sort order needs setting                            | Open each article and set its sort order within the collection                |
+| Articles appear in the wrong order | A collection lists its articles by title, from A to Z     | Change the titles, or put the articles in collections and sort those          |
 | Visitors can't search an article   | It is unpublished or not public                           | Confirm the article is Published and its collection is Public                 |
 
 ## Review reader feedback

@@ -24,7 +24,8 @@ final class PruneKnowledgeBaseHistoryAction
         $deletedFeedback = KnowledgeBaseArticleFeedback::query()
             ->where('submitted_at', '<', $cutoff)
             ->delete();
-        $currentVersionIds = KnowledgeBaseArticle::query()
+        // An article in the bin can come back, with the words it had.
+        $currentVersionIds = KnowledgeBaseArticle::withTrashed()
             ->whereNotNull('current_version_id')
             ->pluck('current_version_id')
             ->all();

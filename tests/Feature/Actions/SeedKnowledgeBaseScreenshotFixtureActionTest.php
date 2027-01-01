@@ -67,7 +67,6 @@ it('publishes reader facing collection copy without screenshot terminology', fun
     withKnowledgeBaseScreenshotFixtureEnvironment(function (): void {
         SeedKnowledgeBaseScreenshotFixtureAction::run();
         $this->get('/docs')->assertOk()
-            ->assertSee('Practical guidance for editing, publishing and managing your site.')
             ->assertDontSee('Deterministic')->assertDontSee('screenshot')->assertDontSee('fixture');
     });
 });

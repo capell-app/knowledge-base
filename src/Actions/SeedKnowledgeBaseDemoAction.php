@@ -53,7 +53,6 @@ final class SeedKnowledgeBaseDemoAction
                 slug: 'installing-capell',
                 summary: 'Prepare the environment, install Capell, and verify the first admin login.',
                 body: '<h2>Before you start</h2><p>Confirm PHP, database, queue, and storage requirements before installing Capell.</p><h2>Install</h2><p>Run the installer, create the first admin account, and open the admin dashboard.</p>',
-                searchWeight: 100,
                 force: $data->force,
             );
             $cacheChecklist = $this->article(
@@ -62,7 +61,6 @@ final class SeedKnowledgeBaseDemoAction
                 slug: 'cache-checklist',
                 summary: 'Review the cache, queue, and invalidation checks that keep public pages fresh.',
                 body: '<h2>Review cache health</h2><p>Check frontend cache tags, queue workers, and model-event invalidation before launch.</p>',
-                searchWeight: 80,
                 force: $data->force,
             );
 
@@ -102,9 +100,11 @@ final class SeedKnowledgeBaseDemoAction
         int $sortOrder,
         bool $force,
     ): KnowledgeBaseCollection {
-        $collection = KnowledgeBaseCollection::query()->where('slug', $slug)->first();
+        $collection = KnowledgeBaseCollection::withTrashed()->where('slug', $slug)->first();
 
         if ($collection instanceof KnowledgeBaseCollection) {
+            $collection->restore();
+
             if ($force) {
                 $collection->forceFill([
                     'parent_id' => null,
@@ -135,15 +135,16 @@ final class SeedKnowledgeBaseDemoAction
         string $slug,
         string $summary,
         string $body,
-        int $searchWeight,
         bool $force,
     ): KnowledgeBaseArticle {
-        $article = KnowledgeBaseArticle::query()
+        $article = KnowledgeBaseArticle::withTrashed()
             ->whereBelongsTo($collection, 'collection')
             ->where('slug', $slug)
             ->first();
 
         if ($article instanceof KnowledgeBaseArticle) {
+            $article->restore();
+
             if (! $force) {
                 return $article;
             }
@@ -152,7 +153,6 @@ final class SeedKnowledgeBaseDemoAction
                 'title' => $title,
                 'summary' => $summary,
                 'status' => KnowledgeBaseArticleStatus::Published,
-                'search_weight' => $searchWeight,
                 'is_ai_readable' => true,
                 'published_at' => $article->published_at ?? now(),
             ])->save();
@@ -191,7 +191,6 @@ final class SeedKnowledgeBaseDemoAction
             slug: $slug,
             summary: $summary,
             status: KnowledgeBaseArticleStatus::Published,
-            searchWeight: $searchWeight,
         ));
     }
 

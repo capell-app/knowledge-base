@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Support\PublicUrls;
 
+use Capell\Core\Actions\Content\ExtractTextContentAction;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Site;
 use Capell\Core\Models\SiteDomain;
 use Capell\DiscoveryFoundation\Contracts\PublicUrlContributor;
 use Capell\DiscoveryFoundation\Data\PublicUrlData;
 use Capell\DiscoveryFoundation\Enums\PublicUrlContentType;
+use Capell\KnowledgeBase\Actions\SanitizeKnowledgeBaseArticleHtmlAction;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
@@ -26,27 +28,26 @@ final class KnowledgeBasePublicUrlContributor implements PublicUrlContributor
      */
     public function publicUrls(): Collection
     {
+        $articles = $this->publicArticles();
+
+        // Every domain answers with the same articles. A site lists them once in each language, at its main domain.
         return SiteDomain::query()
+            ->enabled()
             ->with(['site', 'language'])
+            ->orderByDesc('default')
+            ->orderBy('id')
             ->get()
             ->filter(fn (SiteDomain $domain): bool => $domain->site instanceof Site && $domain->language instanceof Language)
-            ->flatMap(fn (SiteDomain $domain): Collection => $this->publicUrlsForDomain($domain))
-            ->unique(fn (PublicUrlData $url): string => $this->modelKey($url->site) . '|' . $this->modelKey($url->language) . '|' . $url->canonicalUrl)
+            ->unique(fn (SiteDomain $domain): string => $domain->site_id . '|' . $domain->language_id)
+            ->flatMap(fn (SiteDomain $domain): Collection => $this->publicUrlsForDomain($domain, $articles))
             ->values();
     }
 
     /**
-     * @return Collection<int, PublicUrlData>
+     * @return Collection<int, KnowledgeBaseArticle>
      */
-    private function publicUrlsForDomain(SiteDomain $domain): Collection
+    private function publicArticles(): Collection
     {
-        $site = $domain->site;
-        $language = $domain->language;
-
-        if (! $site instanceof Site || ! $language instanceof Language) {
-            return collect();
-        }
-
         return KnowledgeBaseArticle::query()
             ->where('status', KnowledgeBaseArticleStatus::Published->value)
             ->whereNotNull('published_at')
@@ -56,6 +57,24 @@ final class KnowledgeBasePublicUrlContributor implements PublicUrlContributor
             ->orderBy('title')
             ->get()
             ->filter(fn (KnowledgeBaseArticle $article): bool => $article->collection instanceof KnowledgeBaseCollection && $article->currentVersion instanceof KnowledgeBaseArticleVersion)
+            ->values()
+            ->toBase();
+    }
+
+    /**
+     * @param  Collection<int, KnowledgeBaseArticle>  $articles
+     * @return Collection<int, PublicUrlData>
+     */
+    private function publicUrlsForDomain(SiteDomain $domain, Collection $articles): Collection
+    {
+        $site = $domain->site;
+        $language = $domain->language;
+
+        if (! $site instanceof Site || ! $language instanceof Language) {
+            return collect();
+        }
+
+        return $articles
             ->map(fn (KnowledgeBaseArticle $article): PublicUrlData => new PublicUrlData(
                 canonicalUrl: $this->canonicalUrl($domain, $article),
                 sourcePackage: KnowledgeBaseServiceProvider::$packageName,
@@ -69,20 +88,25 @@ final class KnowledgeBasePublicUrlContributor implements PublicUrlContributor
                 priority: '0.7',
                 changeFrequency: 'weekly',
                 title: $article->currentVersion->title ?? $article->title,
+                bodyText: $this->bodyText($article),
             ))
             ->values();
     }
 
-    private function canonicalUrl(SiteDomain $domain, KnowledgeBaseArticle $article): string
+    private function bodyText(KnowledgeBaseArticle $article): ?string
     {
-        return rtrim($this->stringValue($domain->full_url), '/') . KnowledgeBasePublicPath::forArticle($article);
+        $html = '<p>' . e((string) $article->currentVersion?->summary) . '</p>'
+            . SanitizeKnowledgeBaseArticleHtmlAction::run((string) $article->currentVersion?->body)->toHtml();
+        // As much of an article as Search reads of a page.
+        $text = trim(ExtractTextContentAction::run($html, 1000, decode: true));
+
+        return $text === '' ? null : $text;
     }
 
-    private function modelKey(Site|Language $model): string
+    /** The help centre answers at the root of the domain, also where a language has a path of its own, such as /de. */
+    private function canonicalUrl(SiteDomain $domain, KnowledgeBaseArticle $article): string
     {
-        $key = $model->getKey();
-
-        return is_scalar($key) ? (string) $key : '';
+        return rtrim($this->stringValue($domain->root_url), '/') . KnowledgeBasePublicPath::forArticle($article);
     }
 
     private function stringValue(mixed $value): string

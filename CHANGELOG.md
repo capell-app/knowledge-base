@@ -4,6 +4,23 @@ All notable changes to `capell-app/knowledge-base` will be documented in this fi
 
 ## Unreleased
 
+- What you type on the screens for help articles and collections is kept for you until you save. Come back after a closed tab and you are asked whether to continue. Needs Capell Admin 1.0.101.
+- With the page cache on, an article published, moved or made public at an address somebody had already visited is shown at once. Before, it kept answering "Page not found".
+- When you change the address of a published article, move it to another collection or change a collection's address, the old addresses now lead to the new one. Before, they answered "Page not found". An address that another article takes belongs to that article. Drafts and private collections keep none. Run the new migration.
+- An article is written in the same text editor as pages, across the full width under the title, and its text is no longer shown as code. An article that is opened and only saved keeps its text exactly as it was. Where a change in the editor would cost formatting it cannot keep, such as jump marks, the text is held: **Edit as HTML** changes it and keeps the formatting, and **Edit here without it** asks once and opens it for typing.
+- Saving an article is at the top right, and at the bottom on a phone, so it no longer covers the text. Slug, version and whether AI assistants may read the article are in the closed section **Address, version and AI**, which opens when something in it is refused.
+- An article can be saved again and again on the same screen, and each save is kept. The form takes the next version label after each one.
+- When two people have the same article or collection open, the second save keeps what the first one changed. If both changed the same field, the form says who saved it and when, and asks whose version is right. Needs the Admin release that keeps newer saves.
+- Articles and empty collections can be deleted, from the lists and from the open record. They go to the bin, leave the public site at once, and come back with their address through the filter **Deleted records**. Run the new migration.
+- An earlier version of an article can be read under **Versions**, with **Read this version**, and its HTML can be copied from there.
+- A link to a related article can be removed.
+- Site search finds an article by the first 1,000 characters of its text too, not only by its title.
+- The summary of an article is its description in search engines.
+- The sitemap and the site search name each article on every site and in every language that shows it, with an address that leads there.
+- **Search weight** is gone from articles. It changed nothing in the order of the results.
+- A collection with an address or a key that another one has is refused with a message beside the field.
+- Old feedback and search records are cleared every day as the settings say. `capell:knowledge-base:prune` was never scheduled.
+- Lists, clean-ups and links between tables find their rows through an index. Run the new migration.
 - What the knowledge base answers at its own addresses is in the language of the site. Before, it was in the language of the installation.
 - A collection made or saved as **Private** is private. Before, choosing **Private** stored it as public. **Check your collections after you update**: one you meant to be private may be public. **Site Health** names each public collection, as a warning, until you choose **It is meant to be public** on the **Collections** list or save the collection. It changes no visibility itself. A collection also opens with its visibility chosen, where it was empty.
 - A collection or article that is made, changed, hidden or deleted asks Site Discovery for a new sitemap. Before, a sitemap kept the addresses of a collection made private until something else renewed it.

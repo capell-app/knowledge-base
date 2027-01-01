@@ -25,7 +25,11 @@ it('denies knowledge base resources to users without shield permissions', functi
         ->and(knowledgeBasePolicyCall($policy, 'deleteAny', $user))->toBeFalse()
         ->and(knowledgeBasePolicyCall($policy, 'view', $user, $record))->toBeFalse()
         ->and(knowledgeBasePolicyCall($policy, 'update', $user, $record))->toBeFalse()
-        ->and(knowledgeBasePolicyCall($policy, 'delete', $user, $record))->toBeFalse();
+        ->and(knowledgeBasePolicyCall($policy, 'delete', $user, $record))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'restore', $user, $record))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'restoreAny', $user))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'forceDelete', $user, $record))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'forceDeleteAny', $user))->toBeFalse();
 })->with([
     'collections' => [KnowledgeBaseCollectionPolicy::class, KnowledgeBaseCollection::class],
     'articles' => [KnowledgeBaseArticlePolicy::class, KnowledgeBaseArticle::class],
@@ -47,7 +51,11 @@ it('denies site-scoped actors even when they hold every historical knowledge bas
         ->and(knowledgeBasePolicyCall($policy, 'deleteAny', $user))->toBeFalse()
         ->and(knowledgeBasePolicyCall($policy, 'view', $user, $record))->toBeFalse()
         ->and(knowledgeBasePolicyCall($policy, 'update', $user, $record))->toBeFalse()
-        ->and(knowledgeBasePolicyCall($policy, 'delete', $user, $record))->toBeFalse();
+        ->and(knowledgeBasePolicyCall($policy, 'delete', $user, $record))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'restore', $user, $record))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'restoreAny', $user))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'forceDelete', $user, $record))->toBeFalse()
+        ->and(knowledgeBasePolicyCall($policy, 'forceDeleteAny', $user))->toBeFalse();
 })->with([
     'collections' => [KnowledgeBaseCollectionPolicy::class, KnowledgeBaseCollection::class, 'KnowledgeBaseCollection'],
     'articles' => [KnowledgeBaseArticlePolicy::class, KnowledgeBaseArticle::class, 'KnowledgeBaseArticle'],
@@ -63,7 +71,11 @@ it('allows global admins to use knowledge base resource policies', function (str
         ->and(knowledgeBasePolicyCall($policy, 'deleteAny', $user))->toBeTrue()
         ->and(knowledgeBasePolicyCall($policy, 'view', $user, $record))->toBeTrue()
         ->and(knowledgeBasePolicyCall($policy, 'update', $user, $record))->toBeTrue()
-        ->and(knowledgeBasePolicyCall($policy, 'delete', $user, $record))->toBeTrue();
+        ->and(knowledgeBasePolicyCall($policy, 'delete', $user, $record))->toBeTrue()
+        ->and(knowledgeBasePolicyCall($policy, 'restore', $user, $record))->toBeTrue()
+        ->and(knowledgeBasePolicyCall($policy, 'restoreAny', $user))->toBeTrue()
+        ->and(knowledgeBasePolicyCall($policy, 'forceDelete', $user, $record))->toBeTrue()
+        ->and(knowledgeBasePolicyCall($policy, 'forceDeleteAny', $user))->toBeTrue();
 })->with([
     'collections' => [KnowledgeBaseCollectionPolicy::class, KnowledgeBaseCollection::class],
     'articles' => [KnowledgeBaseArticlePolicy::class, KnowledgeBaseArticle::class],

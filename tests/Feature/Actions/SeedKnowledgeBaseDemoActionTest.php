@@ -55,7 +55,7 @@ it('keeps ordinary repeat action writes idempotent by identity', function (): vo
         ->all();
     $articles = KnowledgeBaseArticle::query()
         ->orderBy('id')
-        ->get(['id', 'collection_id', 'current_version_id', 'title', 'slug', 'summary', 'status', 'search_weight', 'is_ai_readable'])
+        ->get(['id', 'collection_id', 'current_version_id', 'title', 'slug', 'summary', 'status', 'is_ai_readable'])
         ->map(static fn (KnowledgeBaseArticle $article): array => $article->toArray())
         ->all();
     $versions = KnowledgeBaseArticleVersion::query()
@@ -88,7 +88,7 @@ it('keeps ordinary repeat action writes idempotent by identity', function (): vo
             ->all())->toBe($collections)
         ->and(KnowledgeBaseArticle::query()
             ->orderBy('id')
-            ->get(['id', 'collection_id', 'current_version_id', 'title', 'slug', 'summary', 'status', 'search_weight', 'is_ai_readable'])
+            ->get(['id', 'collection_id', 'current_version_id', 'title', 'slug', 'summary', 'status', 'is_ai_readable'])
             ->map(static fn (KnowledgeBaseArticle $article): array => $article->toArray())
             ->all())->toBe($articles)
         ->and(KnowledgeBaseArticleVersion::query()

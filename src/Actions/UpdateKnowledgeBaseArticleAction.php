@@ -8,6 +8,7 @@ use Capell\KnowledgeBase\Data\CreateKnowledgeBaseArticleVersionData;
 use Capell\KnowledgeBase\Data\UpdateKnowledgeBaseArticleData;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
+use Capell\KnowledgeBase\Support\TakenName;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -47,11 +48,11 @@ final class UpdateKnowledgeBaseArticleAction
             ]);
         }
 
-        if ($this->slugExistsInCollection($article, $data, $slug)) {
-            throw ValidationException::withMessages([
-                'slug' => __('capell-knowledge-base::generic.validation.slug_unique'),
-            ]);
-        }
+        TakenName::refuse(
+            KnowledgeBaseArticle::withTrashed()->whereBelongsTo($data->collection, 'collection')->where('slug', $slug)->whereKeyNot($article->getKey()),
+            'slug',
+            'slug_unique',
+        );
 
         $version = $version === '' ? ResolveNextKnowledgeBaseArticleVersionLabelAction::run($article) : $version;
 
@@ -62,7 +63,6 @@ final class UpdateKnowledgeBaseArticleAction
                 'slug' => $slug,
                 'summary' => $data->summary === null ? null : trim($data->summary),
                 'status' => $data->status,
-                'search_weight' => min(1000, max(0, $data->searchWeight)),
                 'is_ai_readable' => $data->isAiReadable,
                 'published_at' => $data->status === KnowledgeBaseArticleStatus::Published ? $article->published_at : null,
             ])->save();
@@ -86,14 +86,5 @@ final class UpdateKnowledgeBaseArticleAction
 
             return $article->refresh()->load(['collection', 'currentVersion']);
         });
-    }
-
-    private function slugExistsInCollection(KnowledgeBaseArticle $article, UpdateKnowledgeBaseArticleData $data, string $slug): bool
-    {
-        return KnowledgeBaseArticle::query()
-            ->whereBelongsTo($data->collection, 'collection')
-            ->where('slug', $slug)
-            ->whereKeyNot($article->getKey())
-            ->exists();
     }
 }

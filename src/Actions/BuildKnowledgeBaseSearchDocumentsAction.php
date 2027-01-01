@@ -35,7 +35,6 @@ final class BuildKnowledgeBaseSearchDocumentsAction
             ->whereNotNull('current_version_id')
             ->whereHas('collection', fn (Builder $query): Builder => $query->where('is_public', true))
             ->with(['collection', 'currentVersion'])
-            ->orderByDesc('search_weight')
             ->orderBy('title')
             ->get()
             ->filter(fn (KnowledgeBaseArticle $article): bool => $article->collection instanceof KnowledgeBaseCollection && $article->currentVersion instanceof KnowledgeBaseArticleVersion)
@@ -49,7 +48,6 @@ final class BuildKnowledgeBaseSearchDocumentsAction
                     publicPath: KnowledgeBasePublicPath::forArticle($article),
                     summary: $currentVersion->summary,
                     body: strip_tags($currentVersion->body),
-                    weight: $article->search_weight,
                     lastModified: $currentVersion->published_at ?? $article->published_at,
                 );
             });

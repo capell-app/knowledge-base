@@ -38,7 +38,7 @@ final class RelatedArticlesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['relatedArticle.collection']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->whereHas('relatedArticle')->with(['relatedArticle.collection']))
             ->defaultSort('sort_order')
             ->headerActions([
                 Action::make('relate_article')
@@ -60,6 +60,16 @@ final class RelatedArticlesRelationManager extends RelationManager
                     ->authorize(fn (KnowledgeBaseRelatedArticle $record): bool => $this->canEditOwnerArticle($record))
                     ->schema($this->relationFormSchema())
                     ->action(fn (KnowledgeBaseRelatedArticle $record, array $data): KnowledgeBaseRelatedArticle => $this->relateArticle($data, $record)),
+                Action::make('remove_relation')
+                    ->label(__('capell-knowledge-base::generic.admin.actions.remove_relation'))
+                    ->icon('heroicon-o-x-mark')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->modalDescription(__('capell-knowledge-base::generic.admin.actions.remove_relation_description'))
+                    ->authorize(fn (KnowledgeBaseRelatedArticle $record): bool => $this->canEditOwnerArticle($record))
+                    ->action(static function (KnowledgeBaseRelatedArticle $record): void {
+                        $record->delete();
+                    }),
             ])
             ->columns([
                 TextColumn::make('relatedArticle.title')

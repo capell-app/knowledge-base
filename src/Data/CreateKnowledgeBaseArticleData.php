@@ -19,7 +19,6 @@ final class CreateKnowledgeBaseArticleData extends Data
         public readonly ?string $summary = null,
         public readonly string $version = 'v1',
         public readonly KnowledgeBaseArticleStatus $status = KnowledgeBaseArticleStatus::Draft,
-        public readonly int $searchWeight = 50,
         public readonly bool $isAiReadable = true,
         public readonly ?Model $author = null,
     ) {}

@@ -48,7 +48,6 @@ it('creates collections, versioned articles, and public-safe article data', func
         body: '<h2>Install</h2><p>Run the installer and configure the site.</p>',
         summary: 'Install the product safely.',
         status: KnowledgeBaseArticleStatus::Published,
-        searchWeight: 80,
     ));
 
     $currentVersion = $article->currentVersion;
@@ -80,6 +79,7 @@ it('creates collections, versioned articles, and public-safe article data', func
         ->and($publicPayload)->not->toContain('capell-app/knowledge-base');
 });
 
+// Outcome: visitors, search and AI readers get the words of the newest public version and nothing private.
 it('publishes new versions and keeps navigation, search, and ai output public only', function (): void {
     $publicCollection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(
         title: 'Public Docs',
@@ -101,7 +101,6 @@ it('publishes new versions and keeps navigation, search, and ai output public on
         body: '<p>Old public body.</p>',
         summary: 'Old public summary.',
         status: KnowledgeBaseArticleStatus::Published,
-        searchWeight: 90,
     ));
     $hiddenArticle = CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
         collection: $privateCollection,
@@ -136,7 +135,6 @@ it('publishes new versions and keeps navigation, search, and ai output public on
     $childNavigationItem = $rootNavigationItem->children[0] ?? null;
     Assert::assertInstanceOf(PublicKnowledgeBaseNavigationItemData::class, $childNavigationItem);
 
-    $publicSearchDocument = $searchDocuments->firstWhere('title', 'Public Article Updated');
     $publicAiOutput = $aiOutput->firstWhere('title', 'Public Article Updated');
 
     expect($navigation)->toHaveCount(1)
@@ -146,8 +144,7 @@ it('publishes new versions and keeps navigation, search, and ai output public on
         ->and($childNavigationItem->title)->toBe('Child Docs')
         ->and($childNavigationItem->articles[0]['title'])->toBe('Child Article')
         ->and($searchDocuments)->toHaveCount(2)
-        ->and($searchDocuments->pluck('title')->all())->toBe(['Public Article Updated', 'Child Article'])
-        ->and($publicSearchDocument?->weight)->toBe(90)
+        ->and($searchDocuments->pluck('title')->all())->toBe(['Child Article', 'Public Article Updated'])
         ->and($aiOutput)->toHaveCount(2)
         ->and($aiOutput->pluck('title')->all())->toBe(['Child Article', 'Public Article Updated'])
         ->and($publicAiOutput?->content)->toBe('Updated Public body for visitors and AI.')
@@ -166,7 +163,6 @@ it('exposes a public-safe search payload for the search package', function (): v
         body: '<p>Run the installer.</p>',
         summary: 'Install safely.',
         status: KnowledgeBaseArticleStatus::Published,
-        searchWeight: 80,
     ));
 
     $payload = $article->refresh()->toSearchableArray();
@@ -183,7 +179,6 @@ it('exposes a public-safe search payload for the search package', function (): v
         ->and($payload['meta'])->toMatchArray([
             'collection' => 'Getting Started',
             'version' => 'v1',
-            'weight' => 80,
         ])
         ->and($payload)->not->toHaveKey('author_id')
         ->and($payload)->not->toHaveKey('field_path');
@@ -242,7 +237,6 @@ it('updates an article by publishing a new version through the article update ac
         summary: 'New summary.',
         version: 'v2',
         status: KnowledgeBaseArticleStatus::Published,
-        searchWeight: 75,
         isAiReadable: false,
     ));
 
@@ -252,7 +246,6 @@ it('updates an article by publishing a new version through the article update ac
         ->and($updated->title)->toBe('Public Article Revised')
         ->and($updated->slug)->toBe('public-article-revised')
         ->and($updated->summary)->toBe('New summary.')
-        ->and($updated->search_weight)->toBe(75)
         ->and($updated->is_ai_readable)->toBeFalse()
         ->and($updated->versions()->count())->toBe(2)
         ->and($updated->currentVersion?->version)->toBe('v2')

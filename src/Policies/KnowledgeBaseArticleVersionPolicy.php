@@ -34,4 +34,16 @@ final class KnowledgeBaseArticleVersionPolicy extends AbstractKnowledgeBaseResou
     {
         return false;
     }
+
+    #[Override]
+    public function forceDelete(User $user, Model $record): bool
+    {
+        return false;
+    }
+
+    #[Override]
+    public function forceDeleteAny(User $user): bool
+    {
+        return false;
+    }
 }

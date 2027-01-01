@@ -166,7 +166,6 @@ it('keeps demo feedback stable after a normal article version update', function 
         slug: 'installing-capell',
         summary: 'Updated installation guidance.',
         status: KnowledgeBaseArticleStatus::Published,
-        searchWeight: 100,
     ));
 
     expect(KnowledgeBaseArticleVersion::query()->whereBelongsTo($article, 'article')->count())->toBe(2)

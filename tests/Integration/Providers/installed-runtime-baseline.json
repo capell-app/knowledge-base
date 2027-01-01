@@ -5,16 +5,16 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "7d3460e612f983c7f5370b627ced2025f3d08f5f",
+                "commit": "92161dbc1560af47f3e8f1abab04209855cbda00",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "7b0b35e31068b11725d3e2922744d35a94d464fa2da4e2363d0d25a179463792",
                     "Providers/ConsoleServiceProvider.php": "027cec84926424ae459cc880821c466e2a9ab100ae786a270bdefbfd7dc3fd5f",
-                    "Providers/KnowledgeBaseServiceProvider.php": "454cfc1f379e11ac3a0006dbb322d7fcac7b228ef0cadb11abb46b279fba4423",
-                    "Providers/MigrationMetadataServiceProvider.php": "1fb84289578af2659c120f5e4fe697ca2de6a3ec49d3259d9bbaea8db6c424d2"
+                    "Providers/KnowledgeBaseServiceProvider.php": "c1a25975908829064aa35db3a53759adb4237cf75f573b1ff59f39d840dbb4ec",
+                    "Providers/MigrationMetadataServiceProvider.php": "50ed38089ac2d3bb3e6b3a95398b404d7d11ec61e934840f0413a159184deaaa"
                 },
                 "configure": null
             },
-            "disabledContributions": ["capell:knowledge-base:prune"],
+            "disabledContributions": [],
             "surfaces": {
                 "admin": [
                     [
@@ -135,6 +135,36 @@
                             []
                         ]
                     ],
+                    "eloquent.restored: Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle": [
+                        [
+                            "<package>/src/Providers/KnowledgeBaseServiceProvider.php",
+                            "static Capell\\KnowledgeBase\\Providers\\KnowledgeBaseServiceProvider():void source=deaae135cba53cd8cbdae4e3f7ce46df",
+                            []
+                        ]
+                    ],
+                    "eloquent.restored: Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection": [
+                        [
+                            "<package>/src/Providers/KnowledgeBaseServiceProvider.php",
+                            "static Capell\\KnowledgeBase\\Providers\\KnowledgeBaseServiceProvider():void source=deaae135cba53cd8cbdae4e3f7ce46df",
+                            []
+                        ]
+                    ],
+                    "eloquent.saved: Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle": [
+                        [
+                            "<package>/src/Providers/KnowledgeBaseServiceProvider.php",
+                            "static Capell\\KnowledgeBase\\Providers\\KnowledgeBaseServiceProvider(Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle $article):void source=3a728a0264d9804594c6505eebd1c7b7",
+                            {
+                                "renew": {
+                                    "object": "Closure"
+                                }
+                            }
+                        ],
+                        [
+                            "<package>/src/Models/KnowledgeBaseArticle.php",
+                            "static Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle(self $article):void source=2a699b153273d6da9f2e5b5c99035d4f",
+                            []
+                        ]
+                    ],
                     "eloquent.saved: Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticleFeedback": [
                         [
                             "<package>/src/Providers/KnowledgeBaseServiceProvider.php",
@@ -153,6 +183,34 @@
                         [
                             "<package>/src/Bridges/KnowledgeBaseSitemapBridge.php",
                             "static Capell\\KnowledgeBase\\Bridges\\KnowledgeBaseSitemapBridge(Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection|Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle $record):null source=333b463ab0c0511551d08399d30fae5c",
+                            []
+                        ],
+                        [
+                            "<package>/src/Providers/KnowledgeBaseServiceProvider.php",
+                            "static Capell\\KnowledgeBase\\Providers\\KnowledgeBaseServiceProvider(Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection $collection):void source=4034eb9a5c63bb6161f4912f1c17e5fb",
+                            {
+                                "renew": {
+                                    "object": "Closure"
+                                }
+                            }
+                        ],
+                        [
+                            "<package>/src/Models/KnowledgeBaseCollection.php",
+                            "static Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection(self $collection):void source=f2af71b9375e317af58cd1f6a6658955",
+                            []
+                        ]
+                    ],
+                    "eloquent.updating: Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle": [
+                        [
+                            "<package>/src/Models/KnowledgeBaseArticle.php",
+                            "static Capell\\KnowledgeBase\\Models\\KnowledgeBaseArticle(self $article):void source=ce158c10a84fa7b1b6ce8b5f0a792982",
+                            []
+                        ]
+                    ],
+                    "eloquent.updating: Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection": [
+                        [
+                            "<package>/src/Models/KnowledgeBaseCollection.php",
+                            "static Capell\\KnowledgeBase\\Models\\KnowledgeBaseCollection(self $collection):void source=c1fee6cba0da216c531397e4d962fca1",
                             []
                         ]
                     ]
@@ -193,14 +251,16 @@
                     "knowledge_base_articles",
                     "knowledge_base_article_versions",
                     "knowledge_base_article_feedback",
-                    "knowledge_base_related_articles"
+                    "knowledge_base_related_articles",
+                    "knowledge_base_old_addresses"
                 ],
                 "protected-tables": [
                     "knowledge_base_collections",
                     "knowledge_base_articles",
                     "knowledge_base_article_versions",
                     "knowledge_base_article_feedback",
-                    "knowledge_base_related_articles"
+                    "knowledge_base_related_articles",
+                    "knowledge_base_old_addresses"
                 ],
                 "receipt-emissions": [
                     [
@@ -437,6 +497,9 @@
                                             "knowledge_base_article_versions",
                                             "knowledge_base_article_feedback",
                                             "knowledge_base_related_articles"
+                                        ],
+                                        "2026_12_31_000001_create_knowledge_base_old_addresses_table": [
+                                            "knowledge_base_old_addresses"
                                         ]
                                     }
                                 }
@@ -557,6 +620,15 @@
                         }
                     ]
                 ],
+                "schedule": [
+                    [
+                        "'<php>' 'artisan' capell:knowledge-base:prune",
+                        "0 0 * * *",
+                        null,
+                        true,
+                        null
+                    ]
+                ],
                 "tagged-consumers": {
                     "capell-discovery-foundation:public-url-contributors": [
                         "Capell\\KnowledgeBase\\Support\\PublicUrls\\KnowledgeBasePublicUrlContributor"
@@ -640,6 +712,9 @@
                                             "knowledge_base_article_versions",
                                             "knowledge_base_article_feedback",
                                             "knowledge_base_related_articles"
+                                        ],
+                                        "2026_12_31_000001_create_knowledge_base_old_addresses_table": [
+                                            "knowledge_base_old_addresses"
                                         ]
                                     }
                                 }

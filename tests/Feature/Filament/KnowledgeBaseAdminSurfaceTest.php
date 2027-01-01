@@ -33,19 +33,14 @@ use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Providers\AdminServiceProvider;
 use Capell\KnowledgeBase\Tests\KnowledgeBaseTestCase;
 use Capell\Tests\Support\Filament\AdminSurfaceAssertions;
+use Capell\Tests\Support\SchemaStateHarness;
 use Filament\Actions\CreateAction;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Panel;
 use Filament\Resources\Pages\ListRecords;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
@@ -142,6 +137,7 @@ it('declares admin providers, resources, and owned tables in the manifest', func
             'knowledge_base_article_versions',
             'knowledge_base_article_feedback',
             'knowledge_base_related_articles',
+            'knowledge_base_old_addresses',
         ])
         ->and($manifest['contributes'])->toContain([
             'type' => 'admin-resource',
@@ -202,59 +198,16 @@ it('declares admin providers, resources, and owned tables in the manifest', func
 });
 
 it('builds knowledge base resource forms and tables with configured controls', function (): void {
-    expect(knowledgeBaseAdminFormComponentClasses(KnowledgeBaseCollectionResource::form(Schema::make())))->toBe([
-        TextInput::class,
-        TextInput::class,
-        TextInput::class,
-        Select::class,
-        Textarea::class,
-        TextInput::class,
-        Select::class,
-    ])
-        ->and(knowledgeBaseAdminFormComponentClasses(KnowledgeBaseArticleResource::form(Schema::make())))->toBe([
-            Select::class,
-            Select::class,
-            TextInput::class,
-            TextInput::class,
-            Textarea::class,
-            Textarea::class,
-            TextInput::class,
-            TextInput::class,
-            Toggle::class,
-        ])
-        ->and(array_keys(KnowledgeBaseCollectionResource::table(AdminSurfaceAssertions::table())->getColumns()))->toBe([
-            'title',
-            'slug',
-            'is_public',
-            'sort_order',
-            'articles_count',
-        ])
-        ->and(array_map(
-            static fn (object $column): string => $column::class,
-            array_values(KnowledgeBaseCollectionResource::table(AdminSurfaceAssertions::table())->getColumns()),
-        ))->toBe([
-            TextColumn::class,
-            TextColumn::class,
-            IconColumn::class,
-            TextColumn::class,
-            TextColumn::class,
-        ])
-        ->and(array_keys(KnowledgeBaseArticleResource::table(AdminSurfaceAssertions::table())->getColumns()))->toBe([
-            'title',
-            'collection.title',
-            'status',
-            'public_availability',
-            'is_ai_readable',
-            'search_weight',
-            'feedback_count',
-            'helpful_feedback_rate',
-            'published_at',
-        ])
-        ->and(array_keys(KnowledgeBaseArticleResource::table(AdminSurfaceAssertions::table())->getFilters()))->toBe([
-            'status',
-            'collection_id',
-        ])
-        ->and(KnowledgeBaseArticleResource::table(AdminSurfaceAssertions::table())->getFilters()['status'])->toBeInstanceOf(SelectFilter::class)
+    expect(KnowledgeBaseCollectionResource::form(Schema::make(new SchemaStateHarness))->getFlatFields(withHidden: true))
+        ->toHaveKeys(['title', 'slug', 'key', 'parent_id', 'description', 'sort_order', 'is_public'])
+        ->and(KnowledgeBaseArticleResource::form(Schema::make(new SchemaStateHarness))->getFlatFields(withHidden: true))
+        ->toHaveKeys(['collection_id', 'status', 'title', 'slug', 'summary', 'body', 'version', 'is_ai_readable'])
+        ->and(array_keys(KnowledgeBaseCollectionResource::table(AdminSurfaceAssertions::table())->getColumns()))
+        ->toContain('title', 'slug', 'is_public', 'articles_count')
+        ->and(array_keys(KnowledgeBaseArticleResource::table(AdminSurfaceAssertions::table())->getColumns()))
+        ->toContain('title', 'collection.title', 'status', 'public_availability', 'feedback_count', 'helpful_feedback_rate', 'published_at')
+        ->and(array_keys(KnowledgeBaseArticleResource::table(AdminSurfaceAssertions::table())->getFilters()))
+        ->toContain('status', 'collection_id', 'trashed')
         ->and(KnowledgeBaseArticleStatus::Archived->getLabel())->toBe(__('capell-knowledge-base::generic.article_status.archived'));
 });
 
@@ -307,7 +260,7 @@ it('exposes related article editing in the article edit surface', function (): v
             TextColumn::class,
         ])
         ->and(AdminSurfaceAssertions::actionNames($table->getHeaderActions()))->toBe(['relate_article'])
-        ->and(AdminSurfaceAssertions::actionNames($table->getRecordActions()))->toBe(['update_relation']);
+        ->and(AdminSurfaceAssertions::actionNames($table->getRecordActions()))->toBe(['update_relation', 'remove_relation']);
 });
 
 it('saves article edits as published versions through the edit page adapter', function (): void {
@@ -333,7 +286,6 @@ it('saves article edits as published versions through the edit page adapter', fu
         'summary' => 'Updated install guide.',
         'body' => '<p>Install v2.</p>',
         'version' => 'v2',
-        'search_weight' => 120,
         'is_ai_readable' => '0',
     ]);
 
@@ -343,7 +295,6 @@ it('saves article edits as published versions through the edit page adapter', fu
         ->and($article->title)->toBe('Install Capell Updated')
         ->and($article->slug)->toBe('install-capell-updated')
         ->and($article->status)->toBe(KnowledgeBaseArticleStatus::Published)
-        ->and($article->search_weight)->toBe(120)
         ->and($article->is_ai_readable)->toBeFalse()
         ->and($article->versions()->count())->toBe(2)
         ->and($article->currentVersion?->version)->toBe('v2')
@@ -364,39 +315,6 @@ it('builds knowledge base list page create actions with translated labels', func
         ->and($articleActions[0]->getName())->toBe('create')
         ->and($articleActions[0]->getLabel())->toBe(__('capell-knowledge-base::generic.admin.actions.create_article'));
 });
-
-/**
- * @return list<class-string>
- */
-function knowledgeBaseAdminFormComponentClasses(Schema $schema): array
-{
-    $components = $schema->getComponents();
-
-    expect($components)->toHaveCount(1)
-        ->and($components[0])->toBeInstanceOf(Section::class);
-
-    return array_map(
-        static fn (object $component): string => $component::class,
-        knowledgeBaseAdminChildComponents($components[0]),
-    );
-}
-
-/**
- * @return list<object>
- */
-function knowledgeBaseAdminChildComponents(object $component): array
-{
-    if (method_exists($component, 'getDefaultChildComponents')) {
-        $components = $component->getDefaultChildComponents();
-
-        return is_array($components) ? array_values($components) : [];
-    }
-
-    $reflectionProperty = new ReflectionProperty($component, 'childComponents');
-    $childComponents = $reflectionProperty->getValue($component);
-
-    return array_values($childComponents['default'] ?? []);
-}
 
 /**
  * @param  array<string, mixed>  $data

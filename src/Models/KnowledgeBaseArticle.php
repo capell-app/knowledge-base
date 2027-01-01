@@ -9,6 +9,7 @@ use Capell\Core\Support\TableName;
 use Capell\KnowledgeBase\Database\Factories\KnowledgeBaseArticleFactory;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Support\KnowledgeBasePublicPath;
+use Capell\KnowledgeBase\Support\OldArticleAddresses;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Override;
 
 /**
@@ -26,10 +28,10 @@ use Override;
  * @property string $slug
  * @property string|null $summary
  * @property KnowledgeBaseArticleStatus $status
- * @property int $search_weight
  * @property bool $is_ai_readable
  * @property CarbonImmutable|null $published_at
  * @property CarbonImmutable|null $updated_at
+ * @property CarbonImmutable|null $deleted_at
  * @property-read KnowledgeBaseCollection $collection
  * @property-read KnowledgeBaseArticleVersion|null $currentVersion
  *
@@ -41,6 +43,8 @@ final class KnowledgeBaseArticle extends Model
 
     /** @use HasFactory<KnowledgeBaseArticleFactory> */
     use HasFactory;
+
+    use SoftDeletes;
 
     protected static string $factory = KnowledgeBaseArticleFactory::class;
 
@@ -54,7 +58,6 @@ final class KnowledgeBaseArticle extends Model
         'slug',
         'summary',
         'status',
-        'search_weight',
         'is_ai_readable',
         'published_at',
     ];
@@ -142,9 +145,28 @@ final class KnowledgeBaseArticle extends Model
             'meta' => [
                 'collection' => $collection->title,
                 'version' => $currentVersion->version,
-                'weight' => $this->search_weight,
             ],
         ];
+    }
+
+    #[Override]
+    protected static function booted(): void
+    {
+        self::updating(static function (self $article): void {
+            OldArticleAddresses::keepBeforeArticleMoves($article);
+        });
+
+        self::saved(static function (self $article): void {
+            if (! $article->wasRecentlyCreated && ! $article->wasChanged(['slug', 'collection_id'])) {
+                return;
+            }
+
+            $collection = KnowledgeBaseCollection::query()->find($article->collection_id);
+
+            if ($collection instanceof KnowledgeBaseCollection) {
+                OldArticleAddresses::release($collection, $article);
+            }
+        });
     }
 
     /**
@@ -166,7 +188,6 @@ final class KnowledgeBaseArticle extends Model
     {
         return [
             'status' => KnowledgeBaseArticleStatus::class,
-            'search_weight' => 'int',
             'is_ai_readable' => 'bool',
             'published_at' => 'immutable_datetime',
         ];

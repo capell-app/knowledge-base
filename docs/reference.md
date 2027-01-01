@@ -36,6 +36,9 @@ Knowledge Base is an **Available** Capell package in the **Capell Engagement & C
 - `packages/knowledge-base/database/migrations/2026_11_14_000001_add_knowledge_base_feedback_moderation.php`
 - `packages/knowledge-base/database/migrations/2026_12_06_000001_shorten_prefixed_knowledge_base_index_names.php`
 - `packages/knowledge-base/database/migrations/2026_12_24_000001_add_visibility_confirmed_at_to_knowledge_base_collections.php`
+- `packages/knowledge-base/database/migrations/2026_12_30_000010_index_the_columns_knowledge_base_looks_up.php`
+- `packages/knowledge-base/database/migrations/2026_12_30_000020_add_a_bin_to_the_knowledge_base.php`
+- `packages/knowledge-base/database/migrations/2026_12_31_000001_create_knowledge_base_old_addresses_table.php`
 
 ### Models
 
@@ -48,7 +51,10 @@ Knowledge Base is an **Available** Capell package in the **Capell Engagement & C
 ### Filament classes
 
 - `KnowledgeBaseCluster`
+- `ArticleTextEditor`
 - `KnowledgeBaseArticleResource`
+- `KeepsTextFormatting`
+- `ShowsRefusedField`
 - `CreateKnowledgeBaseArticle`
 - `EditKnowledgeBaseArticle`
 - `ListKnowledgeBaseArticles`
@@ -85,6 +91,7 @@ Knowledge Base is an **Available** Capell package in the **Capell Engagement & C
 - `CreateKnowledgeBaseArticleAction`
 - `CreateKnowledgeBaseArticleVersionAction`
 - `CreateKnowledgeBaseCollectionAction`
+- `DeleteKnowledgeBaseCollectionAction`
 - `FindKnowledgeBaseCollectionCyclesAction`
 - `FindPublicKnowledgeBaseArticleAction`
 - `ForgetKnowledgeBaseArticleFeedbackSummaryAction`
@@ -139,7 +146,7 @@ Knowledge Base is an **Available** Capell package in the **Capell Engagement & C
 
 ### Scheduled commands
 
-- `capell:knowledge-base:prune (daily; manifest declared)`
+- `capell:knowledge-base:prune (daily; package registered)`
 
 ### Console command classes
 
@@ -173,10 +180,10 @@ Knowledge Base is an **Available** Capell package in the **Capell Engagement & C
 
 ## Data Model
 
-- Required tables: `knowledge_base_collections`, `knowledge_base_articles`, `knowledge_base_article_versions`, `knowledge_base_article_feedback`, `knowledge_base_related_articles`.
+- Required tables: `knowledge_base_collections`, `knowledge_base_articles`, `knowledge_base_article_versions`, `knowledge_base_article_feedback`, `knowledge_base_related_articles`, `knowledge_base_old_addresses`.
 - Models: `KnowledgeBaseArticle`, `KnowledgeBaseArticleFeedback`, `KnowledgeBaseArticleVersion`, `KnowledgeBaseCollection`, `KnowledgeBaseRelatedArticle`.
-- Migration files: `2026_05_31_000001_create_knowledge_base_tables.php`, `2026_07_10_000001_add_feedback_deduplication_key.php`, `2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base.php`, `2026_11_14_000001_add_knowledge_base_feedback_moderation.php`, `2026_12_06_000001_shorten_prefixed_knowledge_base_index_names.php`, `2026_12_24_000001_add_visibility_confirmed_at_to_knowledge_base_collections.php`.
+- Migration files: `2026_05_31_000001_create_knowledge_base_tables.php`, `2026_07_10_000001_add_feedback_deduplication_key.php`, `2026_10_04_000001_remove_implicit_timestamp_updates_from_knowledge_base.php`, `2026_11_14_000001_add_knowledge_base_feedback_moderation.php`, `2026_12_06_000001_shorten_prefixed_knowledge_base_index_names.php`, `2026_12_24_000001_add_visibility_confirmed_at_to_knowledge_base_collections.php`, `2026_12_30_000010_index_the_columns_knowledge_base_looks_up.php`, `2026_12_30_000020_add_a_bin_to_the_knowledge_base.php`, `2026_12_31_000001_create_knowledge_base_old_addresses_table.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
-- Deletion/retention behaviour: migrations declare cascade-on-delete relationships and null-on-delete relationships; retention is scheduled through `capell:knowledge-base:prune` (daily; declared in the manifest).
+- Deletion/retention behaviour: migrations declare cascade-on-delete relationships and null-on-delete relationships; retention is scheduled through `capell:knowledge-base:prune` (daily; registered by the package provider).
 
 <!-- prettier-ignore-end -->

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Filament\Resources\Collections\Pages;
 
+use Capell\Admin\Filament\Concerns\KeepsTypedWork;
+use Capell\Admin\Filament\Concerns\SavesAllOrNothing;
 use Capell\KnowledgeBase\Actions\UpdateKnowledgeBaseCollectionAction;
 use Capell\KnowledgeBase\Data\UpdateKnowledgeBaseCollectionData;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseCollectionVisibility;
@@ -17,6 +19,9 @@ use Override;
 
 final class EditKnowledgeBaseCollection extends EditRecord
 {
+    use KeepsTypedWork;
+    use SavesAllOrNothing;
+
     protected static string $resource = KnowledgeBaseCollectionResource::class;
 
     /**
@@ -50,11 +55,17 @@ final class EditKnowledgeBaseCollection extends EditRecord
 
         try {
             return $this->updateCollection($record, $data, $parent);
-        } catch (ValidationException $exception) {
-            throw ValidationException::withMessages(collect($exception->errors())
+        } catch (ValidationException $validationException) {
+            throw ValidationException::withMessages(collect($validationException->errors())
                 ->mapWithKeys(static fn (array $messages, string $field): array => ['data.' . $field => $messages])
                 ->all());
         }
+    }
+
+    #[Override]
+    protected function getHeaderActions(): array
+    {
+        return [KnowledgeBaseCollectionResource::deleteAction()];
     }
 
     #[Override]

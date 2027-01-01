@@ -18,7 +18,12 @@ final class BuildKnowledgeBaseArticleAvailabilityAction
 
     public function handle(KnowledgeBaseArticle $article): KnowledgeBaseArticleAvailabilityData
     {
+        if ($article->trashed()) {
+            return new KnowledgeBaseArticleAvailabilityData('deleted');
+        }
+
         $article->loadMissing(['collection', 'currentVersion']);
+
         if ($article->status !== KnowledgeBaseArticleStatus::Published) {
             return new KnowledgeBaseArticleAvailabilityData($article->status->value);
         }

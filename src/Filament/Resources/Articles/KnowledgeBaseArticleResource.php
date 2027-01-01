@@ -20,6 +20,10 @@ use Capell\KnowledgeBase\Filament\Resources\Articles\RelationManagers\RelatedArt
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Capell\KnowledgeBase\Providers\KnowledgeBaseServiceProvider;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\RestoreAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -31,9 +35,11 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Override;
 
 final class KnowledgeBaseArticleResource extends Resource
@@ -70,8 +76,20 @@ final class KnowledgeBaseArticleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make(__('capell-knowledge-base::generic.admin.sections.article'))
+            Section::make()
                 ->schema([
+                    TextInput::make('title')
+                        ->label(__('capell-knowledge-base::generic.admin.fields.title'))
+                        ->required()
+                        ->maxLength(255)
+                        ->columnSpanFull(),
+                    ArticleTextEditor::formattingNotice(),
+                    ArticleTextEditor::make(),
+                    Textarea::make('summary')
+                        ->label(__('capell-knowledge-base::generic.admin.fields.summary'))
+                        ->helperText(__('capell-knowledge-base::generic.admin.help.summary'))
+                        ->rows(3)
+                        ->columnSpanFull(),
                     Select::make('collection_id')
                         ->label(__('capell-knowledge-base::generic.admin.fields.collection'))
                         ->options(static fn (): array => KnowledgeBaseCollection::query()
@@ -79,43 +97,38 @@ final class KnowledgeBaseArticleResource extends Resource
                             ->get()->mapWithKeys(static fn (KnowledgeBaseCollection $collection): array => [
                                 $collection->id => $collection->title . ' — ' . __('capell-knowledge-base::generic.admin.availability.collection_' . ($collection->is_public ? 'public' : 'private')),
                             ])->all())
-                        ->helperText(__('capell-knowledge-base::generic.admin.availability.requirements'))
                         ->searchable()
                         ->required(),
                     Select::make('status')
                         ->label(__('capell-knowledge-base::generic.admin.fields.status'))
+                        ->helperText(__('capell-knowledge-base::generic.admin.availability.requirements'))
                         ->options(self::statusOptions())
                         ->default(KnowledgeBaseArticleStatus::Draft->value)
+                        ->selectablePlaceholder(false)
                         ->required(),
-                    TextInput::make('title')
-                        ->label(__('capell-knowledge-base::generic.admin.fields.title'))
-                        ->required()
-                        ->maxLength(255),
+                ])
+                ->columns(['default' => 1, 'lg' => 2])
+                ->columnSpanFull(),
+            Section::make(__('capell-knowledge-base::generic.admin.sections.more'))
+                ->schema([
                     TextInput::make('slug')
                         ->label(__('capell-knowledge-base::generic.admin.fields.slug'))
+                        ->helperText(__('capell-knowledge-base::generic.admin.help.slug'))
                         ->maxLength(255),
-                    Textarea::make('summary')
-                        ->label(__('capell-knowledge-base::generic.admin.fields.summary'))
-                        ->rows(3),
-                    Textarea::make('body')
-                        ->label(__('capell-knowledge-base::generic.admin.fields.body'))
-                        ->required()
-                        ->rows(10),
                     TextInput::make('version')
                         ->label(__('capell-knowledge-base::generic.admin.fields.version'))
+                        ->helperText(__('capell-knowledge-base::generic.admin.help.version'))
                         ->default('v1')
                         ->maxLength(32),
-                    TextInput::make('search_weight')
-                        ->label(__('capell-knowledge-base::generic.admin.fields.search_weight'))
-                        ->integer()
-                        ->minValue(0)
-                        ->maxValue(1000)
-                        ->default(50),
                     Toggle::make('is_ai_readable')
-                        ->label(__('capell-knowledge-base::generic.admin.fields.ai_readable'))
-                        ->default(true),
+                        ->label(__('capell-knowledge-base::generic.admin.editor.ai_readable'))
+                        ->helperText(__('capell-knowledge-base::generic.admin.help.ai_readable'))
+                        ->default(true)
+                        ->columnSpanFull(),
                 ])
-                ->columns(2),
+                ->columns(['default' => 1, 'lg' => 2])
+                ->columnSpanFull()
+                ->collapsed(),
         ]);
     }
 
@@ -123,7 +136,7 @@ final class KnowledgeBaseArticleResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['collection', 'currentVersion'])->withCount([
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withoutGlobalScope(SoftDeletingScope::class)->with(['collection', 'currentVersion'])->withCount([
                 'feedback' => fn (Builder $feedbackQuery): Builder => $feedbackQuery->where('moderation_status', '!=', KnowledgeBaseFeedbackModerationStatus::Rejected),
                 'feedback as helpful_feedback_count' => fn (Builder $feedbackQuery): Builder => $feedbackQuery
                     ->where('moderation_status', '!=', KnowledgeBaseFeedbackModerationStatus::Rejected)
@@ -150,9 +163,6 @@ final class KnowledgeBaseArticleResource extends Resource
                     ->label(__('capell-knowledge-base::generic.admin.fields.ai_readable'))
                     ->boolean()
                     ->sortable(),
-                TextColumn::make('search_weight')
-                    ->label(__('capell-knowledge-base::generic.admin.fields.search_weight'))
-                    ->sortable(),
                 TextColumn::make('feedback_count')
                     ->label(__('capell-knowledge-base::generic.admin.fields.feedback_count'))
                     ->sortable(),
@@ -174,8 +184,28 @@ final class KnowledgeBaseArticleResource extends Resource
                         ->orderBy('title')
                         ->pluck('title', 'id')
                         ->all()),
+                TrashedFilter::make(),
+            ])
+            // What is in the bin is brought back before it is changed.
+            ->recordUrl(static fn (KnowledgeBaseArticle $record): ?string => $record->trashed() ? null : self::getUrl('edit', ['record' => $record]))
+            ->recordActions([
+                ActionGroup::make([
+                    self::deleteAction(),
+                    RestoreAction::make(),
+                    ForceDeleteAction::make()
+                        ->modalHeading(__('capell-knowledge-base::generic.admin.actions.delete_article_for_good'))
+                        ->modalDescription(__('capell-knowledge-base::generic.admin.actions.delete_article_for_good_description')),
+                ])
+                    ->color('gray'),
             ])
             ->defaultSort('updated_at', 'desc');
+    }
+
+    public static function deleteAction(): DeleteAction
+    {
+        return DeleteAction::make()
+            ->modalHeading(__('capell-knowledge-base::generic.admin.actions.delete_article'))
+            ->modalDescription(__('capell-knowledge-base::generic.admin.actions.delete_article_description'));
     }
 
     #[Override]

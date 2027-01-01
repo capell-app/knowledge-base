@@ -440,6 +440,7 @@ it('shows an article at one address and sends other spellings of it there', func
 
     // MySQL finds the article by another letter case; the lookup is replaced so every database does here.
     $article->load(['collection', 'currentVersion']);
+
     app()->instance(FindPublicKnowledgeBaseArticleAction::class, new readonly class($article)
     {
         public function __construct(private KnowledgeBaseArticle $article) {}
@@ -464,8 +465,8 @@ it('leaves articles out of its public lists that a stranger may not read', funct
         CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
             collection: CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(title: $title)),
             title: $title . ' handbook',
-            summary: $body,
             body: '<p>' . $body . '</p>',
+            summary: $body,
             status: KnowledgeBaseArticleStatus::Published,
         ));
     }
@@ -494,4 +495,22 @@ it('leaves articles out of its public lists that a stranger may not read', funct
             ->assertDontSee('Trade prices for members.')
             ->assertDontSee('Members handbook');
     }
+});
+
+it('gives search engines the summary of an article as its description', function (): void {
+    $collection = CreateKnowledgeBaseCollectionAction::run(new CreateKnowledgeBaseCollectionData(title: 'Guides'));
+
+    foreach (['Opening hours' => 'When we are open, "bank holidays" too.', 'Parking' => null] as $title => $summary) {
+        CreateKnowledgeBaseArticleAction::run(new CreateKnowledgeBaseArticleData(
+            collection: $collection,
+            title: $title,
+            body: '<p>Words.</p>',
+            summary: $summary,
+            status: KnowledgeBaseArticleStatus::Published,
+        ));
+    }
+
+    $this->get('/docs/guides/opening-hours')->assertOk()
+        ->assertSeeInOrder(['name="description"', 'content="When we are open, &quot;bank holidays&quot; too."'], false);
+    $this->get('/docs/guides/parking')->assertOk()->assertDontSee('name="description"', false);
 });

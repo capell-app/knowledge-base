@@ -44,6 +44,7 @@ final class KnowledgeBaseHealthCheck implements ChecksExtensionHealth
         'knowledge_base_article_versions',
         'knowledge_base_article_feedback',
         'knowledge_base_related_articles',
+        'knowledge_base_old_addresses',
     ];
 
     /**

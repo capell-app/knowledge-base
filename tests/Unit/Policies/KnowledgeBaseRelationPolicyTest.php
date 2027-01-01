@@ -38,5 +38,7 @@ it('keeps article versions immutable even for a global operator', function (): v
     expect($policy->create($user))->toBeFalse()
         ->and($policy->update($user, $record))->toBeFalse()
         ->and($policy->delete($user, $record))->toBeFalse()
-        ->and($policy->deleteAny($user))->toBeFalse();
+        ->and($policy->deleteAny($user))->toBeFalse()
+        ->and($policy->forceDelete($user, $record))->toBeFalse()
+        ->and($policy->forceDeleteAny($user))->toBeFalse();
 });

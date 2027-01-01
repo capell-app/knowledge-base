@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Filament\Resources\Articles\RelationManagers;
 
+use Capell\Admin\Filament\Components\Forms\Editor\RichEditor;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticleVersion;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -28,6 +32,7 @@ final class ArticleVersionsRelationManager extends RelationManager
     {
         return $table
             ->defaultSort('created_at', 'desc')
+            ->recordActions([$this->readAction()])
             ->columns([
                 TextColumn::make('version')
                     ->label(__('capell-knowledge-base::generic.admin.fields.version'))
@@ -77,5 +82,40 @@ final class ArticleVersionsRelationManager extends RelationManager
     protected function canDelete(Model $record): bool
     {
         return false;
+    }
+
+    /** The words of an earlier version as the editor shows them, so that they can be read, compared and copied back. */
+    private function readAction(): Action
+    {
+        return Action::make('read_version')
+            ->label(__('capell-knowledge-base::generic.admin.actions.read_version'))
+            ->icon('heroicon-o-eye')
+            ->authorize('view')
+            ->modalSubmitAction(false)
+            ->fillForm(static fn (KnowledgeBaseArticleVersion $record): array => [
+                'title' => $record->title,
+                'summary' => $record->summary,
+                'body' => $record->body,
+                'html' => $record->body,
+            ])
+            ->schema([
+                TextInput::make('title')
+                    ->label(__('capell-knowledge-base::generic.admin.fields.title'))
+                    ->readOnly(),
+                Textarea::make('summary')
+                    ->label(__('capell-knowledge-base::generic.admin.fields.summary'))
+                    ->readOnly()
+                    ->rows(2),
+                RichEditor::make('body')
+                    ->label(__('capell-knowledge-base::generic.admin.fields.body'))
+                    ->disabled(),
+                // The editor leaves out jump marks and note boxes; this is where they can be copied back from.
+                Textarea::make('html')
+                    ->label(__('capell-knowledge-base::generic.admin.editor.html'))
+                    ->helperText(__('capell-knowledge-base::generic.admin.editor.html_to_copy'))
+                    ->readOnly()
+                    ->rows(6)
+                    ->extraInputAttributes(['spellcheck' => 'false', 'style' => 'font-family: ui-monospace, Menlo, Consolas, monospace']),
+            ]);
     }
 }

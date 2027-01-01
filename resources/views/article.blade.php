@@ -7,6 +7,13 @@
         content="width=device-width, initial-scale=1"
     />
     <title>{{ $article->title }}</title>
+    @if (filled($article->summary))
+        <meta
+            name="description"
+            content="{{ $article->summary }}"
+        />
+    @endif
+
     {!! $resources->headHtml !!}
     <style>
         #knowledge-base-feedback-sent:not(:target) { display: none; }

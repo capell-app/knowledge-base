@@ -31,7 +31,6 @@ final class KnowledgeBaseArticleFactory extends Factory
             'slug' => Str::slug($title),
             'summary' => $this->faker->sentence(),
             'status' => KnowledgeBaseArticleStatus::Draft,
-            'search_weight' => 50,
             'is_ai_readable' => true,
             'published_at' => null,
         ];

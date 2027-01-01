@@ -8,6 +8,7 @@ use Capell\KnowledgeBase\Data\CreateKnowledgeBaseArticleData;
 use Capell\KnowledgeBase\Data\CreateKnowledgeBaseArticleVersionData;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
+use Capell\KnowledgeBase\Support\TakenName;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -46,11 +47,11 @@ final class CreateKnowledgeBaseArticleAction
             ]);
         }
 
-        if ($this->slugExistsInCollection($data, $slug)) {
-            throw ValidationException::withMessages([
-                'slug' => __('capell-knowledge-base::generic.validation.slug_unique'),
-            ]);
-        }
+        TakenName::refuse(
+            KnowledgeBaseArticle::withTrashed()->whereBelongsTo($data->collection, 'collection')->where('slug', $slug),
+            'slug',
+            'slug_unique',
+        );
 
         return DB::transaction(function () use ($data, $title, $slug): KnowledgeBaseArticle {
             $article = KnowledgeBaseArticle::query()->create([
@@ -59,7 +60,6 @@ final class CreateKnowledgeBaseArticleAction
                 'slug' => $slug,
                 'summary' => $data->summary === null ? null : trim($data->summary),
                 'status' => KnowledgeBaseArticleStatus::Draft,
-                'search_weight' => min(1000, max(0, $data->searchWeight)),
                 'is_ai_readable' => $data->isAiReadable,
                 'published_at' => null,
             ]);
@@ -83,13 +83,5 @@ final class CreateKnowledgeBaseArticleAction
 
             return $article->refresh()->load(['collection', 'currentVersion']);
         });
-    }
-
-    private function slugExistsInCollection(CreateKnowledgeBaseArticleData $data, string $slug): bool
-    {
-        return KnowledgeBaseArticle::query()
-            ->whereBelongsTo($data->collection, 'collection')
-            ->where('slug', $slug)
-            ->exists();
     }
 }

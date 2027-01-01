@@ -14,7 +14,7 @@ Collection visibility does not inherit through the hierarchy. Check every child 
 
 ## Create and publish articles
 
-Open **Articles** and select a collection. Add the title, optional slug and summary, required body, version label, search weight, and AI-readable setting. New articles default to **Draft**; choose **Published** when the current article version should be publicly available, or **Archived** to remove it from public output.
+Open **Articles** and select a collection. Add the title, optional slug and summary, required body, version label, and AI-readable setting. New articles default to **Draft**; choose **Published** when the current article version should be publicly available, or **Archived** to remove it from public output.
 
 Public visibility requires all of the following:
 
@@ -22,13 +22,21 @@ Public visibility requires all of the following:
 - it has a current version and publication date; and
 - its collection is public.
 
-Use a higher **Search weight** for an article that should rank ahead of other knowledge-base results. Turn off **AI readable** when a public article should not be included in the package's AI-readable knowledge output.
+Open **Address, version and AI** and turn off **AI assistants may read this article** when a public article should not be included in the package's AI-readable knowledge output.
 
 Every article save creates a new version and makes it the current version; the edit form proposes the next `vN` label. Saving with **Published** publishes that version immediately. Saving a currently published article as **Draft** or **Archived** removes the whole article from current public output rather than keeping the previous published version live. The older version remains in history, but the resource has no restore or republish action for it.
 
-Article bodies are stored as plaintext HTML. Dangerous elements and event handlers are stripped at the public render boundary, not removed from the stored version. Do not put secrets in draft, archived, or private content merely because visitors cannot route to it.
+Article text is stored as HTML. Dangerous elements and event handlers are stripped at the public render boundary, not removed from the stored version. Do not put secrets in draft, archived, or private content merely because visitors cannot route to it.
 
-Changing a collection or article slug changes its public URL. Knowledge Base does not create a redirect for the old path, so arrange one separately before changing a live slug. Public index, article, and AI-output responses allow five minutes of caching plus five minutes of stale revalidation; browser or CDN copies can briefly outlive an admin change.
+Changing a collection or article slug changes its public URL. Knowledge Base does not create a redirect for the old path, so arrange one separately before changing a live slug. A change shows at the next visit: browsers and shared caches ask the site each time before they use a copy again.
+
+## Delete articles and collections
+
+**Delete** is in the row menu of both lists and at the top of an open article or collection. What you delete goes to the bin and leaves the public site at once. An article keeps its versions, feedback and related links there.
+
+To bring something back, set the filter **Deleted records** above the list and choose **Restore** in the row menu. An article comes back with the status and address it had. **Force delete** in the same menu removes it for good.
+
+A collection can only be deleted when it is empty. Articles and collections in the bin count too. A slug or key stays taken while its record is in the bin.
 
 ## Review article history and related help
 
@@ -40,7 +48,7 @@ Relations are directional: linking B from A does not link A from B. The current 
 
 ## Public routes and AI-readable output
 
-The package exposes its index at `/docs`, articles below `/docs/{collection}/{article}`, and a public plain-text AI feed at `/docs/llms.txt` by default. An integrator can change the prefix or disable all package routes. The **AI readable** toggle affects the public AI feed only; it does not make an otherwise published article private or remove it from normal search documents.
+The package exposes its index at `/docs`, articles below `/docs/{collection}/{article}`, and a public plain-text AI feed at `/docs/llms.txt` by default. An integrator can change the prefix or disable all package routes. That switch affects the public AI feed only; it does not make an otherwise published article private or remove it from normal search documents.
 
 The package ships a basic public view, but it does not add links to the site's main navigation. Configure theme navigation and any wider search presentation separately.
 

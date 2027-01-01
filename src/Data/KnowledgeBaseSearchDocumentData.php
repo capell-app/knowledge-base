@@ -14,7 +14,6 @@ final class KnowledgeBaseSearchDocumentData extends Data
         public readonly string $publicPath,
         public readonly ?string $summary,
         public readonly string $body,
-        public readonly int $weight,
         public readonly ?CarbonImmutable $lastModified,
     ) {}
 }

@@ -4,26 +4,54 @@ declare(strict_types=1);
 
 namespace Capell\KnowledgeBase\Filament\Resources\Articles\Pages;
 
+use Capell\Admin\Filament\Concerns\HasPrimaryHeaderAction;
+use Capell\Admin\Filament\Concerns\HoldsSavesDuringUploads;
+use Capell\Admin\Filament\Concerns\KeepsTypedWork;
+use Capell\Admin\Filament\Concerns\SavesAllOrNothing;
 use Capell\KnowledgeBase\Actions\BuildKnowledgeBaseArticleAvailabilityAction;
 use Capell\KnowledgeBase\Actions\ResolveNextKnowledgeBaseArticleVersionLabelAction;
 use Capell\KnowledgeBase\Actions\UpdateKnowledgeBaseArticleAction;
 use Capell\KnowledgeBase\Data\UpdateKnowledgeBaseArticleData;
 use Capell\KnowledgeBase\Enums\KnowledgeBaseArticleStatus;
 use Capell\KnowledgeBase\Filament\Resources\Articles\KnowledgeBaseArticleResource;
+use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\Concerns\KeepsTextFormatting;
+use Capell\KnowledgeBase\Filament\Resources\Articles\Pages\Concerns\ShowsRefusedField;
 use Capell\KnowledgeBase\Filament\Resources\Collections\KnowledgeBaseCollectionResource;
 use Capell\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Capell\KnowledgeBase\Models\KnowledgeBaseCollection;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 use Override;
 
 final class EditKnowledgeBaseArticle extends EditRecord
 {
+    use HasPrimaryHeaderAction;
+    use HoldsSavesDuringUploads;
+    use KeepsTextFormatting;
+    use KeepsTypedWork;
+    use SavesAllOrNothing {
+        takeInNewerSave as private takeInNewerSaveOfOthers;
+    }
+    use ShowsRefusedField;
+
     protected static string $resource = KnowledgeBaseArticleResource::class;
 
+    /**
+     * Saving is at the top right, which a phone keeps at the bottom, as on the edit screen of pages and blog articles.
+     *
+     * @return array<string>
+     */
     #[Override]
-    public function getSubheading(): ?string
+    public function getPageClasses(): array
+    {
+        return [...parent::getPageClasses(), 'capell-page-editor'];
+    }
+
+    #[Override]
+    public function getSubheading(): string|Htmlable|null
     {
         $article = $this->getRecord();
         if (! $article instanceof KnowledgeBaseArticle) {
@@ -32,15 +60,22 @@ final class EditKnowledgeBaseArticle extends EditRecord
 
         $availability = BuildKnowledgeBaseArticleAvailabilityAction::run($article);
 
-        return __('capell-knowledge-base::generic.admin.availability.saved', [
-            'state' => $availability->label(), 'path' => $availability->publicPath ?? '',
-        ]);
+        return $availability->publicPath === null
+            ? $availability->label()
+            : new HtmlString(__('capell-knowledge-base::generic.admin.availability.public_at', [
+                'path' => '<a href="' . e($availability->publicPath) . '" target="_blank" rel="noopener" style="text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere">' . e($availability->publicPath) . '</a>',
+            ]));
     }
 
     #[Override]
     protected function getHeaderActions(): array
     {
         return [
+            ...$this->holdSavesDuringUploads([
+                $this->getSaveFormAction()->submit(null)->action(function (): void {
+                    $this->save();
+                }),
+            ]),
             Action::make('open_public_article')
                 ->label(__('capell-knowledge-base::generic.admin.actions.open_public_article'))
                 ->icon('heroicon-o-arrow-top-right-on-square')
@@ -57,7 +92,15 @@ final class EditKnowledgeBaseArticle extends EditRecord
                 ->url(fn (KnowledgeBaseArticle $record): ?string => $record->collection instanceof KnowledgeBaseCollection
                     && KnowledgeBaseCollectionResource::canEdit($record->collection)
                         ? KnowledgeBaseCollectionResource::getUrl('edit', ['record' => $record->collection]) : null),
+            KnowledgeBaseArticleResource::deleteAction(),
         ];
+    }
+
+    /** @return array<Action> */
+    #[Override]
+    protected function getFormActions(): array
+    {
+        return [];
     }
 
     /**
@@ -96,7 +139,7 @@ final class EditKnowledgeBaseArticle extends EditRecord
         /** @var KnowledgeBaseCollection $collection */
         $collection = KnowledgeBaseCollection::query()->findOrFail($collectionId);
 
-        return UpdateKnowledgeBaseArticleAction::run($record, new UpdateKnowledgeBaseArticleData(
+        return $this->showingRefusedField(fn (): Model => UpdateKnowledgeBaseArticleAction::run($record, new UpdateKnowledgeBaseArticleData(
             collection: $collection,
             title: $this->stringFromForm($data['title'] ?? null) ?? '',
             body: $this->stringFromForm($data['body'] ?? null) ?? '',
@@ -104,10 +147,33 @@ final class EditKnowledgeBaseArticle extends EditRecord
             summary: $this->stringFromForm($data['summary'] ?? null),
             version: $this->stringFromForm($data['version'] ?? null),
             status: KnowledgeBaseArticleStatus::tryFrom($this->stringFromForm($data['status'] ?? null) ?? '') ?? KnowledgeBaseArticleStatus::Draft,
-            searchWeight: $this->integerFromForm($data['search_weight'] ?? null) ?? 50,
             isAiReadable: $this->booleanFromForm($data['is_ai_readable'] ?? true),
             author: auth()->user() instanceof Model ? auth()->user() : null,
-        ));
+        )));
+    }
+
+    /** Somebody else's save fills the form again. Whether this person may type stays as it was until their own save. */
+    protected function takeInNewerSave(): void
+    {
+        $holdsText = $this->holdsText;
+
+        try {
+            $this->takeInNewerSaveOfOthers();
+        } finally {
+            $this->holdsText = $holdsText;
+        }
+    }
+
+    protected function afterFill(): void
+    {
+        $this->holdStoredText();
+    }
+
+    /** Each save takes a version label. The form stays open, so it needs the next one before it can save again. */
+    protected function afterSave(): void
+    {
+        $this->refreshFormData(['slug', 'version']);
+        $this->holdStoredText();
     }
 
     #[Override]
@@ -115,6 +181,13 @@ final class EditKnowledgeBaseArticle extends EditRecord
     {
         return parent::getSaveFormAction()
             ->label(__('capell-knowledge-base::generic.admin.actions.save_article'));
+    }
+
+    private function holdStoredText(): void
+    {
+        if ($this->record instanceof KnowledgeBaseArticle) {
+            $this->holdTextWithFormatting((string) $this->record->fresh()?->currentVersion?->body);
+        }
     }
 
     private function booleanFromForm(mixed $value): bool
@@ -126,19 +199,6 @@ final class EditKnowledgeBaseArticle extends EditRecord
     {
         if (is_string($value) || is_numeric($value)) {
             return (string) $value;
-        }
-
-        return null;
-    }
-
-    private function integerFromForm(mixed $value): ?int
-    {
-        if (is_int($value)) {
-            return $value;
-        }
-
-        if (is_string($value) && preg_match('/^-?\d+$/', $value) === 1) {
-            return (int) $value;
         }
 
         return null;

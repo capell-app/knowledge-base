@@ -40,6 +40,26 @@ abstract class AbstractKnowledgeBaseResourcePolicy
         return $this->isGlobalKnowledgeBaseOperator($user);
     }
 
+    public function restore(User $user, Model $record): bool
+    {
+        return $this->isGlobalKnowledgeBaseOperator($user);
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        return $this->isGlobalKnowledgeBaseOperator($user);
+    }
+
+    public function forceDelete(User $user, Model $record): bool
+    {
+        return $this->isGlobalKnowledgeBaseOperator($user);
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return $this->isGlobalKnowledgeBaseOperator($user);
+    }
+
     private function isGlobalKnowledgeBaseOperator(User $user): bool
     {
         return SiteScope::isGlobalActor($user);
